@@ -1,0 +1,11 @@
+/opt/sefs/wellknown-agent/gateway/target/debug/deps/futures_channel-03642040a2c737ba.d: /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/futures-channel-0.3.34/src/lib.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/futures-channel-0.3.34/src/lock.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/futures-channel-0.3.34/src/mpsc/mod.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/futures-channel-0.3.34/src/mpsc/queue.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/futures-channel-0.3.34/src/oneshot.rs
+
+/opt/sefs/wellknown-agent/gateway/target/debug/deps/libfutures_channel-03642040a2c737ba.rlib: /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/futures-channel-0.3.34/src/lib.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/futures-channel-0.3.34/src/lock.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/futures-channel-0.3.34/src/mpsc/mod.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/futures-channel-0.3.34/src/mpsc/queue.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/futures-channel-0.3.34/src/oneshot.rs
+
+/opt/sefs/wellknown-agent/gateway/target/debug/deps/libfutures_channel-03642040a2c737ba.rmeta: /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/futures-channel-0.3.34/src/lib.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/futures-channel-0.3.34/src/lock.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/futures-channel-0.3.34/src/mpsc/mod.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/futures-channel-0.3.34/src/mpsc/queue.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/futures-channel-0.3.34/src/oneshot.rs
+
+/home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/futures-channel-0.3.34/src/lib.rs:
+/home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/futures-channel-0.3.34/src/lock.rs:
+/home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/futures-channel-0.3.34/src/mpsc/mod.rs:
+/home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/futures-channel-0.3.34/src/mpsc/queue.rs:
+/home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/futures-channel-0.3.34/src/oneshot.rs:

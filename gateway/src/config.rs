@@ -1,0 +1,166 @@
+//! Gateway configuration (Phase 1).
+//!
+//! Only the LLM proxy is wired in Phase 1. Search/session fields are kept in
+//! the example config so Phase 2 can add them without reshaping the file.
+
+use serde::Deserialize;
+use std::collections::HashMap;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+fn default_listen() -> String {
+    "0.0.0.0:9150".to_string()
+}
+fn default_data_dir() -> String {
+    "data".to_string()
+}
+fn default_timeout() -> u64 {
+    600
+}
+fn default_max_body_mb() -> usize {
+    16
+}
+fn default_ttl_days() -> u32 {
+    90
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct Config {
+    #[serde(default = "default_listen")]
+    pub listen: String,
+    #[serde(default = "default_data_dir")]
+    pub data_dir: String,
+    /// Admin Bearer token for /v1/sessions and /metrics. Empty means open.
+    #[serde(default)]
+    pub admin_token: Option<String>,
+    /// Optional env var that holds the admin token, used when admin_token is empty.
+    #[serde(default)]
+    pub admin_token_env: Option<String>,
+    #[serde(default)]
+    pub llm: LlmConfig,
+    #[serde(default)]
+    pub session: SessionConfig,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct LlmConfig {
+    /// Path tokens accepted by /g/<token>/... . Empty means "accept any token"
+    /// (local development only).
+    #[serde(default)]
+    pub path_tokens: Vec<String>,
+    #[serde(default)]
+    pub default_model: String,
+    #[serde(default)]
+    pub models: HashMap<String, ModelConfig>,
+    #[serde(default = "default_timeout")]
+    pub timeout_seconds: u64,
+    #[serde(default = "default_max_body_mb")]
+    pub max_body_mb: usize,
+}
+
+impl Default for LlmConfig {
+    fn default() -> Self {
+        Self {
+            path_tokens: Vec::new(),
+            default_model: String::new(),
+            models: HashMap::new(),
+            timeout_seconds: default_timeout(),
+            max_body_mb: default_max_body_mb(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct ModelConfig {
+    pub base_url: String,
+    /// "passthrough" forwards the caller's Authorization header; "env" uses
+    /// the key from `api_key_env`.
+    #[serde(default)]
+    pub auth: String,
+    #[serde(default)]
+    pub api_key_env: Option<String>,
+    #[serde(default)]
+    pub cache: CacheConfig,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct CacheConfig {
+    /// "openai" or "anthropic".
+    #[serde(default)]
+    pub mode: String,
+    #[serde(default = "default_true")]
+    pub prompt_cache_key: bool,
+    /// Anthropic-style cache_control breakpoints. Off by default because the
+    /// model provider may reject the field.
+    #[serde(default)]
+    pub cache_control: bool,
+}
+
+fn default_true() -> bool {
+    true
+}
+
+impl Default for CacheConfig {
+    fn default() -> Self {
+        Self {
+            mode: "openai".to_string(),
+            prompt_cache_key: true,
+            cache_control: false,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct SessionConfig {
+    #[serde(default = "default_ttl_days")]
+    pub ttl_days: u32,
+}
+
+impl Default for SessionConfig {
+    fn default() -> Self {
+        Self {
+            ttl_days: default_ttl_days(),
+        }
+    }
+}
+
+impl Config {
+    pub fn load(path: &Path) -> Result<Self, String> {
+        let raw = fs::read_to_string(path)
+            .map_err(|e| format!("read config {}: {e}", path.display()))?;
+        let mut cfg: Config =
+            serde_json::from_str(&raw).map_err(|e| format!("parse config: {e}"))?;
+
+        if let Some(env_name) = cfg.admin_token_env.clone() {
+            if cfg.admin_token.as_deref().unwrap_or("").is_empty() {
+                if let Ok(token) = std::env::var(&env_name) {
+                    if !token.trim().is_empty() {
+                        cfg.admin_token = Some(token);
+                    }
+                }
+            }
+        }
+
+        // Resolve data_dir relative to the config file so the service can be
+        // started from any working directory.
+        let base = path.parent().unwrap_or_else(|| Path::new("."));
+        let data_dir = PathBuf::from(&cfg.data_dir);
+        if data_dir.is_relative() {
+            cfg.data_dir = base.join(data_dir).to_string_lossy().to_string();
+        }
+
+        if cfg.llm.models.is_empty() {
+            return Err("llm.models is empty: at least one model is required".to_string());
+        }
+        if cfg.llm.default_model.is_empty() {
+            cfg.llm.default_model = cfg
+                .llm
+                .models
+                .keys()
+                .next()
+                .cloned()
+                .unwrap_or_default();
+        }
+        Ok(cfg)
+    }
+}

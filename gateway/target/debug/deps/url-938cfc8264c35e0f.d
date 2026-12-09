@@ -1,0 +1,13 @@
+/opt/sefs/wellknown-agent/gateway/target/debug/deps/url-938cfc8264c35e0f.d: /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/lib.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/host.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/origin.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/parser.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/path_segments.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/slicing.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/quirks.rs
+
+/opt/sefs/wellknown-agent/gateway/target/debug/deps/liburl-938cfc8264c35e0f.rlib: /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/lib.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/host.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/origin.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/parser.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/path_segments.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/slicing.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/quirks.rs
+
+/opt/sefs/wellknown-agent/gateway/target/debug/deps/liburl-938cfc8264c35e0f.rmeta: /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/lib.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/host.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/origin.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/parser.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/path_segments.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/slicing.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/quirks.rs
+
+/home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/lib.rs:
+/home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/host.rs:
+/home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/origin.rs:
+/home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/parser.rs:
+/home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/path_segments.rs:
+/home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/slicing.rs:
+/home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/url-2.5.8/src/quirks.rs:

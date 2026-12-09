@@ -98,7 +98,10 @@
     <!-- Logo - Top Left -->
     <div class="header-logo" :title="$t('platform.subtitle')">
       <img src="@/assets/img/wellknown-agent-mark.png" alt="" class="logo-mark" />
-      <span class="logo-name">{{ brandName(currentLanguage) }}</span>
+      <span class="logo-text-wrap">
+        <span class="logo-name">{{ brandName(currentLanguage) }}</span>
+        <span class="logo-tagline">{{ brandTagline(currentLanguage) }}</span>
+      </span>
     </div>
 
     <!-- Header Links - Top Right -->
@@ -345,7 +348,7 @@ import {
   type InviteLookup,
 } from '@/api/auth'
 import { useAuthStore } from '@/stores/auth'
-import { brandName, normalizeMainLocale, setI18nLanguage } from '@/i18n'
+import { brandName, brandTagline, normalizeMainLocale, setI18nLanguage } from '@/i18n'
 import { useI18n } from 'vue-i18n'
 import { getApiBaseUrl } from '@/utils/api-base'
 import { homePathForDevice } from '@/utils/mobile'
@@ -1201,11 +1204,25 @@ onMounted(async () => {
     display: block;
   }
 
+  .logo-text-wrap {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+
   .logo-name {
     color: #fff;
     font-size: 18px;
     font-weight: 600;
     letter-spacing: 0.2px;
+    white-space: nowrap;
+  }
+
+  .logo-tagline {
+    margin-top: 2px;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 10.5px;
+    letter-spacing: 0.6px;
     white-space: nowrap;
   }
 }

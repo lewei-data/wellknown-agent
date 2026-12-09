@@ -1,0 +1,13 @@
+/opt/sefs/wellknown-agent/gateway/target/debug/deps/quote-524efaee40f4b098.d: /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/lib.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/ext.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/format.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/ident_fragment.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/to_tokens.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/runtime.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/spanned.rs
+
+/opt/sefs/wellknown-agent/gateway/target/debug/deps/libquote-524efaee40f4b098.rlib: /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/lib.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/ext.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/format.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/ident_fragment.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/to_tokens.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/runtime.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/spanned.rs
+
+/opt/sefs/wellknown-agent/gateway/target/debug/deps/libquote-524efaee40f4b098.rmeta: /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/lib.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/ext.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/format.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/ident_fragment.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/to_tokens.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/runtime.rs /home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/spanned.rs
+
+/home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/lib.rs:
+/home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/ext.rs:
+/home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/format.rs:
+/home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/ident_fragment.rs:
+/home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/to_tokens.rs:
+/home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/runtime.rs:
+/home/boray/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/quote-1.0.47/src/spanned.rs:

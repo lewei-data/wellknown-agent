@@ -253,6 +253,26 @@ export function brandName(locale?: string): string {
   return BRAND_NAMES[code] || 'well known agent'
 }
 
+// Logo 下方的本地语言定位词，保证每种语言的品牌区都有对应文案
+const BRAND_TAGLINES: Record<string, string> = {
+  'zh-CN': '智能体底座',
+  'zh-TW': '智慧代理平台',
+  'en-US': 'Agent Platform',
+  'ja-JP': 'エージェント基盤',
+  'ko-KR': '에이전트 플랫폼',
+  'ru-RU': 'Агентная платформа',
+  'fr-FR': 'Plateforme d’agents',
+  'de-DE': 'Agentenplattform',
+  'es-ES': 'Plataforma de agentes',
+  'pt-BR': 'Plataforma de agentes',
+  'ar-SA': 'منصة وكلاء',
+}
+
+export function brandTagline(locale?: string): string {
+  const code = locale || i18n.global.locale.value
+  return BRAND_TAGLINES[code] || 'Agent Platform'
+}
+
 /** 同步 <html lang/dir> 与页面标题；阿拉伯语切到 RTL。 */
 function applyDocumentLocale(locale: string) {
   if (typeof document === 'undefined') return
