@@ -10,7 +10,7 @@ import mimetypes
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlencode, urlparse
 
 ROOT = Path(__file__).resolve().parent
 VERSION = "0.2.0"
@@ -132,22 +132,45 @@ def resolve_locale(query: str) -> str | None:
     return None
 
 
-def login_page(locale: str) -> bytes:
-    """同源写入 locale 偏好后，直接打开前端登录页。"""
+PUBLIC_PATH_PREFIX = urlparse(CONFIG.get("public_base", "")).path.rstrip("/")
+
+
+def public_url(path: str) -> str:
+    """把内部路径还原成带 /agent 前缀的公网地址。"""
+    if not path.startswith("/"):
+        path = "/" + path
+    return (PUBLIC_PATH_PREFIX + path) or "/"
+
+
+def strip_lang_params(parsed) -> str:
+    """去掉 lang/language/locale，保留其余查询参数。"""
+    pairs = [
+        (key, value)
+        for key, values in parse_qs(parsed.query, keep_blank_values=True).items()
+        if key.lower() not in LANG_PARAMS
+        for value in values
+    ]
+    query = urlencode(pairs)
+    return parsed.path + (f"?{query}" if query else "")
+
+
+def login_page(locale: str, target_path: str | None = None) -> bytes:
+    """同源写入 locale 偏好后，打开指定页面（默认登录页）。"""
     key = json.dumps(LOCALE_STORAGE_KEY)
     value = json.dumps(locale)
-    target = json.dumps(SPA_LOGIN_PATH)
+    target_url = target_path or SPA_LOGIN_PATH
+    target = json.dumps(target_url)
     return f"""<!doctype html>
 <html lang="{locale}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>正在打开登录页…</title>
+<title>正在打开页面…</title>
 </head>
 <body>
-<p>正在以 <strong>{locale}</strong> 打开登录页…</p>
-<p><a href="{SPA_LOGIN_PATH}">如果没有自动跳转，请点击这里</a></p>
+<p>正在以 <strong>{locale}</strong> 打开页面…</p>
+<p><a href="{target_url}">如果没有自动跳转，请点击这里</a></p>
 <script>
 try {{ localStorage.setItem({key}, {value}); }} catch (e) {{}}
 location.replace({target});
@@ -230,26 +253,29 @@ class Handler(BaseHTTPRequestHandler):
         if len(path) > 1:
             path = path.rstrip("/")
 
-        if path in ("", "/"):
-            # 页面：带语言参数先写 locale 再进登录页，否则直接返回前端入口。
-            # API（Accept 不含 text/html）：返回发现索引 JSON。
-            if self._wants_html():
-                locale = resolve_locale(parsed.query)
-                if locale:
-                    return self._send(
-                        200,
-                        login_page(locale),
-                        "text/html; charset=utf-8",
-                        cache="no-store",
-                        vary="Accept",
-                    )
-                return self._serve_file(SPA_INDEX, cache="no-cache")
+        if path in ("", "/") and not self._wants_html():
+            # API 形式（Accept 不含 text/html）：返回发现索引 JSON
             return self._json(INDEX)
 
         if path == "/healthz":
             return self._json(
                 {"ok": True, "service": "wellknown-agent", "version": VERSION}
             )
+
+        # 任意页面路由带 lang 参数：先写同源 locale，再回到去掉参数的同一路径。
+        # 只处理无扩展名的页面路径，避免干扰 llms.txt / robots.txt / 静态资源。
+        last_segment = parsed.path.rstrip("/").rsplit("/", 1)[-1]
+        if self._wants_html() and "." not in last_segment:
+            locale = resolve_locale(parsed.query)
+            if locale:
+                target = public_url(strip_lang_params(parsed))
+                return self._send(
+                    200,
+                    login_page(locale, target),
+                    "text/html; charset=utf-8",
+                    cache="no-store",
+                    vary="Accept",
+                )
 
         route = ASSET_ROUTES.get(path)
         if route is not None:

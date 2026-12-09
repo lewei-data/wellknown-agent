@@ -91,10 +91,12 @@ API 路由必须关 `proxy_buffering` 并放宽 `proxy_read_timeout`，否则 SS
 
 1. 支持 `lang` / `language` / `locale` 三种键名（键名不区分大小写），值支持 `en`、`zh_CN`、`zh-Hant`、`ko`、`fr`、`de`、`es`、`pt`、`ar` 等写法。
 2. 按 `frontend/src/i18n/index.ts` 的 `normalizeMainLocale()` 归一为 11 种语言：`zh-CN` / `zh-TW` / `en-US` / `ru-RU` / `ko-KR` / `ja-JP` / `fr-FR` / `de-DE` / `es-ES` / `pt-BR` / `ar-SA`，与 dotwellknown.io 的 11 种语言一致。
-3. 返回同源 HTML，写入 `localStorage.locale` 后跳 `/agent/login`；前端 `initI18n()` 只读这个 key，不读 URL 参数。
-4. 阿拉伯语自动设置 `<html dir="rtl">`；页面标题随语言切换。
-5. 不认识的语言值不写偏好，返回服务索引 JSON。
-6. 目前 `fr` / `de` / `es` / `pt` / `ar` 覆盖登录、注册、邀请与平台介绍文案，其余内部页面回退英文；后续再逐页补全。
+3. 语言优先级：URL 参数 > 本地已保存偏好 > 浏览器语言（`navigator.language`）> 部署默认。
+4. 页面路径也能带参数，例如 `/agent/login?lang=en`：服务先写同源 `localStorage.locale`，再 302 回去掉参数的同一路径。
+5. 返回同源 HTML，写入 `localStorage.locale` 后跳 `/agent/login`；前端 `initI18n()` 只读这个 key，不读 URL 参数。
+6. 阿拉伯语自动设置 `<html dir="rtl">`；页面标题随语言切换。
+7. 不认识的语言值不写偏好，返回服务索引 JSON。
+8. 目前 `fr` / `de` / `es` / `pt` / `ar` 覆盖登录、注册、邀请与平台介绍文案，其余内部页面回退英文；后续再逐页补全。
 
 ## 待办
 

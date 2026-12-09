@@ -36,12 +36,14 @@ const LOCALE_LOADERS: Record<SupportedMainLocale, () => Promise<LocaleModule>> =
   'ar-SA': () => import('./locales/ar-SA.ts'),
 }
 
-export function normalizeMainLocale(raw?: string | null): SupportedMainLocale {
+/** 严格匹配语言标识；无法识别返回 null（与“回退到默认语言”区分开）。 */
+export function matchMainLocale(raw?: string | null): SupportedMainLocale | null {
   const trimmed = raw?.trim() ?? ''
+  if (!trimmed) return null
+  const lower = trimmed.toLowerCase().replace(/_/g, '-')
   if ((SUPPORTED_MAIN_LOCALES as readonly string[]).includes(trimmed)) {
     return trimmed as SupportedMainLocale
   }
-  const lower = trimmed.toLowerCase()
   if (
     lower === 'zh-tw' ||
     lower === 'zh-hk' ||
@@ -60,7 +62,11 @@ export function normalizeMainLocale(raw?: string | null): SupportedMainLocale {
   if (lower.startsWith('es')) return 'es-ES'
   if (lower.startsWith('pt')) return 'pt-BR'
   if (lower.startsWith('ar')) return 'ar-SA'
-  return BUILT_IN_DEFAULT as SupportedMainLocale
+  return null
+}
+
+export function normalizeMainLocale(raw?: string | null): SupportedMainLocale {
+  return matchMainLocale(raw) || (BUILT_IN_DEFAULT as SupportedMainLocale)
 }
 
 function readStoredLocale(): string | null {
@@ -84,13 +90,46 @@ function writeStoredLocale(locale: string): void {
   }
 }
 
+function readUrlLocale(): string | null {
+  if (typeof window === 'undefined' || !window.location) return null
+  try {
+    const params = new URLSearchParams(window.location.search)
+    for (const [key, value] of params.entries()) {
+      if (['lang', 'language', 'locale'].includes(key.toLowerCase()) && value.trim()) {
+        return value.trim()
+      }
+    }
+  } catch {
+    // ignore malformed query strings
+  }
+  return null
+}
+
+function readBrowserLocale(): SupportedMainLocale | null {
+  if (typeof navigator === 'undefined') return null
+  const candidates = [navigator.language, ...(navigator.languages || [])]
+  for (const candidate of candidates) {
+    const matched = matchMainLocale(candidate)
+    if (matched) return matched
+  }
+  return null
+}
+
 function resolveInitialLocale(): SupportedMainLocale {
   const runtimeDefault =
     typeof window !== 'undefined' ? window.__RUNTIME_CONFIG__?.DEFAULT_LOCALE : undefined
   const viteEnv = (import.meta as { env?: Record<string, string | undefined> }).env
-  const initial =
-    readStoredLocale() || resolveDefaultLocale(runtimeDefault, viteEnv?.VITE_DEFAULT_LOCALE)
-  return normalizeMainLocale(initial)
+  // 优先级：URL ?lang= > 本地已保存偏好 > 浏览器语言 > 部署默认
+  const urlMatched = matchMainLocale(readUrlLocale())
+  if (urlMatched) {
+    writeStoredLocale(urlMatched)
+    return urlMatched
+  }
+  const storedMatched = matchMainLocale(readStoredLocale())
+  if (storedMatched) return storedMatched
+  const browserMatched = readBrowserLocale()
+  if (browserMatched) return browserMatched
+  return normalizeMainLocale(resolveDefaultLocale(runtimeDefault, viteEnv?.VITE_DEFAULT_LOCALE))
 }
 
 function isEmbedSurface(): boolean {
