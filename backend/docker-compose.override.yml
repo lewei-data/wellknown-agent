@@ -1,0 +1,52 @@
+services:
+  frontend:
+    image: docker.1panel.live/wechatopenai/weknora-ui:${WEKNORA_VERSION:-v0.9.1}
+
+  app:
+    image: docker.1panel.live/wechatopenai/weknora-app:${WEKNORA_VERSION:-v0.9.1}
+    # snap 版 dockerd 无法把 /opt/sefs 当 bind source，改用 home 下的副本
+    volumes:
+      - /home/boray/metahub-binds/config.yaml:/app/config/config.yaml
+      - /home/boray/metahub-binds/models.json:/app/config/models.json:ro
+
+  docreader:
+    image: docker.m.daocloud.io/wechatopenai/weknora-docreader:${WEKNORA_VERSION:-v0.9.1}
+    entrypoint:
+      - /usr/local/bin/python
+      - -m
+      - docreader.container_entrypoint
+    command:
+      - /usr/local/bin/python
+      - -m
+      - docreader.main
+    environment:
+      - PYTHONPATH=/app/.venv/lib/python3.10/site-packages
+    user: "1000:1000"
+    security_opt: !override
+      - no-new-privileges:false
+
+  docreader-auth-init:
+    image: docker.m.daocloud.io/wechatopenai/weknora-docreader:${WEKNORA_VERSION:-v0.9.1}
+    entrypoint:
+      - /usr/local/bin/python
+      - -I
+      - -S
+      - /app/docreader/init_token.py
+    security_opt: !override
+      - no-new-privileges:false
+    volumes:
+      - /home/boray/metahub-binds/init_token.py:/app/docreader/init_token.py:ro
+
+  searxng-init:
+    volumes:
+      - /home/boray/metahub-binds/settings.yml:/template/settings.yml:ro
+
+  dex:
+    volumes:
+      - /home/boray/metahub-binds/dex-config.yaml:/etc/dex/config.yaml
+
+  postgres:
+    image: docker.1panel.live/paradedb/paradedb:v0.25.11-pg17
+
+  redis:
+    image: docker.1panel.live/library/redis:7.0-alpine

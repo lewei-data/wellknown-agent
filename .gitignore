@@ -11,3 +11,9 @@ frontend/.vite/
 # 系统
 .DS_Store
 .env.local
+
+# 后端构建产物与运行时配置
+backend/bin/
+backend/.env
+backend/data/
+backend/tmp/

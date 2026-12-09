@@ -23,9 +23,23 @@ wellknown-agent/
 ├── frontend/                    # 迁移来的 Vue 3 + Vite 前端
 │   ├── src/                     # 页面与组件（品牌已替换，移动端壳已加）
 │   └── dist/                    # VITE_BASE_PATH=/agent/ 的构建产物
+├── backend/                     # 迁移来的 MetaHub Go 后端（含 docreader、迁移脚本、Dockerfile）
+│   ├── cmd/ internal/ config/   # 服务入口、业务代码、配置
+│   ├── migrations/              # 数据库迁移
+│   ├── docreader/               # 文档解析 gRPC 服务
+│   └── docker/                  # 构建镜像用的 Dockerfile
 ├── bin/wellknown-agent          # 启动脚本
 └── systemd/wellknown-agent.service
 ```
+
+## 后端（Go）
+
+`backend/` 是从 MetaHub v0.9.1 全量迁移的 Go 后端，详见 [backend/README.md](backend/README.md)。
+
+- 运行端口：`127.0.0.1:18082`（容器名 `wellknown-agent-app`，`--restart unless-stopped`）
+- 复用现有 Postgres / Redis / docreader 与 `weknora_data-files` 数据卷
+- 网关 `/agent/api/` 已指向该实例；`/kb/` 仍走旧栈
+- 构建要求 Go 1.26 与 `libsqlite3-dev`；`go.mod` 的 protobuf 已对齐 `v1.36.12`
 
 ## 端点
 
@@ -35,7 +49,8 @@ wellknown-agent/
 | `/?lang=en`（浏览器） | 写入同源 `localStorage.locale` 后打开 `/agent/login` |
 | `/`（API，`Accept` 不含 `text/html`） | 返回服务索引 JSON |
 | `/login`、`/platform/*`、`/chat/*` 等 | SPA 路由，统一回 `index.html` 由前端接管 |
-| `/api/*`、`/files`、`/r/*`、`/mcp/*` | 由 208 网关转发到 MetaHub 前端容器（206:18080） |
+| `/api/*` | 由 208 网关转发到迁移后的 Go 后端（206:18082） |
+| `/files`、`/r/*`、`/mcp/*` | 暂由 208 网关转发到 MetaHub 前端容器（206:18080），与旧 `/kb/` 共用数据卷 |
 | `/healthz` | 健康检查 |
 | `/.well-known/agent-card.json`、`/.well-known/agent.json`、`/agent-card.json` | Agent Card |
 | `/llms.txt`、`/.well-known/llms.txt` | llms.txt |
