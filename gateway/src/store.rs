@@ -297,6 +297,24 @@ impl Store {
         Ok(deleted > 0)
     }
 
+    /// 删除超过 TTL 的会话，并清理失去会话归属的轮次；返回删除的会话数。
+    pub fn purge_expired_sessions(&self, ttl_days: u32) -> Result<usize, String> {
+        let conn = self.lock()?;
+        let cutoff = format!("-{} days", ttl_days.max(1));
+        let deleted = conn
+            .execute(
+                "DELETE FROM sessions WHERE last_seen_at < datetime('now', ?1)",
+                [cutoff],
+            )
+            .map_err(|e| format!("purge sessions: {e}"))?;
+        conn.execute(
+            "DELETE FROM turns WHERE session_id NOT IN (SELECT id FROM sessions)",
+            [],
+        )
+        .map_err(|e| format!("purge turns: {e}"))?;
+        Ok(deleted)
+    }
+
     pub fn upsert_scope(&self, scope: &Scope) -> Result<(), String> {
         let domains = serde_json::to_string(&scope.domains).map_err(|e| e.to_string())?;
         let conn = self.lock()?;
@@ -521,5 +539,37 @@ mod tests {
         assert_eq!(exported["session"]["turn_count"], 2);
         assert_eq!(exported["session"]["prefix_changes"], 1);
         assert_eq!(exported["turns"].as_array().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn purges_sessions_past_ttl() {
+        let dir = temp_dir();
+        let store = Store::open(&dir).unwrap();
+        store
+            .record_turn(&TurnRecord {
+                session_id: "old".into(),
+                model: "m".into(),
+                prefix_fp: "fp".into(),
+                request_fp: "req".into(),
+                status: 200,
+                usage_json: None,
+                cache_hit: 0,
+                cache_miss: 0,
+                latency_ms: 1,
+                aborted: false,
+                request_json: None,
+                response_text: None,
+            })
+            .unwrap();
+        {
+            let conn = store.lock().unwrap();
+            conn.execute(
+                "UPDATE sessions SET last_seen_at = datetime('now', '-100 days') WHERE id = 'old'",
+                [],
+            )
+            .unwrap();
+        }
+        assert_eq!(store.purge_expired_sessions(90).unwrap(), 1);
+        assert!(store.export_session("old").unwrap().is_none());
     }
 }

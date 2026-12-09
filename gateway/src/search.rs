@@ -89,10 +89,24 @@ pub fn plan_queries(query: &str, scope: &Scope, max_site_clauses: usize) -> Vec<
     if mode == "prefer" {
         queries.push(query.to_string());
     }
-    for chunk in scope.domains.chunks(chunk_size) {
+    // 归一化并去重：`*.boraydata.com` 与 `boraydata.com` 只保留一条 site 子句
+    let mut seen = std::collections::HashSet::new();
+    let domains: Vec<String> = scope
+        .domains
+        .iter()
+        .map(|domain| {
+            domain
+                .trim()
+                .trim_start_matches("*.")
+                .trim()
+                .to_ascii_lowercase()
+        })
+        .filter(|domain| !domain.is_empty() && seen.insert(domain.clone()))
+        .collect();
+    for chunk in domains.chunks(chunk_size) {
         let clause = chunk
             .iter()
-            .map(|domain| format!("site:{}", domain.trim().trim_start_matches("*.")))
+            .map(|domain| format!("site:{domain}"))
             .collect::<Vec<_>>()
             .join(" OR ");
         queries.push(format!("{query} ({clause})"));
@@ -339,6 +353,13 @@ mod tests {
         assert_eq!(queries.len(), 2);
         assert!(queries[0].contains("site:a.com OR site:b.com"));
         assert!(queries[1].contains("site:c.com"));
+    }
+
+    #[test]
+    fn dedupes_wildcard_and_parent_domains() {
+        let scope = scope(&["boraydata.com", "*.boraydata.com"], "strict");
+        let queries = plan_queries("hello", &scope, 8);
+        assert_eq!(queries, vec!["hello (site:boraydata.com)".to_string()]);
     }
 
     #[test]

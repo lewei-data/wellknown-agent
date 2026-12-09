@@ -1,0 +1,18 @@
+[Unit]
+Description=well known agent context gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=boray
+WorkingDirectory=/opt/sefs/wellknown-agent/gateway
+Environment=RUST_LOG=info
+Environment=RUST_BACKTRACE=1
+ExecStart=/opt/sefs/wellknown-agent/gateway/target/release/agent-gateway --config /home/boray/agent-gateway/config.json
+Restart=always
+RestartSec=3
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

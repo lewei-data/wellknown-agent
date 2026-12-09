@@ -66,6 +66,13 @@ async fn main() {
     );
     snapshots.gc();
 
+    match store.purge_expired_sessions(cfg.session.ttl_days) {
+        Ok(0) => {}
+        Ok(count) => log::info!("purged {count} expired sessions"),
+        Err(err) => log::warn!("purge expired sessions failed: {err}"),
+    }
+    let scheduler_store = store.clone();
+
     let state = Arc::new(AppState {
         cfg: cfg.clone(),
         store,
@@ -75,6 +82,7 @@ async fn main() {
     });
 
     let app = http::router(state);
+    spawn_session_gc(scheduler_store, cfg.session.ttl_days);
     let listener = match tokio::net::TcpListener::bind(&cfg.listen).await {
         Ok(listener) => listener,
         Err(err) => {
@@ -99,8 +107,23 @@ async fn main() {
     }
 }
 
-fn seed_scopes(cfg: &Config, store: &Store) -> Result<(), String> {
-    let path = std::path::Path::new(&cfg.search.scopes_file);
+/// 每 24 小时清理一次超过 TTL 的会话，避免 SQLite 无限增长。
+fn spawn_session_gc(store: Store, ttl_days: u32) {
+    tokio::spawn(async move {
+        let mut tick = tokio::time::interval(Duration::from_secs(24 * 60 * 60));
+        tick.tick().await;
+        loop {
+            tick.tick().await;
+            match store.purge_expired_sessions(ttl_days) {
+                Ok(0) => {}
+                Ok(count) => log::info!("purged {count} expired sessions"),
+                Err(err) => log::warn!("purge expired sessions failed: {err}"),
+            }
+        }
+    });
+}
+
+fn seed_scopes(cfg: &Config, store: &Store) -> Result<(), String> {    let path = std::path::Path::new(&cfg.search.scopes_file);
     if !path.exists() {
         log::info!("scopes file not found, skipping seed: {}", path.display());
         return Ok(());
