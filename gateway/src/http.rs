@@ -6,7 +6,7 @@ use crate::state::AppState;
 use axum::extract::{DefaultBodyLimit, Path, State};
 use axum::http::{header, HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{any, delete, get};
+use axum::routing::{any, delete, get, post};
 use axum::Router;
 use serde_json::{json, Value};
 use std::sync::Arc;
@@ -22,6 +22,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/snap/{id}/raw", get(search_api::snapshot_raw))
         .route("/v1/sessions", get(list_sessions))
         .route("/v1/sessions/{id}/export", get(export_session))
+        .route("/v1/sessions/{id}/warm", post(warm_session))
         .route("/v1/sessions/{id}", delete(delete_session))
         .layer(limit)
         .with_state(state)
@@ -71,6 +72,97 @@ async fn export_session(
         Ok(Some(export)) => json_response(export),
         Ok(None) => json_error(StatusCode::NOT_FOUND, "session not found"),
         Err(err) => json_error(StatusCode::INTERNAL_SERVER_ERROR, err),
+    }
+}
+
+async fn warm_session(
+    State(state): State<Arc<AppState>>,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+) -> Response {
+    if !admin_ok(&state, &headers) {
+        return json_error(StatusCode::UNAUTHORIZED, "admin token required");
+    }
+    if !state.cfg.session.warm_enabled {
+        return json_error(StatusCode::FORBIDDEN, "warm disabled");
+    }
+    let request = match state.store.first_turn_request(&id) {
+        Ok(Some(request)) => request,
+        Ok(None) => return json_error(StatusCode::NOT_FOUND, "session or first turn not found"),
+        Err(err) => return json_error(StatusCode::INTERNAL_SERVER_ERROR, err),
+    };
+    let body: Value = match serde_json::from_str(&request) {
+        Ok(body) => body,
+        Err(err) => {
+            return json_error(
+                StatusCode::UNPROCESSABLE_ENTITY,
+                format!("first turn request invalid: {err}"),
+            )
+        }
+    };
+    let model_name = body
+        .get("model")
+        .and_then(Value::as_str)
+        .unwrap_or(state.cfg.llm.default_model.as_str())
+        .to_string();
+    let model = match state.cfg.llm.models.get(&model_name) {
+        Some(model) => model.clone(),
+        None => {
+            return json_error(
+                StatusCode::NOT_FOUND,
+                format!("model {model_name} not configured"),
+            )
+        }
+    };
+    let messages = body.get("messages").cloned().unwrap_or(Value::Null);
+    if messages
+        .as_array()
+        .map(|items| items.is_empty())
+        .unwrap_or(true)
+    {
+        return json_error(StatusCode::CONFLICT, "first turn has no messages");
+    }
+    let payload = json!({
+        "model": model_name,
+        "messages": messages,
+        "max_tokens": 1,
+        "stream": false,
+    });
+    let url = format!("{}/chat/completions", model.base_url.trim_end_matches('/'));
+    let auth_key = if model.auth == "env" {
+        model
+            .api_key_env
+            .as_ref()
+            .and_then(|key| std::env::var(key).ok())
+    } else {
+        None
+    };
+    let agent = state.agent.clone();
+    let timeout = state.cfg.llm.timeout_seconds.max(1);
+    let started = std::time::Instant::now();
+    let result = tokio::task::spawn_blocking(move || {
+        let mut request = agent
+            .post(&url)
+            .timeout(std::time::Duration::from_secs(timeout))
+            .set("Content-Type", "application/json");
+        if let Some(key) = auth_key.as_deref() {
+            request = request.set("Authorization", &format!("Bearer {key}"));
+        }
+        request.send_string(&payload.to_string())
+    })
+    .await;
+    match result {
+        Ok(Ok(response)) => json_response(json!({
+            "ok": true,
+            "model": model_name,
+            "status": response.status(),
+            "latency_ms": started.elapsed().as_millis() as u64,
+        })),
+        Ok(Err(err)) => json_error(StatusCode::BAD_GATEWAY, format!("warm request failed: {err}")),
+        Err(err) => json_error(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            format!("warm task failed: {err}"),
+        ),
     }
 }
 

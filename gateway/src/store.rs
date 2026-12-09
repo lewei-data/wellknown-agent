@@ -315,6 +315,21 @@ impl Store {
         Ok(deleted)
     }
 
+    /// 读取会话首轮的原始请求体，供预热接口复用 messages。
+    pub fn first_turn_request(&self, session_id: &str) -> Result<Option<String>, String> {
+        let conn = self.lock()?;
+        conn.query_row(
+            "SELECT request_json FROM turns \
+             WHERE session_id = ?1 AND request_json IS NOT NULL \
+             ORDER BY seq ASC LIMIT 1",
+            [session_id],
+            |row| row.get::<_, Option<String>>(0),
+        )
+        .optional()
+        .map_err(|e| format!("first turn: {e}"))
+        .map(|row| row.flatten())
+    }
+
     pub fn upsert_scope(&self, scope: &Scope) -> Result<(), String> {
         let domains = serde_json::to_string(&scope.domains).map_err(|e| e.to_string())?;
         let conn = self.lock()?;

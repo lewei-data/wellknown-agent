@@ -33,6 +33,7 @@
     "scopes_file": "scopes.json"
   },
   "session": {
-    "ttl_days": 90
+    "ttl_days": 90,
+    "warm_enabled": false
   }
 }

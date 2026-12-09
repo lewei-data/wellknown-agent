@@ -116,12 +116,16 @@ impl Default for CacheConfig {
 pub struct SessionConfig {
     #[serde(default = "default_ttl_days")]
     pub ttl_days: u32,
+    /// 是否允许管理员触发会话预热（复用首轮 messages 发一次 max_tokens=1 请求）。
+    #[serde(default)]
+    pub warm_enabled: bool,
 }
 
 impl Default for SessionConfig {
     fn default() -> Self {
         Self {
             ttl_days: default_ttl_days(),
+            warm_enabled: false,
         }
     }
 }

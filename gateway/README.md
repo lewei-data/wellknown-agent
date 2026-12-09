@@ -12,6 +12,7 @@
 | `GET /s/<scope_token>/search` | 白名单范围搜索，返回 SearXNG 兼容 JSON，附 `snapshot_id` | 路径令牌 |
 | `GET /snap/<id>`、`/snap/<id>/raw` | 搜索/网页快照读取 | 快照 ID |
 | `GET /v1/sessions`、`/v1/sessions/<id>/export`、`DELETE /v1/sessions/<id>` | 会话归档 | admin Bearer |
+| `POST /v1/sessions/<id>/warm` | 复用首轮 messages 发 `max_tokens=1` 预热，需 `session.warm_enabled=true` | admin Bearer |
 
 ## 配置与数据
 
@@ -62,7 +63,8 @@ curl -s "http://127.0.0.1:9150/s/<scope_token>/search?q=boraydata&format=json"
 
 - 启动时按 `session.ttl_days` 清理一次过期会话；
 - 进程内每 24 小时清理一次，并删除失去会话归属的轮次；
-- `request_json` 保留首轮 messages，供后续预热接口使用。
+- `request_json` 保留首轮 messages，`POST /v1/sessions/<id>/warm` 可直接复用；
+- 预热默认关闭，需在配置里设 `session.warm_enabled=true`。
 
 ## 接入 MetaHub
 
@@ -100,11 +102,11 @@ curl -s "http://127.0.0.1:9150/s/<scope_token>/search?q=boraydata&format=json"
 - `agent-gateway.service`（9150）运行中，health/metrics/sessions 鉴权、TTL 清理正常；
 - LLM 代理：非流式 200（约 1.7s）、流式 10 个 `data:` 事件 + `[DONE]`，会话与 token 统计入库；
 - 范围搜索：`/s/<token>/search` 200，严格模式过滤 8 条站外结果，保留 2 条 `rust-lang.org`，抓取 2 个页面快照；
-- 快照读取：`/snap/<id>` 200，`/snap/<id>/raw?url=...` 200。
+- 快照读取：`/snap/<id>` 200，`/snap/<id>/raw?url=...` 200；
+- 预热：`POST /v1/sessions/conv-test-1/warm` 200，`latency_ms=76`。
 
 待办：
 
-- `POST /v1/sessions/<id>/warm` 预热接口（首轮 `request_json` 已具备）；
 - 搜索页抓取目前串行，2 页约 12s，可改并发；
 - 在 MetaHub 后台正式新建指向网关的模型与搜索 provider，做业务侧验收。
 
