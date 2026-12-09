@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# wellknown-agent 启动脚本
+set -euo pipefail
+cd "$(dirname "$0")/.."
+exec /usr/bin/python3 server.py \
+  --host "${WELLKNOWN_AGENT_HOST:-0.0.0.0}" \
+  --port "${WELLKNOWN_AGENT_PORT:-9140}"

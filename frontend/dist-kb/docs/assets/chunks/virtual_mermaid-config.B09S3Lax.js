@@ -1,0 +1,1 @@
+const r={securityLevel:"loose",startOnLoad:!1,theme:"base",fontFamily:'"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, sans-serif',themeVariables:{primaryColor:"#eef1f6",primaryTextColor:"#101f38",primaryBorderColor:"#9aa8bd",lineColor:"#7d8ba1",secondaryColor:"#faf7ef",tertiaryColor:"#f6f7f9",fontSize:"14px"}};export{r as default};

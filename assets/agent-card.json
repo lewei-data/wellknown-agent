@@ -1,0 +1,49 @@
+{
+  "name": "同心元智能体（well known agent）",
+  "description": "同心元智能体（well known agent）是基于 WeKnora v0.9.1 的内部平台，定位为「内部知识库管理 + GEO 配套服务」。知识库侧提供 RAG 检索问答、Agent 任务执行与 Wiki 知识整理；GEO 侧为「同心元 · AI 知识库」对外站点维护 robots.txt、llms.txt、sitemap.xml、ontology.ttl 等机器可读资产。本卡片只声明身份与规划中的技能，尚未接入可调用的 A2A/MCP 接口。",
+  "version": "0.2.0",
+  "supportedInterfaces": [],
+  "provider": {
+    "organization": "同心元",
+    "url": "https://ai.boraydata.com/"
+  },
+  "documentationUrl": "https://ai.boraydata.com/agent/llms.txt",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extendedAgentCard": false,
+    "extensions": []
+  },
+  "securityRequirements": [],
+  "defaultInputModes": ["application/json", "text/plain"],
+  "defaultOutputModes": ["application/json", "text/plain"],
+  "skills": [
+    {
+      "id": "kb-search",
+      "name": "知识库检索问答",
+      "description": "（规划中）基于同心元智能体知识库做混合检索与原文引用问答。当前尚未接入可调用接口。",
+      "tags": ["knowledge-base", "rag", "search"],
+      "examples": ["同心元智能体的知识库支持哪些检索方式？"],
+      "inputModes": ["application/json", "text/plain"],
+      "outputModes": ["application/json", "text/plain"]
+    },
+    {
+      "id": "kb-ingest",
+      "name": "文档入库与知识整理",
+      "description": "（规划中）把文档导入知识库并整理为可检索的知识条目与 Wiki。当前尚未接入可调用接口。",
+      "tags": ["knowledge-base", "ingest", "wiki"],
+      "examples": ["把这份文档导入知识库并生成 Wiki 条目。"],
+      "inputModes": ["application/json", "text/plain"],
+      "outputModes": ["application/json", "text/plain"]
+    },
+    {
+      "id": "geo-asset-lookup",
+      "name": "GEO 机器可读资产查询",
+      "description": "（规划中）查询内部 geo/ 目录维护的 llms.txt、sitemap.xml、ontology.ttl、offer.json 等机器可读资产。当前请直接访问本服务的静态发现文件。",
+      "tags": ["geo", "discovery", "llms-txt", "ontology"],
+      "examples": ["同心元智能体对外声明了哪些机器可读资产？"],
+      "inputModes": ["application/json", "text/plain"],
+      "outputModes": ["application/json", "text/plain"]
+    }
+  ]
+}

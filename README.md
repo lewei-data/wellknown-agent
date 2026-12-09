@@ -1,0 +1,108 @@
+# wellknown-agent（同心元智能体 / well known agent）
+
+> 前端与 agent 发现服务统一入口：`https://ai.boraydata.com/agent/`
+
+## 定位
+
+- **前端**：从 MetaHub 迁移来的完整 Vue SPA（登录、知识库、对话、Agent、Wiki、设置等），按 `/agent/` 重新构建。
+- **发现文件**：`/.well-known/agent-card.json`、`llms.txt`、`robots.txt`、`sitemap.xml`。
+- **命名**：英文 `well known agent`，中文「同心元智能体」；原 `MetaHub` 的对外说法已替换（`MetaHubCloud` 等少数上游服务名与代码 key 除外）。
+- 旧 `/kb/` 入口保留并行，未做跳转。
+
+## 目录
+
+```
+wellknown-agent/
+├── server.py                    # 标准库 HTTP 服务：SPA + 发现文件 + 健康检查
+├── config.json                  # 端口、对外基址、dist 路径
+├── assets/                      # 发现文件（独立于前端构建产物）
+│   ├── agent-card.json
+│   ├── llms.txt
+│   ├── robots.txt
+│   └── sitemap.xml
+├── frontend/                    # 迁移来的 Vue 3 + Vite 前端
+│   ├── src/                     # 页面与组件（品牌已替换，移动端壳已加）
+│   └── dist/                    # VITE_BASE_PATH=/agent/ 的构建产物
+├── bin/wellknown-agent          # 启动脚本
+└── systemd/wellknown-agent.service
+```
+
+## 端点
+
+| 路径（`https://ai.boraydata.com/agent` 前缀下） | 说明 |
+| --- | --- |
+| `/`（浏览器，`Accept` 含 `text/html`） | 前端入口；未登录由路由守卫跳 `/agent/login` |
+| `/?lang=en`（浏览器） | 写入同源 `localStorage.locale` 后打开 `/agent/login` |
+| `/`（API，`Accept` 不含 `text/html`） | 返回服务索引 JSON |
+| `/login`、`/platform/*`、`/chat/*` 等 | SPA 路由，统一回 `index.html` 由前端接管 |
+| `/api/*`、`/files`、`/r/*`、`/mcp/*` | 由 208 网关转发到 MetaHub 前端容器（206:18080） |
+| `/healthz` | 健康检查 |
+| `/.well-known/agent-card.json`、`/.well-known/agent.json`、`/agent-card.json` | Agent Card |
+| `/llms.txt`、`/.well-known/llms.txt` | llms.txt |
+| `/robots.txt` | 发现文件目录爬虫策略 |
+| `/sitemap.xml` | 发现文件清单 |
+
+## 构建前端
+
+```bash
+cd /opt/sefs/wellknown-agent/frontend
+VITE_BASE_PATH=/agent/ NODE_OPTIONS=--max-old-space-size=4096 npm run build
+```
+
+- `node_modules` 以硬链接复用 `/opt/sefs/MetaHub/frontend/node_modules`；独立部署前改为 `npm ci`。
+- 产物在 `frontend/dist/`，`server.py` 按 `dist_dir` 读取；改完前端只需重新构建，不用重启服务。
+- 若改了 `server.py` 或 `config.json`：`sudo systemctl restart wellknown-agent`。
+
+## 移动端
+
+- 同 URL 自动识别：UA 含移动关键字或视口 ≤820px 时进入精简壳。
+- 精简壳：隐藏常驻侧栏（左上角按钮打开抽屉菜单）、顶部固定 48px 工具栏、默认落点改为 `/platform/creatChat`（对话框，支持文字与语音输入）。
+- PC 保持完整布局；复杂操作只在 PC web 上承担。
+
+## 本地运行
+
+```bash
+/opt/sefs/wellknown-agent/bin/wellknown-agent
+curl -s http://127.0.0.1:9140/healthz
+curl -s -H 'Accept: text/html' http://127.0.0.1:9140/ | head
+```
+
+端口默认 `9140`，监听 `0.0.0.0`（与 206 其它服务一致）。
+
+## 网关（208 `workbench-root.conf`）
+
+```nginx
+location = /agent { return 301 /agent/$is_args$args; }   # 必须保留 query，否则 ?lang= 丢失
+
+location /agent/api/  { proxy_pass http://192.168.31.206:18080/api/;  ... }  # 前端容器仅绑 31 网段
+location = /agent/files { proxy_pass http://192.168.31.206:18080/files; ... }
+location /agent/r/    { proxy_pass http://192.168.31.206:18080/r/;    ... }
+location /agent/mcp/  { proxy_pass http://192.168.31.206:18080/mcp/;  ... }
+
+location /agent/ {
+    proxy_pass http://192.168.21.206:9140/;   # SPA + 发现文件，走 21 网段万兆
+    ...                                        # gzip 已在 location 内开启
+}
+```
+
+API 路由必须关 `proxy_buffering` 并放宽 `proxy_read_timeout`，否则 SSE 对话流会被截断。
+
+## 语言参数
+
+1. 支持 `lang` / `language` / `locale` 三种键名（键名不区分大小写），值支持 `en`、`zh_CN`、`zh-Hant`、`ko` 等写法。
+2. 按 `frontend/src/i18n/index.ts` 的 `normalizeMainLocale()` 归一为 `zh-CN` / `zh-TW` / `en-US` / `ru-RU` / `ko-KR` / `ja-JP`。
+3. 返回同源 HTML，写入 `localStorage.locale` 后跳 `/agent/login`；前端 `initI18n()` 只读这个 key，不读 URL 参数。
+4. 不认识的语言值不写偏好，返回服务索引 JSON。
+
+## 待办
+
+1. `public/docs/` 仍是上游 WeKnora 文档，未做品牌替换。
+2. 移动端只做了壳层简化，未做逐页深度适配；复杂页面（设置、组织、沙箱）在手机上可能仍需回到桌面版。
+3. 接入 MetaHub 内置 MCP Server 后，在 Agent Card 的 `supportedInterfaces` 声明真实接口。
+
+## 品牌资产
+
+- `frontend/src/assets/img/wellknown-agent.png`：浅色背景版（深蓝文字 + 珊瑚橙同心圆图标）。
+- `frontend/src/assets/img/wellknown-agent-light.png`：深色背景版（白色文字），登录页与暗色主题使用。
+- `frontend/src/assets/img/wellknown-agent-mark.png`：纯图标，供头像/分享卡使用。
+- `frontend/public/favicon.ico`：由纯图标生成的多尺寸 favicon。

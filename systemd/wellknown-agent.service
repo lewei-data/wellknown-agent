@@ -1,0 +1,19 @@
+[Unit]
+Description=wellknown-agent - MetaHub agent discovery service (skeleton)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=boray
+Group=boray
+WorkingDirectory=/opt/sefs/wellknown-agent
+Environment=PYTHONUNBUFFERED=1
+Environment=HOME=/home/boray
+ExecStart=/usr/bin/python3 /opt/sefs/wellknown-agent/server.py --host 0.0.0.0 --port 9140
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

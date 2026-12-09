@@ -1,0 +1,7 @@
+# wellknown-agent · MetaHub agent 发现文件（骨架）
+# 发现文件用于被 agent 与检索系统读取，全部允许抓取。
+User-agent: *
+Allow: /
+
+# 本服务只有静态发现文件与健康检查，无用户内容。
+Sitemap: https://ai.boraydata.com/agent/sitemap.xml

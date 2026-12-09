@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://ai.boraydata.com/agent/</loc>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://ai.boraydata.com/agent/.well-known/agent-card.json</loc>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://ai.boraydata.com/agent/llms.txt</loc>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://ai.boraydata.com/agent/robots.txt</loc>
+    <changefreq>weekly</changefreq>
+  </url>
+</urlset>

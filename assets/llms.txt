@@ -1,0 +1,42 @@
+# 同心元智能体 · well known agent · Agent 发现文件
+
+> 本文件是「同心元智能体」（well known agent）的 agent 可读索引。
+> 服务通过 https://ai.boraydata.com/agent/ 同时托管前端页面与发现文件。
+> 前端需要登录；A2A/MCP 调用接口尚未接入。
+
+## 这个服务是什么
+
+- 同心元智能体是基于 WeKnora v0.9.1 构建的内部平台，定位为「内部知识库管理 + GEO 配套服务」。
+  来源：上游项目 README（WeKnora v0.9.1 基线）。
+- 前端能力：RAG 检索问答、Agent 任务执行、Wiki 知识整理，三者共用同一知识库。
+  来源：上游 README_CN「项目介绍」，以及本服务 frontend/。
+- 发现文件为「同心元 · AI 知识库」对外站点维护 robots.txt、llms.txt、sitemap.xml、
+  ontology.ttl 等机器可读资产。来源：内部 geo 说明文档。
+- 命名口径：英文 well known agent，中文「同心元智能体」；对外站点主名仍为「同心元 · AI 知识库」。
+
+## 本服务提供的发现文件
+
+- [Agent Card](https://ai.boraydata.com/agent/.well-known/agent-card.json)：agent 身份、规划中的技能与边界。
+- [llms.txt](https://ai.boraydata.com/agent/llms.txt)：本文件。
+- [robots.txt](https://ai.boraydata.com/agent/robots.txt)：发现文件目录的爬虫策略。
+- [sitemap.xml](https://ai.boraydata.com/agent/sitemap.xml)：本服务的公开发现文件清单。
+- [服务索引](https://ai.boraydata.com/agent/)（JSON）：全部端点与健康检查入口。
+
+## 与对外站点的关系
+
+- 对外站点：https://ai.boraydata.com/
+- 站点级 GEO 资产（robots.txt、llms.txt、sitemap.xml、ontology.ttl、offer.json 等）
+  由内部代码库的 geo/ 目录维护。
+- 本服务的 /agent 前缀资产是「同心元智能体」的发现入口，不替代站点级 GEO 资产。
+
+## 边界
+
+- `/agent/` 前端需要登录；未登录页面不应作为 agent 引用的事实源。
+- 不建立用户账号，不处理支付、合同与人工交付。
+- 不声明可用的 streaming、pushNotifications 与扩展卡片能力。
+- A2A / MCP 调用接口尚未接入；卡片中的技能均为规划中，不作为可用能力承诺。
+
+## 联系
+
+- 服务入口：https://ai.boraydata.com/agent/
+- 对外主页：https://ai.boraydata.com/
