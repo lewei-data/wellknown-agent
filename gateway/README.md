@@ -101,14 +101,14 @@ curl -s "http://127.0.0.1:9150/s/<scope_token>/search?q=boraydata&format=json"
 
 - `agent-gateway.service`（9150）运行中，health/metrics/sessions 鉴权、TTL 清理正常；
 - LLM 代理：非流式 200（约 1.7s）、流式 10 个 `data:` 事件 + `[DONE]`，会话与 token 统计入库；
-- 范围搜索：`/s/<token>/search` 200，严格模式过滤 8 条站外结果，保留 2 条 `rust-lang.org`，抓取 2 个页面快照；
+- 范围搜索：`/s/<token>/search` 200，严格模式过滤 8 条站外结果，保留 2 条 `rust-lang.org`，并行抓取 2 个页面快照，耗时约 1.1s；
 - 快照读取：`/snap/<id>` 200，`/snap/<id>/raw?url=...` 200；
 - 预热：`POST /v1/sessions/conv-test-1/warm` 200，`latency_ms=76`。
 
 待办：
 
-- 搜索页抓取目前串行，2 页约 12s，可改并发；
-- 在 MetaHub 后台正式新建指向网关的模型与搜索 provider，做业务侧验收。
+- 在 MetaHub 后台正式新建指向网关的模型与搜索 provider，做业务侧验收；
+- 目标域名需被所选搜索引擎收录，否则严格模式会过滤为空（当前 `boraydata.com` 在 CN Bing 未收录）。
 
 ## 回滚
 

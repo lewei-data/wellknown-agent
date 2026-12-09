@@ -105,6 +105,27 @@ fn run_search(
     let mut items = Vec::new();
     let mut pages = 0usize;
 
+    let fetch_count = depth.min(kept.len()).min(8);
+    let fetched = std::thread::scope(|threads| {
+        let handles: Vec<_> = kept
+            .iter()
+            .take(fetch_count)
+            .map(|result| {
+                let agent = &state.page_agent;
+                let max_bytes = state.snapshots.max_bytes();
+                threads.spawn(move || search::fetch_page(agent, &result.url, max_bytes))
+            })
+            .collect();
+        handles
+            .into_iter()
+            .map(|handle| {
+                handle
+                    .join()
+                    .unwrap_or_else(|_| Err("page fetch panicked".to_string()))
+            })
+            .collect::<Vec<_>>()
+    });
+
     for (index, result) in kept.iter().enumerate() {
         let mut item = json!({
             "title": result.title,
@@ -114,35 +135,40 @@ fn run_search(
         });
 
         if index < depth {
-            match search::fetch_page(&state.page_agent, &result.url, state.snapshots.max_bytes()) {
-                Ok(page) => {
-                    let allowed = search::host_from_url(&page.final_url)
-                        .map(|host| search::host_allowed(&host, &scope))
-                        .unwrap_or(false);
-                    if !allowed {
-                        filtered += 1;
-                        continue;
-                    }
-                    match state.snapshots.put_page(
-                        &scope.id,
-                        &session,
-                        &result.url,
-                        &page.final_url,
-                        &result.title,
-                        page.status as i64,
-                        &page.content_type,
-                        &page.text,
-                    ) {
-                        Ok(meta) => {
-                            item["snapshot_id"] = json!(meta.id);
-                            item["final_url"] = json!(page.final_url);
-                            pages += 1;
-                            state.metrics.add_snapshot_bytes(meta.bytes.max(0) as u64);
-                        }
-                        Err(err) => log::warn!("write page snapshot failed: {err}"),
-                    }
+            let fetched_page = match fetched.get(index) {
+                Some(Ok(page)) => Some(page),
+                Some(Err(err)) => {
+                    log::warn!("fetch page snapshot failed for {}: {err}", result.url);
+                    None
                 }
-                Err(err) => log::warn!("fetch page snapshot failed for {}: {err}", result.url),
+                None => None,
+            };
+            if let Some(page) = fetched_page {
+                let allowed = search::host_from_url(&page.final_url)
+                    .map(|host| search::host_allowed(&host, &scope))
+                    .unwrap_or(false);
+                if !allowed {
+                    filtered += 1;
+                    continue;
+                }
+                match state.snapshots.put_page(
+                    &scope.id,
+                    &session,
+                    &result.url,
+                    &page.final_url,
+                    &result.title,
+                    page.status as i64,
+                    &page.content_type,
+                    &page.text,
+                ) {
+                    Ok(meta) => {
+                        item["snapshot_id"] = json!(meta.id);
+                        item["final_url"] = json!(page.final_url);
+                        pages += 1;
+                        state.metrics.add_snapshot_bytes(meta.bytes.max(0) as u64);
+                    }
+                    Err(err) => log::warn!("write page snapshot failed: {err}"),
+                }
             }
         }
         items.push(item);
