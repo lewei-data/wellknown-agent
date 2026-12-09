@@ -105,10 +105,15 @@ async fn main() {
         metrics: Arc::new(Metrics::default()),
         agent,
         page_agent,
+        llm_permits: Arc::new(tokio::sync::Semaphore::new(cfg.llm.max_concurrent.max(1))),
+        search_permits: Arc::new(tokio::sync::Semaphore::new(
+            cfg.search.max_concurrent.max(1),
+        )),
     });
 
-    let app = http::router(state);
+    let app = http::router(state.clone());
     spawn_session_gc(scheduler_store, cfg.session.ttl_days);
+    spawn_snapshot_gc(state.snapshots.clone());
     let listener = match tokio::net::TcpListener::bind(&cfg.listen).await {
         Ok(listener) => listener,
         Err(err) => {
@@ -149,8 +154,38 @@ fn spawn_session_gc(store: Store, ttl_days: u32) {
     });
 }
 
+/// 每小时清理一次过期快照并按配额淘汰，避免长期运行后磁盘无限增长。
+fn spawn_snapshot_gc(snapshots: SnapshotStore) {
+    tokio::spawn(async move {
+        let mut tick = tokio::time::interval(Duration::from_secs(60 * 60));
+        tick.tick().await;
+        loop {
+            tick.tick().await;
+            snapshots.gc();
+        }
+    });
+}
+
 /// 启动前拒绝明显不安全的配置，避免裸奔上线。
 fn validate_config(cfg: &Config) -> Result<(), String> {
+    if cfg.listen.trim().is_empty() {
+        return Err("listen 为空".into());
+    }
+    if cfg.data_dir.trim().is_empty() {
+        return Err("data_dir 为空".into());
+    }
+    if cfg.llm.max_concurrent == 0 {
+        return Err("llm.max_concurrent 必须大于 0".into());
+    }
+    if cfg.search.snapshot.max_bytes == 0 {
+        return Err("search.snapshot.max_bytes 必须大于 0".into());
+    }
+    if cfg.search.enabled && cfg.search.max_site_clauses == 0 {
+        return Err("search.max_site_clauses 必须大于 0".into());
+    }
+    if cfg.search.max_concurrent == 0 {
+        return Err("search.max_concurrent 必须大于 0".into());
+    }
     let admin = cfg
         .admin_token
         .clone()
@@ -191,6 +226,12 @@ fn validate_config(cfg: &Config) -> Result<(), String> {
 
 fn seed_scopes(cfg: &Config, store: &Store) -> Result<(), String> {    let path = std::path::Path::new(&cfg.search.scopes_file);
     if !path.exists() {
+        if cfg.search.enabled {
+            return Err(format!(
+                "search.enabled=true 但 scopes 文件不存在：{}",
+                path.display()
+            ));
+        }
         log::info!("scopes file not found, skipping seed: {}", path.display());
         return Ok(());
     }
@@ -203,16 +244,39 @@ fn seed_scopes(cfg: &Config, store: &Store) -> Result<(), String> {    let path 
     };
 
     let mut count = 0usize;
+    let mut enabled_count = 0usize;
+    let mut tokens = std::collections::HashSet::new();
     for item in items {
-        match serde_json::from_value::<Scope>(item.clone()) {
-            Ok(scope) => match store.upsert_scope(&scope) {
-                Ok(()) => count += 1,
-                Err(err) => log::warn!("upsert scope {} failed: {err}", scope.id),
-            },
-            Err(err) => log::warn!("invalid scope entry: {err}"),
+        let scope = match serde_json::from_value::<Scope>(item.clone()) {
+            Ok(scope) => scope,
+            Err(err) => {
+                log::warn!("invalid scope entry: {err}");
+                continue;
+            }
+        };
+        let token = scope.token.trim();
+        if token.is_empty() || token.contains("change_me") {
+            log::warn!("skip scope {}: token 为空或仍是示例值", scope.id);
+            continue;
+        }
+        if !tokens.insert(token.to_string()) {
+            log::warn!("skip scope {}: token 重复", scope.id);
+            continue;
+        }
+        match store.upsert_scope(&scope) {
+            Ok(()) => {
+                count += 1;
+                if scope.enabled {
+                    enabled_count += 1;
+                }
+            }
+            Err(err) => log::warn!("upsert scope {} failed: {err}", scope.id),
         }
     }
     log::info!("seeded {count} scopes from {}", path.display());
+    if cfg.search.enabled && enabled_count == 0 {
+        return Err("scopes 文件中没有启用的 scope".into());
+    }
     Ok(())
 }
 

@@ -17,7 +17,8 @@
       }
     },
     "timeout_seconds": 600,
-    "max_body_mb": 16
+    "max_body_mb": 16,
+    "max_concurrent": 64
   },
   "search": {
     "enabled": true,
@@ -29,7 +30,8 @@
       "max_bytes": 2000000,
       "quota_gb": 20
     },
-    "scopes_file": "scopes.json"
+    "scopes_file": "scopes.json",
+    "max_concurrent": 32
   },
   "session": {
     "ttl_days": 90,

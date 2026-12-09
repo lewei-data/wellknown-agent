@@ -94,23 +94,36 @@ curl -s "http://127.0.0.1:9150/s/<scope_token>/search?q=boraydata&format=json"
 
 - `admin_token` 为空或仍是 `change-me-admin`；
 - `llm.path_tokens` 为空或含 `change_me`；
+- `llm.max_concurrent` 或 `search.max_concurrent` 为 0；
 - 任一模型缺少 `base_url`；
-- `search.enabled=true` 但 `searxng_base_url` 为空。
+- `search.enabled=true` 但 `searxng_base_url` 为空；
+- `search.snapshot.max_bytes` 或 `search.max_site_clauses` 为 0；
+- `search.enabled=true` 但 scopes 文件不存在、没有启用的 scope、或 token 为空/重复/仍是示例值。
+
+## 生产加固
+
+- **并发保护**：`llm.max_concurrent`（默认 64）与 `search.max_concurrent`（默认 32）限制同时处理的请求；饱和时最多等 250ms，仍无许可返回 `503` 并分别计入 `gateway_llm_rejected_total`、`gateway_search_rejected_total`。
+- **请求 ID**：透传或生成 `x-request-id`，回写到响应头；LLM 与搜索日志都带 `request_id`、模型/范围、状态、耗时，便于跨服务排障。
+- **搜索入参校验**：`q` 最长 512 字符，`language` 仅允许字母、数字、`-`、`_` 且不超过 16 字符，超限返回 `400`。
+- **上游故障识别**：SearXNG 返回空结果且 `unresponsive_engines` 非空时，网关重试一次；仍失败返回 `502`，不再伪装成“0 条成功”。
+- **快照治理**：启动时清理过期快照，运行中每小时按 TTL 与配额淘汰；`snapshot_depth: 0` 的 scope 不抓页面快照。
+- **指标**：在原有计数基础上新增 LLM/搜索累计耗时、搜索结果数、快照页数与并发拒绝数。
 
 ## 当前状态与待办
 
 已验证（2026-12-10）：
 
 - `agent-gateway.service`（9150）运行中，health/metrics/sessions 鉴权、TTL 清理正常；
-- LLM 代理：非流式 200（约 1.7s）、流式 10 个 `data:` 事件 + `[DONE]`，会话与 token 统计入库；
-- 范围搜索：`/s/<token>/search` 200，严格模式过滤 8 条站外结果，保留 2 条 `rust-lang.org`，并行抓取 2 个页面快照，耗时约 1.1s；
-- 快照读取：`/snap/<id>` 200，`/snap/<id>/raw?url=...` 200；
-- 预热：`POST /v1/sessions/conv-test-1/warm` 200，`latency_ms=76`；
-- MetaHub 后台接入（2026-12-10）：模型 `local-qwen3-gateway` debug 成功（约 3.3s，`cache_status=hit`）；默认搜索 provider 指向 `mode: open` 的通用范围，连接测试 200；通用查询 10 条结果、约 140ms。
+- LLM 代理：非流式 200、流式 SSE 正常，会话与 token 统计入库；带 `x-request-id` 请求可在日志中检索到对应记录；
+- 范围搜索：`/s/<token>/search` 200，严格模式正确过滤站外结果，页面快照与读取正常；
+- 预热：`POST /v1/sessions/<id>/warm` 200；
+- MetaHub 后台接入（2026-12-10）：模型 `local-qwen3-gateway` debug 成功（约 3.3s，`cache_status=hit`）；默认搜索 provider 指向 `mode: open` 的通用范围，连接测试 200；通用查询 10 条结果、约 140ms；
+- 生产加固验证：空/超长查询返回 `400`，请求 ID 回写正常，新增指标可见，19 项单元测试通过。
 
 待办：
 
 - 严格范围（`geo`）依赖搜索引擎收录目标域名；当前 `boraydata.com` 在 CN Bing 未收录，返回 0 条属上游索引问题。
+- SearXNG 仅依赖 Bing 时偶发解析错误；网关已重试并映射为 `502`，建议后续在 SearXNG 侧增加可用引擎提升成功率。
 
 ## 回滚
 

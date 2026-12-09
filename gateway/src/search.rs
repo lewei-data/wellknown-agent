@@ -146,7 +146,29 @@ pub fn searxng_search(
         .map_err(|e| format!("read searxng response: {e}"))?;
     let value: Value =
         serde_json::from_str(&body).map_err(|e| format!("decode searxng json: {e}"))?;
+    parse_searxng_response(&value)
+}
 
+/// 引擎报错时重试一次（间隔 250ms）。合法的空结果不会触发重试。
+pub fn searxng_search_with_retry(
+    agent: &ureq::Agent,
+    base_url: &str,
+    query: &str,
+    language: &str,
+) -> Result<Vec<SearchResult>, String> {
+    let first_err = match searxng_search(agent, base_url, query, language) {
+        Ok(results) => return Ok(results),
+        Err(err) => err,
+    };
+    std::thread::sleep(std::time::Duration::from_millis(250));
+    match searxng_search(agent, base_url, query, language) {
+        Ok(results) => Ok(results),
+        Err(second) => Err(format!("{first_err}; retry: {second}")),
+    }
+}
+
+/// 解析 SearXNG 响应。空结果且引擎报告错误时返回 Err，避免把上游故障伪装成“0 条成功”。
+fn parse_searxng_response(value: &Value) -> Result<Vec<SearchResult>, String> {
     let mut results = Vec::new();
     if let Some(items) = value.get("results").and_then(|v| v.as_array()) {
         for item in items {
@@ -178,6 +200,27 @@ pub fn searxng_search(
                 content,
                 published_date,
             });
+        }
+    }
+
+    if results.is_empty() {
+        let mut engine_errors = Vec::new();
+        if let Some(items) = value.get("unresponsive_engines").and_then(|v| v.as_array()) {
+            for item in items {
+                let pair = match item.as_array() {
+                    Some(pair) => pair,
+                    None => continue,
+                };
+                let name = pair.first().and_then(|v| v.as_str()).unwrap_or("engine");
+                let reason = pair.get(1).and_then(|v| v.as_str()).unwrap_or("error");
+                engine_errors.push(format!("{name}: {reason}"));
+            }
+        }
+        if !engine_errors.is_empty() {
+            return Err(format!(
+                "searxng engines unavailable: {}",
+                engine_errors.join(", ")
+            ));
         }
     }
     Ok(results)
@@ -399,5 +442,35 @@ mod tests {
         let (kept, filtered) = dedupe_filter(results, &scope, 10);
         assert_eq!(kept.len(), 1);
         assert_eq!(filtered, 1);
+    }
+
+    #[test]
+    fn parses_searxng_results() {
+        let value = serde_json::json!({
+            "results": [
+                {"title": "A", "url": "https://a.com/x", "content": "c", "publishedDate": "2024-01-01"},
+                {"title": "B", "url": "", "content": "skip"}
+            ]
+        });
+        let results = parse_searxng_response(&value).unwrap();
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0].url, "https://a.com/x");
+        assert_eq!(results[0].published_date.as_deref(), Some("2024-01-01"));
+    }
+
+    #[test]
+    fn empty_results_with_engine_errors_is_an_error() {
+        let value = serde_json::json!({
+            "results": [],
+            "unresponsive_engines": [["bing", "parsing error"]]
+        });
+        let err = parse_searxng_response(&value).unwrap_err();
+        assert!(err.contains("bing: parsing error"));
+    }
+
+    #[test]
+    fn empty_results_without_engine_errors_is_ok() {
+        let value = serde_json::json!({"results": []});
+        assert!(parse_searxng_response(&value).unwrap().is_empty());
     }
 }

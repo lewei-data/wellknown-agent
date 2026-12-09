@@ -20,6 +20,9 @@ fn default_timeout() -> u64 {
 fn default_max_body_mb() -> usize {
     16
 }
+fn default_max_concurrent() -> usize {
+    64
+}
 fn default_ttl_days() -> u32 {
     90
 }
@@ -58,6 +61,9 @@ pub struct LlmConfig {
     pub timeout_seconds: u64,
     #[serde(default = "default_max_body_mb")]
     pub max_body_mb: usize,
+    /// 同时处理的 LLM 代理请求上限，超出后短暂等待再返回 503，避免阻塞线程池被占满。
+    #[serde(default = "default_max_concurrent")]
+    pub max_concurrent: usize,
 }
 
 impl Default for LlmConfig {
@@ -68,6 +74,7 @@ impl Default for LlmConfig {
             models: HashMap::new(),
             timeout_seconds: default_timeout(),
             max_body_mb: default_max_body_mb(),
+            max_concurrent: default_max_concurrent(),
         }
     }
 }
@@ -133,6 +140,9 @@ impl Default for SessionConfig {
 fn default_site_clauses() -> usize {
     8
 }
+fn default_search_max_concurrent() -> usize {
+    32
+}
 fn default_snapshot_ttl_days() -> u32 {
     30
 }
@@ -160,6 +170,9 @@ pub struct SearchConfig {
     pub snapshot_proxy: Option<String>,
     #[serde(default = "default_scopes_file")]
     pub scopes_file: String,
+    /// 同时处理的搜索请求上限，超出后短暂等待再返回 503。
+    #[serde(default = "default_search_max_concurrent")]
+    pub max_concurrent: usize,
 }
 
 impl Default for SearchConfig {
@@ -171,6 +184,7 @@ impl Default for SearchConfig {
             snapshot: SnapshotConfig::default(),
             snapshot_proxy: None,
             scopes_file: default_scopes_file(),
+            max_concurrent: default_search_max_concurrent(),
         }
     }
 }

@@ -14,6 +14,12 @@ pub struct Metrics {
     pub search_filtered: AtomicU64,
     pub search_errors: AtomicU64,
     pub snapshot_bytes: AtomicU64,
+    pub llm_latency_ms: AtomicU64,
+    pub llm_rejected: AtomicU64,
+    pub search_latency_ms: AtomicU64,
+    pub search_results: AtomicU64,
+    pub snapshot_pages: AtomicU64,
+    pub search_rejected: AtomicU64,
 }
 
 impl Metrics {
@@ -60,6 +66,34 @@ impl Metrics {
         if bytes > 0 {
             self.snapshot_bytes.fetch_add(bytes, Ordering::Relaxed);
         }
+    }
+
+    pub fn add_llm_latency(&self, ms: u64) {
+        self.llm_latency_ms.fetch_add(ms, Ordering::Relaxed);
+    }
+
+    pub fn inc_llm_rejected(&self) {
+        self.llm_rejected.fetch_add(1, Ordering::Relaxed);
+    }
+
+    pub fn add_search_latency(&self, ms: u64) {
+        self.search_latency_ms.fetch_add(ms, Ordering::Relaxed);
+    }
+
+    pub fn add_search_results(&self, count: u64) {
+        if count > 0 {
+            self.search_results.fetch_add(count, Ordering::Relaxed);
+        }
+    }
+
+    pub fn add_snapshot_pages(&self, count: u64) {
+        if count > 0 {
+            self.snapshot_pages.fetch_add(count, Ordering::Relaxed);
+        }
+    }
+
+    pub fn inc_search_rejected(&self) {
+        self.search_rejected.fetch_add(1, Ordering::Relaxed);
     }
 
     pub fn render(&self) -> String {
@@ -114,6 +148,36 @@ impl Metrics {
                 "gateway_snapshot_bytes_total",
                 "Bytes written into the snapshot store.",
                 self.snapshot_bytes.load(Ordering::Relaxed),
+            ),
+            (
+                "gateway_llm_latency_ms_total",
+                "Cumulative LLM proxy latency in milliseconds.",
+                self.llm_latency_ms.load(Ordering::Relaxed),
+            ),
+            (
+                "gateway_llm_rejected_total",
+                "LLM requests rejected because the concurrency limit was saturated.",
+                self.llm_rejected.load(Ordering::Relaxed),
+            ),
+            (
+                "gateway_search_latency_ms_total",
+                "Cumulative scoped-search latency in milliseconds.",
+                self.search_latency_ms.load(Ordering::Relaxed),
+            ),
+            (
+                "gateway_search_results_total",
+                "Search results returned to callers.",
+                self.search_results.load(Ordering::Relaxed),
+            ),
+            (
+                "gateway_snapshot_pages_total",
+                "Page snapshots written while serving searches.",
+                self.snapshot_pages.load(Ordering::Relaxed),
+            ),
+            (
+                "gateway_search_rejected_total",
+                "Search requests rejected because the concurrency limit was saturated.",
+                self.search_rejected.load(Ordering::Relaxed),
             ),
         ];
         for (name, help, value) in counters {

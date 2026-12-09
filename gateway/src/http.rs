@@ -3,8 +3,9 @@
 use crate::llm;
 use crate::search_api;
 use crate::state::AppState;
-use axum::extract::{DefaultBodyLimit, Path, State};
-use axum::http::{header, HeaderMap, StatusCode};
+use axum::extract::{DefaultBodyLimit, Path, Request, State};
+use axum::http::{header, HeaderMap, HeaderValue, StatusCode};
+use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{any, delete, get, post};
 use axum::Router;
@@ -25,7 +26,34 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/v1/sessions/{id}/warm", post(warm_session))
         .route("/v1/sessions/{id}", delete(delete_session))
         .layer(limit)
+        .layer(middleware::from_fn(request_id_layer))
         .with_state(state)
+}
+
+/// 为每个请求生成或透传 `x-request-id`，并回写到响应头，便于跨服务排障。
+async fn request_id_layer(mut request: Request, next: Next) -> Response {
+    let request_id = request
+        .headers()
+        .get("x-request-id")
+        .and_then(|value| value.to_str().ok())
+        .map(sanitize_request_id)
+        .filter(|value| !value.is_empty())
+        .unwrap_or_else(|| format!("req_{}", &uuid::Uuid::new_v4().simple().to_string()[..12]));
+    if let Ok(value) = HeaderValue::from_str(&request_id) {
+        request.headers_mut().insert("x-request-id", value);
+    }
+    let mut response = next.run(request).await;
+    if let Ok(value) = HeaderValue::from_str(&request_id) {
+        response.headers_mut().insert("x-request-id", value);
+    }
+    response
+}
+
+fn sanitize_request_id(raw: &str) -> String {
+    raw.chars()
+        .filter(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '-' | '_' | '.'))
+        .take(64)
+        .collect()
 }
 
 async fn health(State(state): State<Arc<AppState>>) -> Response {

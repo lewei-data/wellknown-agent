@@ -22,22 +22,51 @@ pub async fn search_handler(
     }
     let params = parse_query(uri.query().unwrap_or(""));
     let query = params.get("q").cloned().unwrap_or_default();
-    if query.trim().is_empty() {
-        return json_error(StatusCode::BAD_REQUEST, "q is required");
-    }
     let language = params
         .get("language")
         .cloned()
         .unwrap_or_else(|| "all".to_string());
+    if let Err(message) = validate_search_input(&query, &language) {
+        return json_error(StatusCode::BAD_REQUEST, message);
+    }
     let session_id = headers
         .get("x-session-id")
         .or_else(|| headers.get("x-conversation-id"))
         .and_then(|v| v.to_str().ok())
+        .filter(|value| !value.is_empty() && value.len() <= 128)
         .map(str::to_string);
+    let request_id = headers
+        .get("x-request-id")
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or("-")
+        .to_string();
+
+    // 并发保护：饱和时最多等待 250ms，仍拿不到许可就快速失败。
+    let permit = match tokio::time::timeout(
+        std::time::Duration::from_millis(250),
+        state.search_permits.clone().acquire_owned(),
+    )
+    .await
+    {
+        Ok(Ok(permit)) => permit,
+        _ => {
+            state.metrics.inc_search_rejected();
+            log::warn!("search request_id={request_id} rejected: concurrency limit reached");
+            return json_error(StatusCode::SERVICE_UNAVAILABLE, "gateway saturated, retry later");
+        }
+    };
 
     let state_for_task = state.clone();
     let task = tokio::task::spawn_blocking(move || {
-        run_search(&state_for_task, &token, &query, &language, session_id)
+        let _permit = permit;
+        run_search(
+            &state_for_task,
+            &token,
+            &query,
+            &language,
+            session_id,
+            &request_id,
+        )
     })
     .await;
 
@@ -57,6 +86,7 @@ fn run_search(
     query: &str,
     language: &str,
     session_id: Option<String>,
+    request_id: &str,
 ) -> Result<Value, (StatusCode, String)> {
     let scope = state
         .store
@@ -76,7 +106,7 @@ fn run_search(
             ));
         }
         for planned in &queries {
-            match search::searxng_search(
+            match search::searxng_search_with_retry(
                 &state.agent,
                 &state.cfg.search.searxng_base_url,
                 planned,
@@ -171,12 +201,13 @@ fn run_search(
         items.push(item);
     }
 
+    let latency_ms = started.elapsed().as_millis() as u64;
     let diagnostics = json!({
         "mode": scope.mode,
         "queries": queries.len(),
         "filtered": filtered,
         "pages": pages,
-        "latency_ms": started.elapsed().as_millis() as u64,
+        "latency_ms": latency_ms,
     });
 
     let search_snapshot = state
@@ -186,6 +217,17 @@ fn run_search(
 
     state.metrics.inc_search_queries();
     state.metrics.add_search_filtered(filtered as u64);
+    state.metrics.add_search_latency(latency_ms);
+    state.metrics.add_search_results(items.len() as u64);
+    state.metrics.add_snapshot_pages(pages as u64);
+    log::info!(
+        "search request_id={request_id} scope={} mode={} results={} filtered={} pages={} latency_ms={latency_ms}",
+        scope.id,
+        scope.mode,
+        items.len(),
+        filtered,
+        pages
+    );
 
     Ok(json!({
         "query": query,
@@ -281,4 +323,50 @@ fn json_error(status: StatusCode, message: impl Into<String>) -> Response {
         json!({"error": message.into()}).to_string(),
     )
         .into_response()
+}
+
+const MAX_QUERY_CHARS: usize = 512;
+const MAX_LANGUAGE_CHARS: usize = 16;
+
+/// 限制搜索入参长度与字符集，避免超长查询打爆上游或日志。
+fn validate_search_input(query: &str, language: &str) -> Result<(), String> {
+    if query.trim().is_empty() {
+        return Err("q is required".to_string());
+    }
+    if query.chars().count() > MAX_QUERY_CHARS {
+        return Err(format!("q exceeds {MAX_QUERY_CHARS} characters"));
+    }
+    if language.is_empty()
+        || language.chars().count() > MAX_LANGUAGE_CHARS
+        || !language
+            .chars()
+            .all(|ch| ch.is_ascii_alphanumeric() || ch == '-' || ch == '_')
+    {
+        return Err("language is invalid".to_string());
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::validate_search_input;
+
+    #[test]
+    fn rejects_empty_query() {
+        assert!(validate_search_input("   ", "all").is_err());
+    }
+
+    #[test]
+    fn rejects_overlong_query() {
+        assert!(validate_search_input(&"a".repeat(513), "all").is_err());
+        assert!(validate_search_input(&"a".repeat(512), "all").is_ok());
+    }
+
+    #[test]
+    fn validates_language() {
+        assert!(validate_search_input("rust", "zh-CN").is_ok());
+        assert!(validate_search_input("rust", "all").is_ok());
+        assert!(validate_search_input("rust", "zh CN").is_err());
+        assert!(validate_search_input("rust", "x".repeat(17).as_str()).is_err());
+    }
 }

@@ -15,7 +15,7 @@ use axum::response::{IntoResponse, Response};
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Read};
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 use tokio_stream::wrappers::ReceiverStream;
 
 const MAX_ARCHIVED_REQUEST: usize = 256 * 1024;
@@ -27,6 +27,12 @@ pub async fn proxy(
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
+    let request_id = headers
+        .get("x-request-id")
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or("-")
+        .to_string();
+
     if !state.cfg.llm.path_tokens.is_empty()
         && !state.cfg.llm.path_tokens.iter().any(|t| t == &token)
     {
@@ -65,6 +71,24 @@ pub async fn proxy(
     if payload.get("model").is_none() {
         payload["model"] = json!(model_name);
     }
+
+    // 并发保护：饱和时最多等待 250ms，仍拿不到许可就快速失败，避免阻塞线程池被拖垮。
+    let permit = match tokio::time::timeout(
+        Duration::from_millis(250),
+        state.llm_permits.clone().acquire_owned(),
+    )
+    .await
+    {
+        Ok(Ok(permit)) => permit,
+        _ => {
+            state.metrics.inc_llm_rejected();
+            log::warn!("llm request_id={request_id} rejected: concurrency limit reached");
+            return error_response(
+                StatusCode::SERVICE_UNAVAILABLE,
+                "gateway saturated, retry later",
+            );
+        }
+    };
 
     let session_id = cache::session_id(&headers, &payload)
         .unwrap_or_else(|| format!("gw-{}", uuid::Uuid::new_v4()));
@@ -153,6 +177,10 @@ pub async fn proxy(
             state.metrics.inc_requests();
             state.metrics.inc_upstream_errors();
             let latency = started.elapsed().as_millis() as u64;
+            state.metrics.add_llm_latency(latency);
+            log::warn!(
+                "llm request_id={request_id} model={model_name} status={code} latency_ms={latency} upstream error"
+            );
             record_turn(
                 &state.store,
                 &state.metrics,
@@ -176,6 +204,11 @@ pub async fn proxy(
         Err(err) => {
             state.metrics.inc_requests();
             state.metrics.inc_upstream_errors();
+            let latency = started.elapsed().as_millis() as u64;
+            state.metrics.add_llm_latency(latency);
+            log::warn!(
+                "llm request_id={request_id} model={model_name} status=502 latency_ms={latency} task error: {err}"
+            );
             return error_response(
                 StatusCode::BAD_GATEWAY,
                 format!("upstream task failed: {err}"),
@@ -201,7 +234,9 @@ pub async fn proxy(
             prefix_fp,
             request_fp,
             request_json,
+            request_id.clone(),
             started,
+            permit,
         );
     }
 
@@ -234,7 +269,7 @@ pub async fn proxy(
         &state.metrics,
         TurnRecord {
             session_id,
-            model: model_name,
+            model: model_name.clone(),
             prefix_fp,
             request_fp,
             status,
@@ -249,6 +284,13 @@ pub async fn proxy(
                 MAX_ARCHIVED_RESPONSE,
             )),
         },
+    );
+
+    let latency = started.elapsed().as_millis() as u64;
+    state.metrics.add_llm_latency(latency);
+    log::info!(
+        "llm request_id={request_id} model={model_name} status={status} stream=false latency_ms={latency} aborted={}",
+        !read_ok
     );
 
     Response::builder()
@@ -268,7 +310,9 @@ fn stream_response(
     prefix_fp: String,
     request_fp: String,
     request_json: String,
+    request_id: String,
     started: Instant,
+    _permit: tokio::sync::OwnedSemaphorePermit,
 ) -> Response {
     let status = response.status();
     let (tx, rx) = tokio::sync::mpsc::channel::<Result<Bytes, std::io::Error>>(64);
@@ -303,6 +347,11 @@ fn stream_response(
             metrics.inc_aborted_streams();
         }
         metrics.add_usage(usage.hit, usage.miss);
+        let latency = started.elapsed().as_millis() as u64;
+        metrics.add_llm_latency(latency);
+        log::info!(
+            "llm request_id={request_id} model={model_name} status={status} stream=true aborted={aborted} latency_ms={latency}"
+        );
         record_turn(
             &store,
             &metrics,
