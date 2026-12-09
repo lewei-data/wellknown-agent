@@ -715,7 +715,7 @@ export default {
     firstTime: 'Впервые в well known agent?',
     registerSuccess: 'Регистрация завершена. Войдите в систему',
     registerFailed: 'Ошибка регистрации',
-    subtitle: 'RAG, ReAct-агент и Wiki — корпоративный фреймворк знаний на основе больших моделей',
+    subtitle: 'Войдите в well known agent — агентная платформа, база знаний, отраслевые данные и аналитические отчёты в одном месте',
     registerSubtitle: 'Создайте аккаунт и начните работу с well known agent',
     emailPlaceholder: 'Введите адрес электронной почты',
     passwordPlaceholder: 'Введите пароль',

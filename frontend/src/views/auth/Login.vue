@@ -97,7 +97,8 @@
 
     <!-- Logo - Top Left -->
     <div class="header-logo" :title="$t('platform.subtitle')">
-      <img src="@/assets/img/wellknown-agent-light.png" alt="同心元智能体" class="logo-image" />
+      <img src="@/assets/img/wellknown-agent-mark.png" alt="" class="logo-mark" />
+      <span class="logo-name">{{ brandName(currentLanguage) }}</span>
     </div>
 
     <!-- Header Links - Top Right -->
@@ -344,7 +345,7 @@ import {
   type InviteLookup,
 } from '@/api/auth'
 import { useAuthStore } from '@/stores/auth'
-import { normalizeMainLocale, setI18nLanguage } from '@/i18n'
+import { brandName, normalizeMainLocale, setI18nLanguage } from '@/i18n'
 import { useI18n } from 'vue-i18n'
 import { getApiBaseUrl } from '@/utils/api-base'
 import { homePathForDevice } from '@/utils/mobile'
@@ -1190,10 +1191,22 @@ onMounted(async () => {
   left: 50px;
   z-index: 100;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 
-  .logo-image {
-    width: 120px;
-    height: auto;
+  .logo-mark {
+    width: 34px;
+    height: 34px;
+    display: block;
+  }
+
+  .logo-name {
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
   }
 }
 

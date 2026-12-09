@@ -55,7 +55,7 @@ export default {
     firstTime: 'well known agentは初めてですか？',
     registerSuccess: '登録が完了しました。ログインしてください',
     registerFailed: '登録に失敗しました',
-    subtitle: 'RAG質問応答、ReActエージェント、Wiki。LLMが支える企業向けナレッジフレームワーク',
+    subtitle: 'well known agent にサインイン — エージェント基盤、ナレッジ管理、業界データ、分析レポートを一つのプラットフォームで',
     registerSubtitle: 'アカウントを作成してwell known agentを使い始めましょう',
     emailPlaceholder: 'メールアドレスを入力',
     passwordPlaceholder: 'パスワードを入力',

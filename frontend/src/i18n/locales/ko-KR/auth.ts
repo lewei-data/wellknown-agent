@@ -715,7 +715,7 @@ export default {
     firstTime: 'well known agent가 처음이신가요?',
     registerSuccess: '가입이 완료되었습니다. 로그인해주세요',
     registerFailed: '가입 실패',
-    subtitle: 'RAG Q&A, ReAct 에이전트, Wiki 지식베이스 — 대규모 언어 모델 기반 엔터프라이즈 지식 프레임워크',
+    subtitle: 'well known agent에 로그인하세요 — 에이전트 플랫폼, 지식 관리, 산업 데이터, 분석 보고서를 한곳에서',
     registerSubtitle: '계정을 만들고 well known agent를 시작하세요',
     emailPlaceholder: '이메일 주소 입력',
     passwordPlaceholder: '비밀번호 입력',

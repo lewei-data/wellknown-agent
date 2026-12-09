@@ -37,8 +37,8 @@ export default mergeDict(en, {
     "firstTime": "Neu bei well known agent?",
     "registerSuccess": "Registrierung erfolgreich. Bitte melden Sie sich an",
     "registerFailed": "Registrierung fehlgeschlagen",
-    "subtitle": "Melden Sie sich an, um die interne Wissensdatenbank und GEO-Assets zu verwalten",
-    "registerSubtitle": "Erstellen Sie Ihr Konto und starten Sie mit well known agent",
+    "subtitle": "Melden Sie sich bei well known agent an – Agentenplattform, Wissensmanagement, Branchendaten und Analyseberichte",
+    "registerSubtitle": "Erstellen Sie Ihr Konto und starten Sie mit der well known agent Plattform",
     "emailPlaceholder": "E-Mail-Adresse eingeben",
     "passwordPlaceholder": "Passwort eingeben",
     "confirmPasswordPlaceholder": "Passwort erneut eingeben",
@@ -71,8 +71,8 @@ export default mergeDict(en, {
     "joined": "Sie sind dem Team beigetreten."
   },
   "platform": {
-    "subtitle": "Interne Wissensdatenbank · GEO-Dienste",
-    "description": "Verwandelt interne Dokumente in eine gemeinsame Wissensquelle für Suche, Agenten und Wiki-Kuratierung und hält maschinenlesbare Assets synchron, damit Suchmaschinen und KI-Agenten uns richtig verstehen.",
+    "subtitle": "Agentenplattform · Wissensmanagement · Branchendaten · Analyseberichte",
+    "description": "well known agent ist eine Unternehmens-Agentenplattform, die Wissensmanagement, Branchendaten und Analyseberichte mit einer einheitlichen API und Multi-Agenten-Orchestrierung vereint.",
     "rag": "RAG-Suche",
     "agent": "Agentenausführung",
     "wiki": "Wiki-Kuratierung",

@@ -532,8 +532,8 @@ export default {
     }
   },
   platform: {
-    subtitle: 'LLM駆動のエンタープライズ向けナレッジフレームワーク',
-    description: 'RAG検索、エージェント推論、Wikiナレッジベースにより、ドキュメントを本当に理解し活用できます',
+    subtitle: 'エージェント基盤 · ナレッジ管理 · 業界データ · 分析レポート',
+    description: 'well known agent は、エージェント基盤、ナレッジ管理、業界データ、分析レポートを一つにまとめた企業向けプラットフォームです。',
     rag: 'RAG拡張生成',
     agent: 'ReActエージェント',
     wiki: 'Wikiナレッジベース',

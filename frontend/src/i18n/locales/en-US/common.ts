@@ -532,8 +532,8 @@ export default {
     }
   },
   platform: {
-    subtitle: 'Internal Knowledge Base · GEO Services',
-    description: 'Turns internal documents into one shared knowledge source for retrieval, agents and wiki curation, and keeps machine-readable assets in sync so search engines and AI agents understand us correctly.',
+    subtitle: 'Agent Platform · Knowledge Base · Industry Data · Analysis Reports',
+    description: 'well known agent is an enterprise agent platform: it manages organizational knowledge, connects industry data, generates analysis reports, and exposes everything through a unified API and multi-agent orchestration.',
     rag: 'RAG retrieval',
     agent: 'Agent execution',
     wiki: 'Wiki curation',

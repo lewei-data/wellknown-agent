@@ -3,7 +3,8 @@
         <!-- 展开时：Logo + 搜索/折叠按钮同行 -->
         <div class="logo_row" v-if="!uiStore.sidebarCollapsed">
             <div class="logo_box" @click="router.push('/platform/knowledge-bases')" style="cursor: pointer;">
-                <img class="logo" src="@/assets/img/wellknown-agent.png" alt="同心元智能体">
+                <img class="logo-mark" src="@/assets/img/wellknown-agent-mark.png" alt="">
+                <span class="logo-text">{{ brandName(locale) }}</span>
                 <sup v-if="isLiteEdition" class="lite-badge">Lite</sup>
             </div>
             <div class="logo_actions">
@@ -297,6 +298,7 @@ const editorResources = useEditorResourcesStore();
 // visually consistent with the channels admin view.
 import wecomLogo from '@/assets/img/im/wecom.svg';
 import feishuLogo from '@/assets/img/im/feishu.svg';
+import { brandName } from '@/i18n';
 import larkLogo from '@/assets/img/im/lark.svg';
 import slackLogo from '@/assets/img/im/slack.svg';
 import telegramLogo from '@/assets/img/im/telegram.svg';
@@ -319,7 +321,7 @@ const PLATFORM_LOGO: Record<string, string> = {
 
 const platformLogo = (p: string): string => (p ? PLATFORM_LOGO[p] || '' : '');
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const usemenuStore = useMenuStore();
 const sessionActivity = useSessionActivityStore();
 const { entries: sessionActivityEntries, unread: sessionUnread } = storeToRefs(sessionActivity);
@@ -1402,12 +1404,21 @@ const resizeSidebar = (delta: number, keyboard: boolean) => {
         min-width: 0;
         overflow: hidden;
 
-        .logo {
-            height: 30px;
-            width: auto;
-            max-width: 108px;
-            object-fit: contain;
-            object-position: left center;
+        .logo-mark {
+            width: 28px;
+            height: 28px;
+            flex-shrink: 0;
+            display: block;
+        }
+
+        .logo-text {
+            margin-left: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--td-text-color-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .lite-badge {
@@ -2022,9 +2033,9 @@ const resizeSidebar = (delta: number, keyboard: boolean) => {
 }
 </style>
 <style lang="less">
-// Dark mode: invert dark logo to light
-html[theme-mode="dark"] .aside_box .logo_box .logo {
-    content: url('../assets/img/wellknown-agent-light.png');
+// 深色模式下品牌名改用浅色文字
+html[theme-mode="dark"] .aside_box .logo_box .logo-text {
+    color: var(--td-text-color-primary);
 }
 
 // Dark mode: 滚动条在深色背景下需要更亮的颜色才看得见
