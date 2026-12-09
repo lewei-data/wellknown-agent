@@ -133,9 +133,6 @@ impl Default for SessionConfig {
 fn default_site_clauses() -> usize {
     8
 }
-fn default_snapshot_depth() -> usize {
-    3
-}
 fn default_snapshot_ttl_days() -> u32 {
     30
 }
@@ -157,8 +154,6 @@ pub struct SearchConfig {
     pub searxng_base_url: String,
     #[serde(default = "default_site_clauses")]
     pub max_site_clauses: usize,
-    #[serde(default = "default_snapshot_depth")]
-    pub snapshot_depth: usize,
     #[serde(default)]
     pub snapshot: SnapshotConfig,
     #[serde(default)]
@@ -173,7 +168,6 @@ impl Default for SearchConfig {
             enabled: false,
             searxng_base_url: String::new(),
             max_site_clauses: default_site_clauses(),
-            snapshot_depth: default_snapshot_depth(),
             snapshot: SnapshotConfig::default(),
             snapshot_proxy: None,
             scopes_file: default_scopes_file(),

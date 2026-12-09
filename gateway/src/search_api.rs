@@ -96,11 +96,8 @@ fn run_search(
 
     let max_results = scope.max_results.max(1);
     let (kept, mut filtered) = search::dedupe_filter(raw, &scope, max_results);
-    let depth = if scope.snapshot_depth > 0 {
-        scope.snapshot_depth
-    } else {
-        state.cfg.search.snapshot_depth
-    };
+    // 0 表示该范围不抓页面快照；未显式配置时 Scope 的默认值为 3。
+    let depth = scope.snapshot_depth;
     let session = session_id.unwrap_or_default();
     let mut items = Vec::new();
     let mut pages = 0usize;

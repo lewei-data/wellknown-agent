@@ -70,7 +70,9 @@ curl -s "http://127.0.0.1:9150/s/<scope_token>/search?q=boraydata&format=json"
 
 - 模型：`base_url = http://<网关主机>:9150/g/<llm_token>/v1`，Key 用上游 Key（`auth: passthrough`）。
 - 搜索：新建 `searxng` provider，`base_url = http://<网关主机>:9150/s/<scope_token>`。
-- 需要把网关主机加入 MetaHub 的 SSRF 白名单。
+  - 通用网页检索用 `mode: open` 的 scope；站内白名单检索用 `mode: strict` 的 scope。
+  - scope 的 `snapshot_depth` 控制页面快照抓取数量，设为 `0` 表示只返回搜索结果、不抓快照（适合只消费标题/摘要的调用方）。
+- 需要把网关主机加入 MetaHub 的 SSRF 白名单（数据库 `system_settings` 的 `ssrf.whitelist`，或环境变量 `SSRF_WHITELIST`）。
 
 ## 部署依赖（生产）
 
@@ -103,12 +105,12 @@ curl -s "http://127.0.0.1:9150/s/<scope_token>/search?q=boraydata&format=json"
 - LLM 代理：非流式 200（约 1.7s）、流式 10 个 `data:` 事件 + `[DONE]`，会话与 token 统计入库；
 - 范围搜索：`/s/<token>/search` 200，严格模式过滤 8 条站外结果，保留 2 条 `rust-lang.org`，并行抓取 2 个页面快照，耗时约 1.1s；
 - 快照读取：`/snap/<id>` 200，`/snap/<id>/raw?url=...` 200；
-- 预热：`POST /v1/sessions/conv-test-1/warm` 200，`latency_ms=76`。
+- 预热：`POST /v1/sessions/conv-test-1/warm` 200，`latency_ms=76`；
+- MetaHub 后台接入（2026-12-10）：模型 `local-qwen3-gateway` debug 成功（约 3.3s，`cache_status=hit`）；默认搜索 provider 指向 `mode: open` 的通用范围，连接测试 200；通用查询 10 条结果、约 140ms。
 
 待办：
 
-- 在 MetaHub 后台正式新建指向网关的模型与搜索 provider，做业务侧验收；
-- 目标域名需被所选搜索引擎收录，否则严格模式会过滤为空（当前 `boraydata.com` 在 CN Bing 未收录）。
+- 严格范围（`geo`）依赖搜索引擎收录目标域名；当前 `boraydata.com` 在 CN Bing 未收录，返回 0 条属上游索引问题。
 
 ## 回滚
 

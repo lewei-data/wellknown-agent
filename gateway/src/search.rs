@@ -27,6 +27,11 @@ pub fn host_from_url(url: &str) -> Option<String> {
 }
 
 pub fn host_allowed(host: &str, scope: &Scope) -> bool {
+    // open 范围不做域名过滤：plan_queries 原样透传查询，过滤阶段也必须放行，
+    // 否则空 domains 会把所有结果全部丢弃。
+    if scope.mode.eq_ignore_ascii_case("open") {
+        return true;
+    }
     let host = host.trim_end_matches('.').to_ascii_lowercase();
     for raw in &scope.domains {
         let domain = raw.trim().trim_end_matches('.').to_ascii_lowercase();
@@ -366,6 +371,21 @@ mod tests {
     fn strict_without_domains_returns_no_queries() {
         let scope = scope(&[], "strict");
         assert!(plan_queries("hello", &scope, 8).is_empty());
+    }
+
+    #[test]
+    fn open_scope_passes_queries_and_hosts() {
+        let scope = scope(&[], "open");
+        assert_eq!(plan_queries("hello", &scope, 8), vec!["hello".to_string()]);
+        assert!(host_allowed("example.com", &scope));
+        assert!(host_allowed("any.sub.domain.cn", &scope));
+        let results = vec![
+            SearchResult { title: "a".into(), url: "https://example.com/a".into(), content: String::new(), published_date: None },
+            SearchResult { title: "c".into(), url: "https://evil.com/x".into(), content: String::new(), published_date: None },
+        ];
+        let (kept, filtered) = dedupe_filter(results, &scope, 10);
+        assert_eq!(kept.len(), 2);
+        assert_eq!(filtered, 0);
     }
 
     #[test]
