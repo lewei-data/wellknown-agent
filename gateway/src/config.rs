@@ -39,6 +39,8 @@ pub struct Config {
     #[serde(default)]
     pub llm: LlmConfig,
     #[serde(default)]
+    pub search: SearchConfig,
+    #[serde(default)]
     pub session: SessionConfig,
 }
 
@@ -124,6 +126,74 @@ impl Default for SessionConfig {
     }
 }
 
+fn default_site_clauses() -> usize {
+    8
+}
+fn default_snapshot_depth() -> usize {
+    3
+}
+fn default_snapshot_ttl_days() -> u32 {
+    30
+}
+fn default_snapshot_max_bytes() -> usize {
+    2_000_000
+}
+fn default_snapshot_quota_gb() -> u64 {
+    20
+}
+fn default_scopes_file() -> String {
+    "scopes.json".to_string()
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct SearchConfig {
+    #[serde(default)]
+    pub enabled: bool,
+    #[serde(default)]
+    pub searxng_base_url: String,
+    #[serde(default = "default_site_clauses")]
+    pub max_site_clauses: usize,
+    #[serde(default = "default_snapshot_depth")]
+    pub snapshot_depth: usize,
+    #[serde(default)]
+    pub snapshot: SnapshotConfig,
+    #[serde(default = "default_scopes_file")]
+    pub scopes_file: String,
+}
+
+impl Default for SearchConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            searxng_base_url: String::new(),
+            max_site_clauses: default_site_clauses(),
+            snapshot_depth: default_snapshot_depth(),
+            snapshot: SnapshotConfig::default(),
+            scopes_file: default_scopes_file(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct SnapshotConfig {
+    #[serde(default = "default_snapshot_ttl_days")]
+    pub ttl_days: u32,
+    #[serde(default = "default_snapshot_max_bytes")]
+    pub max_bytes: usize,
+    #[serde(default = "default_snapshot_quota_gb")]
+    pub quota_gb: u64,
+}
+
+impl Default for SnapshotConfig {
+    fn default() -> Self {
+        Self {
+            ttl_days: default_snapshot_ttl_days(),
+            max_bytes: default_snapshot_max_bytes(),
+            quota_gb: default_snapshot_quota_gb(),
+        }
+    }
+}
+
 impl Config {
     pub fn load(path: &Path) -> Result<Self, String> {
         let raw = fs::read_to_string(path)
@@ -147,6 +217,11 @@ impl Config {
         let data_dir = PathBuf::from(&cfg.data_dir);
         if data_dir.is_relative() {
             cfg.data_dir = base.join(data_dir).to_string_lossy().to_string();
+        }
+
+        let scopes_file = PathBuf::from(&cfg.search.scopes_file);
+        if scopes_file.is_relative() {
+            cfg.search.scopes_file = base.join(scopes_file).to_string_lossy().to_string();
         }
 
         if cfg.llm.models.is_empty() {

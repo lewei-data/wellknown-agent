@@ -88,7 +88,10 @@ pub fn apply_outbound(
         return;
     }
 
-    if cache.prompt_cache_key && body.get("prompt_cache_key").is_none() {
+    if cache.prompt_cache_key
+        && !cache.mode.eq_ignore_ascii_case("anthropic")
+        && body.get("prompt_cache_key").is_none()
+    {
         body["prompt_cache_key"] = json!(session_id);
     }
 

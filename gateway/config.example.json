@@ -1,0 +1,37 @@
+{
+  "listen": "0.0.0.0:9150",
+  "data_dir": "data",
+  "admin_token": "change-me-admin",
+  "llm": {
+    "path_tokens": ["l_change_me"],
+    "default_model": "deepseek-chat",
+    "models": {
+      "deepseek-chat": {
+        "base_url": "https://api.deepseek.com/v1",
+        "auth": "passthrough",
+        "cache": {
+          "mode": "openai",
+          "prompt_cache_key": true,
+          "cache_control": false
+        }
+      }
+    },
+    "timeout_seconds": 600,
+    "max_body_mb": 16
+  },
+  "search": {
+    "enabled": true,
+    "searxng_base_url": "http://127.0.0.1:8888",
+    "max_site_clauses": 8,
+    "snapshot_depth": 3,
+    "snapshot": {
+      "ttl_days": 30,
+      "max_bytes": 2000000,
+      "quota_gb": 20
+    },
+    "scopes_file": "scopes.json"
+  },
+  "session": {
+    "ttl_days": 90
+  }
+}

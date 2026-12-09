@@ -3,6 +3,3 @@ replace-with = "rsproxy"
 
 [source.rsproxy]
 registry = "sparse+https://rsproxy.cn/index/"
-
-[net]
-offline = true

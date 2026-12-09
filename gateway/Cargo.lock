@@ -17,6 +17,7 @@ dependencies = [
  "env_logger",
  "futures-util",
  "log",
+ "percent-encoding",
  "rusqlite",
  "serde",
  "serde_json",

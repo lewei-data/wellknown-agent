@@ -10,6 +10,8 @@ use std::fs;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
+use crate::models::{Scope, SnapshotMeta};
+
 #[derive(Clone)]
 pub struct Store {
     conn: Arc<Mutex<Connection>>,
@@ -65,6 +67,39 @@ CREATE TABLE IF NOT EXISTS turns (
 );
 
 CREATE INDEX IF NOT EXISTS idx_turns_session ON turns(session_id, seq);
+
+CREATE TABLE IF NOT EXISTS scopes (
+  id               TEXT PRIMARY KEY,
+  token            TEXT NOT NULL UNIQUE,
+  name             TEXT NOT NULL DEFAULT '',
+  domains          TEXT NOT NULL DEFAULT '[]',
+  mode             TEXT NOT NULL DEFAULT 'strict',
+  allow_subdomains INTEGER NOT NULL DEFAULT 1,
+  www_equivalent   INTEGER NOT NULL DEFAULT 1,
+  max_results      INTEGER NOT NULL DEFAULT 10,
+  snapshot_depth   INTEGER NOT NULL DEFAULT 3,
+  fallback         TEXT NOT NULL DEFAULT 'none',
+  enabled          INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS snapshots (
+  id         TEXT PRIMARY KEY,
+  kind       TEXT NOT NULL,
+  scope_id   TEXT NOT NULL DEFAULT '',
+  session_id TEXT NOT NULL DEFAULT '',
+  url        TEXT,
+  final_url  TEXT,
+  title      TEXT,
+  mime       TEXT,
+  status     INTEGER,
+  bytes      INTEGER NOT NULL DEFAULT 0,
+  sha256     TEXT NOT NULL DEFAULT '',
+  path       TEXT NOT NULL,
+  fetched_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_snapshots_expires ON snapshots(expires_at);
 "#;
 
 impl Store {
@@ -261,6 +296,187 @@ impl Store {
         tx.commit().map_err(|e| e.to_string())?;
         Ok(deleted > 0)
     }
+
+    pub fn upsert_scope(&self, scope: &Scope) -> Result<(), String> {
+        let domains = serde_json::to_string(&scope.domains).map_err(|e| e.to_string())?;
+        let conn = self.lock()?;
+        conn.execute(
+            "INSERT INTO scopes
+               (id, token, name, domains, mode, allow_subdomains, www_equivalent,
+                max_results, snapshot_depth, fallback, enabled)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
+             ON CONFLICT(id) DO UPDATE SET
+               token = excluded.token,
+               name = excluded.name,
+               domains = excluded.domains,
+               mode = excluded.mode,
+               allow_subdomains = excluded.allow_subdomains,
+               www_equivalent = excluded.www_equivalent,
+               max_results = excluded.max_results,
+               snapshot_depth = excluded.snapshot_depth,
+               fallback = excluded.fallback,
+               enabled = excluded.enabled",
+            params![
+                scope.id,
+                scope.token,
+                scope.name,
+                domains,
+                scope.mode,
+                if scope.allow_subdomains { 1 } else { 0 },
+                if scope.www_equivalent { 1 } else { 0 },
+                scope.max_results as i64,
+                scope.snapshot_depth as i64,
+                scope.fallback,
+                if scope.enabled { 1 } else { 0 },
+            ],
+        )
+        .map_err(|e| e.to_string())?;
+        Ok(())
+    }
+
+    pub fn get_scope_by_token(&self, token: &str) -> Result<Option<Scope>, String> {
+        let conn = self.lock()?;
+        conn.query_row(
+            "SELECT id, token, name, domains, mode, allow_subdomains, www_equivalent,
+                    max_results, snapshot_depth, fallback, enabled
+             FROM scopes WHERE token = ?1 AND enabled = 1",
+            params![token],
+            scope_from_row,
+        )
+        .optional()
+        .map_err(|e| e.to_string())
+    }
+
+    pub fn insert_snapshot(&self, meta: &SnapshotMeta) -> Result<(), String> {
+        let conn = self.lock()?;
+        conn.execute(
+            "INSERT INTO snapshots
+               (id, kind, scope_id, session_id, url, final_url, title, mime,
+                status, bytes, sha256, path, fetched_at, expires_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
+            params![
+                meta.id,
+                meta.kind,
+                meta.scope_id,
+                meta.session_id,
+                meta.url,
+                meta.final_url,
+                meta.title,
+                meta.mime,
+                meta.status,
+                meta.bytes,
+                meta.sha256,
+                meta.path,
+                meta.fetched_at,
+                meta.expires_at,
+            ],
+        )
+        .map_err(|e| e.to_string())?;
+        Ok(())
+    }
+
+    pub fn get_snapshot_meta(&self, id: &str) -> Result<Option<SnapshotMeta>, String> {
+        let conn = self.lock()?;
+        conn.query_row(
+            "SELECT id, kind, scope_id, session_id, url, final_url, title, mime,
+                    status, bytes, sha256, path, fetched_at, expires_at
+             FROM snapshots WHERE id = ?1",
+            params![id],
+            |row| {
+                Ok(SnapshotMeta {
+                    id: row.get(0)?,
+                    kind: row.get(1)?,
+                    scope_id: row.get(2)?,
+                    session_id: row.get(3)?,
+                    url: row.get(4)?,
+                    final_url: row.get(5)?,
+                    title: row.get(6)?,
+                    mime: row.get(7)?,
+                    status: row.get(8)?,
+                    bytes: row.get(9)?,
+                    sha256: row.get(10)?,
+                    path: row.get(11)?,
+                    fetched_at: row.get(12)?,
+                    expires_at: row.get(13)?,
+                })
+            },
+        )
+        .optional()
+        .map_err(|e| e.to_string())
+    }
+
+    pub fn expired_snapshot_ids(&self, now: i64) -> Result<Vec<(String, String)>, String> {
+        let conn = self.lock()?;
+        let mut stmt = conn
+            .prepare("SELECT id, path FROM snapshots WHERE expires_at < ?1 LIMIT 500")
+            .map_err(|e| e.to_string())?;
+        let rows = stmt
+            .query_map(params![now], |row| Ok((row.get(0)?, row.get(1)?)))
+            .map_err(|e| e.to_string())?;
+        let mut out = Vec::new();
+        for row in rows {
+            out.push(row.map_err(|e| e.to_string())?);
+        }
+        Ok(out)
+    }
+
+    pub fn oldest_snapshot_ids(&self, limit: usize) -> Result<Vec<(String, String)>, String> {
+        let conn = self.lock()?;
+        let mut stmt = conn
+            .prepare("SELECT id, path FROM snapshots ORDER BY fetched_at ASC LIMIT ?1")
+            .map_err(|e| e.to_string())?;
+        let rows = stmt
+            .query_map(params![limit as i64], |row| Ok((row.get(0)?, row.get(1)?)))
+            .map_err(|e| e.to_string())?;
+        let mut out = Vec::new();
+        for row in rows {
+            out.push(row.map_err(|e| e.to_string())?);
+        }
+        Ok(out)
+    }
+
+    pub fn delete_snapshot_meta(&self, id: &str) -> Result<(), String> {
+        let conn = self.lock()?;
+        conn.execute("DELETE FROM snapshots WHERE id = ?1", params![id])
+            .map_err(|e| e.to_string())?;
+        Ok(())
+    }
+
+    pub fn snapshot_total_bytes(&self) -> Result<i64, String> {
+        let conn = self.lock()?;
+        conn.query_row("SELECT COALESCE(SUM(bytes), 0) FROM snapshots", [], |row| {
+            row.get(0)
+        })
+        .map_err(|e| e.to_string())
+    }
+
+    pub fn count_snapshot_path(&self, path: &str) -> Result<i64, String> {
+        let conn = self.lock()?;
+        conn.query_row(
+            "SELECT COUNT(*) FROM snapshots WHERE path = ?1",
+            params![path],
+            |row| row.get(0),
+        )
+        .map_err(|e| e.to_string())
+    }
+}
+
+fn scope_from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<Scope> {
+    let domains_json: String = row.get(3)?;
+    let domains: Vec<String> = serde_json::from_str(&domains_json).unwrap_or_default();
+    Ok(Scope {
+        id: row.get(0)?,
+        token: row.get(1)?,
+        name: row.get(2)?,
+        domains,
+        mode: row.get(4)?,
+        allow_subdomains: row.get::<_, i64>(5)? != 0,
+        www_equivalent: row.get::<_, i64>(6)? != 0,
+        max_results: row.get::<_, i64>(7)? as usize,
+        snapshot_depth: row.get::<_, i64>(8)? as usize,
+        fallback: row.get(9)?,
+        enabled: row.get::<_, i64>(10)? != 0,
+    })
 }
 
 #[cfg(test)]

@@ -1,0 +1,17 @@
+{
+  "scopes": [
+    {
+      "id": "geo",
+      "token": "s_change_me",
+      "name": "同心元 GEO 站点",
+      "domains": ["boraydata.com", "*.boraydata.com"],
+      "mode": "strict",
+      "allow_subdomains": true,
+      "www_equivalent": true,
+      "max_results": 10,
+      "snapshot_depth": 3,
+      "fallback": "none",
+      "enabled": true
+    }
+  ]
+}
