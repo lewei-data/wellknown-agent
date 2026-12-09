@@ -13,6 +13,16 @@ ExecStart=/opt/sefs/wellknown-agent/gateway/target/release/agent-gateway --confi
 Restart=always
 RestartSec=3
 LimitNOFILE=65536
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/boray/agent-gateway/data
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=true
 
 [Install]
 WantedBy=multi-user.target

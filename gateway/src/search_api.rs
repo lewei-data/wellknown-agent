@@ -114,7 +114,7 @@ fn run_search(
         });
 
         if index < depth {
-            match search::fetch_page(&state.agent, &result.url, state.snapshots.max_bytes()) {
+            match search::fetch_page(&state.page_agent, &result.url, state.snapshots.max_bytes()) {
                 Ok(page) => {
                     let allowed = search::host_from_url(&page.final_url)
                         .map(|host| search::host_allowed(&host, &scope))

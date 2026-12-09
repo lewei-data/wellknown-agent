@@ -12,4 +12,5 @@ pub struct AppState {
     pub snapshots: SnapshotStore,
     pub metrics: Arc<Metrics>,
     pub agent: ureq::Agent,
+    pub page_agent: ureq::Agent,
 }

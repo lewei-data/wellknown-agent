@@ -157,6 +157,8 @@ pub struct SearchConfig {
     pub snapshot_depth: usize,
     #[serde(default)]
     pub snapshot: SnapshotConfig,
+    #[serde(default)]
+    pub snapshot_proxy: Option<String>,
     #[serde(default = "default_scopes_file")]
     pub scopes_file: String,
 }
@@ -169,6 +171,7 @@ impl Default for SearchConfig {
             max_site_clauses: default_site_clauses(),
             snapshot_depth: default_snapshot_depth(),
             snapshot: SnapshotConfig::default(),
+            snapshot_proxy: None,
             scopes_file: default_scopes_file(),
         }
     }

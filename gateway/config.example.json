@@ -22,6 +22,7 @@
   "search": {
     "enabled": true,
     "searxng_base_url": "http://127.0.0.1:8888",
+    "snapshot_proxy": "",
     "max_site_clauses": 8,
     "snapshot_depth": 3,
     "snapshot": {

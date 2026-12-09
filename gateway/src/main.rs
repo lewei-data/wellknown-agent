@@ -42,6 +42,11 @@ async fn main() {
     };
     let cfg = Arc::new(cfg);
 
+    if let Err(err) = validate_config(&cfg) {
+        eprintln!("agent-gateway: 配置校验失败：{err}");
+        std::process::exit(1);
+    }
+
     let store = match Store::open(std::path::Path::new(&cfg.data_dir)) {
         Ok(store) => store,
         Err(err) => {
@@ -55,6 +60,26 @@ async fn main() {
         .timeout_read(Duration::from_secs(cfg.llm.timeout_seconds.max(1)))
         .timeout_write(Duration::from_secs(30))
         .build();
+
+    let mut page_builder = ureq::AgentBuilder::new()
+        .timeout_connect(Duration::from_secs(30))
+        .timeout_read(Duration::from_secs(cfg.llm.timeout_seconds.max(1)))
+        .timeout_write(Duration::from_secs(30));
+    if let Some(proxy_url) = cfg
+        .search
+        .snapshot_proxy
+        .as_deref()
+        .filter(|value| !value.is_empty())
+    {
+        match ureq::Proxy::new(proxy_url) {
+            Ok(proxy) => page_builder = page_builder.proxy(proxy),
+            Err(err) => {
+                eprintln!("agent-gateway: invalid snapshot_proxy {proxy_url}: {err}");
+                std::process::exit(1);
+            }
+        }
+    }
+    let page_agent = page_builder.build();
 
     if let Err(err) = seed_scopes(&cfg, &store) {
         log::warn!("seed scopes failed: {err}");
@@ -79,6 +104,7 @@ async fn main() {
         snapshots,
         metrics: Arc::new(Metrics::default()),
         agent,
+        page_agent,
     });
 
     let app = http::router(state);
@@ -121,6 +147,46 @@ fn spawn_session_gc(store: Store, ttl_days: u32) {
             }
         }
     });
+}
+
+/// 启动前拒绝明显不安全的配置，避免裸奔上线。
+fn validate_config(cfg: &Config) -> Result<(), String> {
+    let admin = cfg
+        .admin_token
+        .clone()
+        .or_else(|| {
+            cfg.admin_token_env
+                .as_ref()
+                .and_then(|key| std::env::var(key).ok())
+        })
+        .unwrap_or_default();
+    let admin = admin.trim();
+    if admin.is_empty() {
+        return Err("admin_token 为空，/metrics 与 /v1/sessions 将无鉴权".into());
+    }
+    if admin == "change-me-admin" {
+        return Err("admin_token 仍是示例值".into());
+    }
+    if cfg.llm.path_tokens.is_empty() {
+        return Err("llm.path_tokens 为空，LLM 代理不可用".into());
+    }
+    if cfg
+        .llm
+        .path_tokens
+        .iter()
+        .any(|token| token.contains("change_me"))
+    {
+        return Err("llm.path_tokens 仍是示例值 change_me".into());
+    }
+    for (name, model) in &cfg.llm.models {
+        if model.base_url.trim().is_empty() {
+            return Err(format!("模型 {name} 缺少 base_url"));
+        }
+    }
+    if cfg.search.enabled && cfg.search.searxng_base_url.trim().is_empty() {
+        return Err("search.enabled=true 但 searxng_base_url 为空".into());
+    }
+    Ok(())
 }
 
 fn seed_scopes(cfg: &Config, store: &Store) -> Result<(), String> {    let path = std::path::Path::new(&cfg.search.scopes_file);

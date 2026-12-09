@@ -70,11 +70,43 @@ curl -s "http://127.0.0.1:9150/s/<scope_token>/search?q=boraydata&format=json"
 - 搜索：新建 `searxng` provider，`base_url = http://<网关主机>:9150/s/<scope_token>`。
 - 需要把网关主机加入 MetaHub 的 SSRF 白名单。
 
+## 部署依赖（生产）
+
+本机（206）没有公网出口，搜索与网页快照依赖 208：
+
+| 组件 | 位置 | 说明 |
+| --- | --- | --- |
+| SearXNG | `192.168.31.208:8888` | 容器 `searxng`，Bing 引擎可用，需开启 JSON 格式 |
+| tinyproxy | `192.168.31.208:3128` | 只允许 `192.168.31.206`，供网关抓取快照页面 |
+| 模型 | `192.168.31.208:8081/v1` | `qwen3-30b-a3b`，OpenAI 兼容 |
+
+网关配置对应：`search.searxng_base_url = http://192.168.31.208:8888`，`search.snapshot_proxy = http://192.168.31.208:3128`。
+
+部署步骤与配置示例见 [deploy/README.md](deploy/README.md)。
+
+## 启动校验
+
+启动时拒绝以下配置，直接退出并打印原因：
+
+- `admin_token` 为空或仍是 `change-me-admin`；
+- `llm.path_tokens` 为空或含 `change_me`；
+- 任一模型缺少 `base_url`；
+- `search.enabled=true` 但 `searxng_base_url` 为空。
+
 ## 当前状态与待办
 
-- 已上线：`agent-gateway.service`（9150），health/metrics/sessions 鉴权与 TTL 清理均验证通过。
-- 搜索链路代码就绪，但本机 SearXNG 未启动（`127.0.0.1:8888`），`/s/*/search` 返回 502。
-- 待办：启动 SearXNG、在 MetaHub 新建模型/搜索 provider 做端到端验证、`POST /v1/sessions/<id>/warm`（`request_json` 已具备）。
+已验证（2026-12-10）：
+
+- `agent-gateway.service`（9150）运行中，health/metrics/sessions 鉴权、TTL 清理正常；
+- LLM 代理：非流式 200（约 1.7s）、流式 10 个 `data:` 事件 + `[DONE]`，会话与 token 统计入库；
+- 范围搜索：`/s/<token>/search` 200，严格模式过滤 8 条站外结果，保留 2 条 `rust-lang.org`，抓取 2 个页面快照；
+- 快照读取：`/snap/<id>` 200，`/snap/<id>/raw?url=...` 200。
+
+待办：
+
+- `POST /v1/sessions/<id>/warm` 预热接口（首轮 `request_json` 已具备）；
+- 搜索页抓取目前串行，2 页约 12s，可改并发；
+- 在 MetaHub 后台正式新建指向网关的模型与搜索 provider，做业务侧验收。
 
 ## 回滚
 
