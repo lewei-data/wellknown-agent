@@ -51,7 +51,7 @@ docker run --rm -v ~/wka-build:/src -v wka-go-mod:/go/pkg/mod -w /src \
 docker run -d --restart unless-stopped --name wellknown-agent-app \
   --network weknora_metahub-network \
   --env-file ~/wka-build/.env \
-  -p 127.0.0.1:18082:8080 \
+  -p 192.168.31.206:18082:8080 \
   -v ~/wka-runtime/WeKnora:/app/WeKnora:ro \
   -v /home/boray/metahub-binds/config.yaml:/app/config/config.yaml \
   -v weknora_data-files:/data/files \
@@ -66,7 +66,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:18082/api/v1/auth/conf
 curl -s -o /dev/null -w '%{http_code}\n' https://ai.boraydata.com/agent/api/v1/auth/config
 ```
 
-208 网关 `/agent/api/` 已指向 `192.168.31.206:18082`；`/agent/files`、`/agent/r/`、`/agent/mcp/` 仍走旧栈 `18080`，与 `/kb/` 共用数据卷，可随时切换。
+208 网关 `/agent/api/`、`/agent/files`、`/agent/r/`、`/agent/mcp/` 均已指向 `192.168.31.206:18082`；`/kb/` 继续使用旧栈。
 
 ## 与旧栈的关系
 

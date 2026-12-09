@@ -36,9 +36,9 @@ wellknown-agent/
 
 `backend/` 是从 MetaHub v0.9.1 全量迁移的 Go 后端，详见 [backend/README.md](backend/README.md)。
 
-- 运行端口：`127.0.0.1:18082`（容器名 `wellknown-agent-app`，`--restart unless-stopped`）
+- 运行端口：`192.168.31.206:18082`（容器名 `wellknown-agent-app`，`--restart unless-stopped`）
 - 复用现有 Postgres / Redis / docreader 与 `weknora_data-files` 数据卷
-- 网关 `/agent/api/` 已指向该实例；`/kb/` 仍走旧栈
+- 网关 `/agent/api/`、`/agent/files`、`/agent/r/`、`/agent/mcp/` 均已指向该实例；`/kb/` 仍走旧栈
 - 构建要求 Go 1.26 与 `libsqlite3-dev`；`go.mod` 的 protobuf 已对齐 `v1.36.12`
 
 ## 端点
@@ -49,8 +49,7 @@ wellknown-agent/
 | `/?lang=en`（浏览器） | 写入同源 `localStorage.locale` 后打开 `/agent/login` |
 | `/`（API，`Accept` 不含 `text/html`） | 返回服务索引 JSON |
 | `/login`、`/platform/*`、`/chat/*` 等 | SPA 路由，统一回 `index.html` 由前端接管 |
-| `/api/*` | 由 208 网关转发到迁移后的 Go 后端（206:18082） |
-| `/files`、`/r/*`、`/mcp/*` | 暂由 208 网关转发到 MetaHub 前端容器（206:18080），与旧 `/kb/` 共用数据卷 |
+| `/api/*`、`/files`、`/r/*`、`/mcp/*` | 由 208 网关转发到迁移后的 Go 后端（206:18082） |
 | `/healthz` | 健康检查 |
 | `/.well-known/agent-card.json`、`/.well-known/agent.json`、`/agent-card.json` | Agent Card |
 | `/llms.txt`、`/.well-known/llms.txt` | llms.txt |
