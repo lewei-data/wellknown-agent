@@ -23,7 +23,19 @@ SPA_LOGIN_PATH = CONFIG.get("spa_login_path", "/agent/login")
 LOCALE_STORAGE_KEY = CONFIG.get("locale_storage_key", "locale")
 
 # 与前端 i18n 保持一致：frontend/src/i18n/index.ts 的 SUPPORTED_MAIN_LOCALES
-SUPPORTED_LOCALES = ("zh-CN", "zh-TW", "en-US", "ru-RU", "ko-KR", "ja-JP")
+SUPPORTED_LOCALES = (
+    "zh-CN",
+    "zh-TW",
+    "en-US",
+    "ru-RU",
+    "ko-KR",
+    "ja-JP",
+    "fr-FR",
+    "de-DE",
+    "es-ES",
+    "pt-BR",
+    "ar-SA",
+)
 LANG_PARAMS = ("lang", "language", "locale")
 
 # 静态资源 Content-Type 覆盖（mimetypes 对 .js/.mjs 的判断不稳定）
@@ -96,6 +108,16 @@ def normalize_locale(raw: str) -> str | None:
         return "ko-KR"
     if low.startswith("ja"):
         return "ja-JP"
+    if low.startswith("fr"):
+        return "fr-FR"
+    if low.startswith("de"):
+        return "de-DE"
+    if low.startswith("es"):
+        return "es-ES"
+    if low.startswith("pt"):
+        return "pt-BR"
+    if low.startswith("ar"):
+        return "ar-SA"
     return None
 
 

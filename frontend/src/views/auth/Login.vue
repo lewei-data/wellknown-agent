@@ -421,7 +421,12 @@ const languageOptions = [
   { value: 'en-US', label: 'English', shortLabel: 'EN', flag: '🇺🇸' },
   { value: 'ru-RU', label: 'Русский', shortLabel: 'RU', flag: '🇷🇺' },
   { value: 'ko-KR', label: '한국어', shortLabel: '한국어', flag: '🇰🇷' },
-  { value: 'ja-JP', label: '日本語', shortLabel: '日本語', flag: '🇯🇵' }
+  { value: 'ja-JP', label: '日本語', shortLabel: '日本語', flag: '🇯🇵' },
+  { value: 'fr-FR', label: 'Français', shortLabel: 'FR', flag: '🇫🇷' },
+  { value: 'de-DE', label: 'Deutsch', shortLabel: 'DE', flag: '🇩🇪' },
+  { value: 'es-ES', label: 'Español', shortLabel: 'ES', flag: '🇪🇸' },
+  { value: 'pt-BR', label: 'Português', shortLabel: 'PT', flag: '🇧🇷' },
+  { value: 'ar-SA', label: 'العربية', shortLabel: 'AR', flag: '🇸🇦' }
 ]
 
 const currentLanguage = computed(() => locale.value)

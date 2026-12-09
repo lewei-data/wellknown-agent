@@ -11,6 +11,11 @@ export const SUPPORTED_MAIN_LOCALES = [
   'ru-RU',
   'ko-KR',
   'ja-JP',
+  'fr-FR',
+  'de-DE',
+  'es-ES',
+  'pt-BR',
+  'ar-SA',
 ] as const
 
 export type SupportedMainLocale = (typeof SUPPORTED_MAIN_LOCALES)[number]
@@ -24,6 +29,11 @@ const LOCALE_LOADERS: Record<SupportedMainLocale, () => Promise<LocaleModule>> =
   'ru-RU': () => import('./locales/ru-RU.ts'),
   'ko-KR': () => import('./locales/ko-KR.ts'),
   'ja-JP': () => import('./locales/ja-JP.ts'),
+  'fr-FR': () => import('./locales/fr-FR.ts'),
+  'de-DE': () => import('./locales/de-DE.ts'),
+  'es-ES': () => import('./locales/es-ES.ts'),
+  'pt-BR': () => import('./locales/pt-BR.ts'),
+  'ar-SA': () => import('./locales/ar-SA.ts'),
 }
 
 export function normalizeMainLocale(raw?: string | null): SupportedMainLocale {
@@ -45,6 +55,11 @@ export function normalizeMainLocale(raw?: string | null): SupportedMainLocale {
   if (lower.startsWith('ru')) return 'ru-RU'
   if (lower.startsWith('ko')) return 'ko-KR'
   if (lower.startsWith('ja')) return 'ja-JP'
+  if (lower.startsWith('fr')) return 'fr-FR'
+  if (lower.startsWith('de')) return 'de-DE'
+  if (lower.startsWith('es')) return 'es-ES'
+  if (lower.startsWith('pt')) return 'pt-BR'
+  if (lower.startsWith('ar')) return 'ar-SA'
   return BUILT_IN_DEFAULT as SupportedMainLocale
 }
 
@@ -188,6 +203,32 @@ export function seedEmbedLocaleMessages(
 
 let languageSwitchSeq = 0
 
+// 品牌名不随普通文案走翻译文件，统一在这里维护
+const BRAND_NAMES: Record<string, string> = {
+  'zh-CN': '同心元智能体',
+  'zh-TW': '同心元智能體',
+}
+
+export function brandName(locale?: string): string {
+  const code = locale || i18n.global.locale.value
+  return BRAND_NAMES[code] || 'well known agent'
+}
+
+/** 同步 <html lang/dir> 与页面标题；阿拉伯语切到 RTL。 */
+function applyDocumentLocale(locale: string) {
+  if (typeof document === 'undefined') return
+  const el = document.documentElement
+  if (el) {
+    el.lang = locale
+    el.dir = locale.startsWith('ar') ? 'rtl' : 'ltr'
+  }
+  try {
+    document.title = `${brandName(locale)} · ${i18n.global.t('platform.subtitle')}`
+  } catch {
+    // ignore title failures
+  }
+}
+
 export async function setI18nLanguage(rawLocale: string): Promise<SupportedMainLocale> {
   const seq = ++languageSwitchSeq
   const target = await loadLocaleMessages(rawLocale)
@@ -196,6 +237,7 @@ export async function setI18nLanguage(rawLocale: string): Promise<SupportedMainL
   }
   i18n.global.locale.value = target
   writeStoredLocale(target)
+  applyDocumentLocale(target)
   return target
 }
 
@@ -207,6 +249,7 @@ export function initI18n(): Promise<SupportedMainLocale> {
     const task = loadLocaleMessages(active)
       .then((loaded) => {
         i18n.global.locale.value = loaded
+        applyDocumentLocale(loaded)
         return loaded
       })
       .catch((err) => {

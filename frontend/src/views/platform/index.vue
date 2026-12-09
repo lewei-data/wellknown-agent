@@ -6,7 +6,7 @@
             <button type="button" class="mobile-topbar__btn" aria-label="菜单" @click="mobileMenuOpen = !mobileMenuOpen">
                 <t-icon name="menu" />
             </button>
-            <span class="mobile-topbar__brand">{{ t('agent.title') }}</span>
+            <span class="mobile-topbar__brand">{{ brandNameText }}</span>
             <button type="button" class="mobile-topbar__btn" :aria-label="t('menu.newChat')" @click="goNewChat">
                 <t-icon name="add" />
             </button>
@@ -35,7 +35,7 @@
 </template>
 <script setup lang="ts">
 import Menu from '@/components/menu.vue'
-import { ref, onMounted, onUnmounted, nextTick, provide, watch } from 'vue';
+import { ref, computed, onMounted, onUnmounted, nextTick, provide, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router'
 import UploadMask from '@/components/upload-mask.vue'
 import Settings from '@/views/settings/Settings.vue'
@@ -53,6 +53,7 @@ import { MessagePlugin } from 'tdesign-vue-next'
 import { useI18n } from 'vue-i18n'
 import { collectDroppedFiles } from './collectDroppedFiles'
 import { isMobileDevice, MOBILE_MAX_WIDTH } from '@/utils/mobile'
+import { brandName } from '@/i18n'
 
 const isMobile = ref(isMobileDevice())
 const mobileMenuOpen = ref(false)
@@ -70,7 +71,8 @@ const router = useRouter();
 const commandPaletteStore = useCommandPaletteStore();
 const uiStore = useUIStore();
 let ismask = ref(false)
-const { t } = useI18n();
+const { t, locale } = useI18n();
+const brandNameText = computed(() => brandName(locale.value));
 
 const isRouterAlive = ref(true)
 const reloadApp = () => {

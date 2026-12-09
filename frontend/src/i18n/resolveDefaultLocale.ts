@@ -1,4 +1,16 @@
-export const SUPPORTED_LOCALES = ['zh-CN', 'zh-TW', 'en-US', 'ru-RU', 'ko-KR', 'ja-JP'] as const
+export const SUPPORTED_LOCALES = [
+  'zh-CN',
+  'zh-TW',
+  'en-US',
+  'ru-RU',
+  'ko-KR',
+  'ja-JP',
+  'fr-FR',
+  'de-DE',
+  'es-ES',
+  'pt-BR',
+  'ar-SA',
+] as const
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number]
 
 export const BUILT_IN_DEFAULT: SupportedLocale = 'zh-CN'
