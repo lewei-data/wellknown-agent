@@ -563,6 +563,10 @@ export default {
     apiKeyOptionalLabel: 'API 密钥（可选）',
     baseUrlLabel: '实例地址',
     baseUrlPlaceholder: 'https://searxng.example.com',
+    allowedDomainsLabel: '域名白名单',
+    allowedDomainsPlaceholder: '每行一个域名，例如：\ndotwellknown.io\n*.boraydata.com',
+    allowedDomainsHelp: '严格范围搜索仅返回这些域名；通用搜索会把这些自有站点默认加入候选。支持 *.example.com，留空表示不启用。保存后立即生效，无需重启网关。',
+    allowedDomainsSummary: '白名单 {count} 个域名',
     apiKeyPlaceholder: '请输入 API 密钥',
     clients: {
       label: '搜索与网页读取',
@@ -1363,6 +1367,23 @@ export default {
     hostApprovalDefault: {
       title: '默认执行权限审批',
       description: '智能体要删除文件，或写入工作区以外时，用这里决定是每次问你，还是由模型替你审批。新会话按这个开始；当前会话可在输入框左侧切换。'
+    }
+  },
+  builtinKnowledge: {
+    title: '内置知识库',
+    entry: '内置知识库',
+    entryTooltip: '平台预置知识库，在设置中开启后可直接被对话与智能体检索',
+    description: '平台预置的知识库，开启后自动建库并索引内置资料。开启的知识库对空间内所有对话与子智能体可直接检索，不出现在「我创建的」列表里。',
+    loading: '加载中…',
+    docCount: '已索引 {ready}/{total} 篇',
+    indexingHint: '正在索引，稍后自动刷新',
+    footnote: '关闭只停止检索，已建的知识库与索引会保留；重新开启立即恢复。内置库不可删除或改名。',
+    status: {
+      disabled: '未启用',
+      provisioning: '准备中',
+      indexing: '索引中',
+      ready: '已就绪',
+      failed: '失败'
     }
   }
 }

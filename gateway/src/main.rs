@@ -9,11 +9,17 @@ mod http;
 mod llm;
 mod metrics;
 mod models;
+mod page;
+mod rank;
+mod ratelimit;
 mod search;
 mod search_api;
+mod search_core;
 mod snapshot;
 mod state;
 mod store;
+mod tools_api;
+mod ttl_cache;
 
 use config::Config;
 use metrics::Metrics;
@@ -62,6 +68,10 @@ async fn main() {
         .build();
 
     let mut page_builder = ureq::AgentBuilder::new()
+        // 快照页走 208 上的 tinyproxy；代理会主动断开空闲连接，
+        // 复用连接池里的旧 socket 会导致 “timed out reading response”。
+        .max_idle_connections(0)
+        .max_idle_connections_per_host(0)
         .timeout_connect(Duration::from_secs(30))
         .timeout_read(Duration::from_secs(cfg.llm.timeout_seconds.max(1)))
         .timeout_write(Duration::from_secs(30));
@@ -109,6 +119,11 @@ async fn main() {
         search_permits: Arc::new(tokio::sync::Semaphore::new(
             cfg.search.max_concurrent.max(1),
         )),
+        search_cache: crate::ttl_cache::TimedCache::new(),
+        page_cache: crate::ttl_cache::TimedCache::new(),
+        search_limiter: crate::ratelimit::RateLimiter::new(cfg.tools.search_qps),
+        fetch_limiter: crate::ratelimit::RateLimiter::new(cfg.tools.fetch_qps),
+        domain_limiter: crate::ratelimit::RateLimiter::new(cfg.tools.domain_qps),
     });
 
     let app = http::router(state.clone());
@@ -220,6 +235,31 @@ fn validate_config(cfg: &Config) -> Result<(), String> {
     }
     if cfg.search.enabled && cfg.search.searxng_base_url.trim().is_empty() {
         return Err("search.enabled=true 但 searxng_base_url 为空".into());
+    }
+    if cfg.tools.search_qps == 0 || cfg.tools.fetch_qps == 0 || cfg.tools.domain_qps == 0 {
+        return Err("tools 的 QPS 配置必须大于 0".into());
+    }
+    if cfg.tools.max_count == 0 || cfg.tools.max_count > 50 {
+        return Err("tools.max_count 必须在 1–50 之间".into());
+    }
+    if cfg.tools.enrich_depth == 0 || cfg.tools.enrich_depth > 8 {
+        return Err("tools.enrich_depth 必须在 1–8 之间".into());
+    }
+    if cfg.tools.page_fetch_timeout_seconds == 0 || cfg.tools.page_fetch_timeout_seconds > 60 {
+        return Err("tools.page_fetch_timeout_seconds 必须在 1–60 之间".into());
+    }
+    if cfg.tools.verify.max_evidence == 0 {
+        return Err("tools.verify.max_evidence 必须大于 0".into());
+    }
+    if cfg.tools.verify.llm_enabled {
+        let model = if cfg.tools.verify.llm_model.trim().is_empty() {
+            cfg.llm.default_model.as_str()
+        } else {
+            cfg.tools.verify.llm_model.as_str()
+        };
+        if !cfg.llm.models.contains_key(model) {
+            return Err(format!("tools.verify.llm_model={model} 未在 llm.models 中配置"));
+        }
     }
     Ok(())
 }

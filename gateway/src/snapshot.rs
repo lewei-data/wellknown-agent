@@ -226,7 +226,11 @@ pub fn html_to_text(html: &str) -> String {
                 let raw = tag.trim();
                 let lower = raw.to_ascii_lowercase();
                 if lower.starts_with("!--") {
-                    comment = !raw.contains("-->");
+                    // `<!--[-->` / `<!---->` 这类短注释在第一个 `>` 处就结束了，
+                    // 判据是已累积的 tag 以 `--` 结尾（即刚读到 `-->`）。
+                    // 旧逻辑查 `raw.contains("-->")` 会把 Vue 的注释片段当成
+                    // 未闭合注释，吞掉紧随其后的整段导航文本。
+                    comment = !raw.ends_with("--");
                 } else if let Some(active) = skip.clone() {
                     let close = format!("/{active}");
                     if lower.starts_with(&close) {
@@ -266,7 +270,7 @@ pub fn html_to_text(html: &str) -> String {
     decoded.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-fn decode_entities(text: &str) -> String {
+pub(crate) fn decode_entities(text: &str) -> String {
     text.replace("&nbsp;", " ")
         .replace("&amp;", "&")
         .replace("&lt;", "<")
@@ -286,6 +290,12 @@ mod tests {
     fn strips_tags_and_scripts() {
         let html = "<html><head><style>.a{}</style></head><body><h1>Hello</h1><script>bad()</script><p>world &amp; more</p></body></html>";
         assert_eq!(html_to_text(html), "Hello world & more");
+    }
+
+    #[test]
+    fn keeps_text_between_vue_comment_fragments() {
+        let html = "<nav><span>Main Navigation</span><!--[--><a><span>智能体</span></a><!--]--></nav>";
+        assert_eq!(html_to_text(html), "Main Navigation 智能体");
     }
 
     #[test]

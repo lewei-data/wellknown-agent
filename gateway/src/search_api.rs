@@ -2,6 +2,7 @@
 
 use crate::models::SnapshotMeta;
 use crate::search;
+use crate::search_core::{self, SearchRequest};
 use crate::state::AppState;
 use axum::extract::{Path, State};
 use axum::http::{header, HeaderMap, StatusCode, Uri};
@@ -9,7 +10,6 @@ use axum::response::{IntoResponse, Response};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::sync::Arc;
-use std::time::Instant;
 
 pub async fn search_handler(
     State(state): State<Arc<AppState>>,
@@ -29,6 +29,13 @@ pub async fn search_handler(
     if let Err(message) = validate_search_input(&query, &language) {
         return json_error(StatusCode::BAD_REQUEST, message);
     }
+    let domains = match params.get("domains") {
+        Some(raw) => match search::parse_domains_param(raw) {
+            Ok(domains) => Some(domains),
+            Err(message) => return json_error(StatusCode::BAD_REQUEST, message),
+        },
+        None => None,
+    };
     let session_id = headers
         .get("x-session-id")
         .or_else(|| headers.get("x-conversation-id"))
@@ -64,6 +71,7 @@ pub async fn search_handler(
             &token,
             &query,
             &language,
+            domains,
             session_id,
             &request_id,
         )
@@ -80,11 +88,13 @@ pub async fn search_handler(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn run_search(
     state: &AppState,
     token: &str,
     query: &str,
     language: &str,
+    domains: Option<Vec<String>>,
     session_id: Option<String>,
     request_id: &str,
 ) -> Result<Value, (StatusCode, String)> {
@@ -93,140 +103,73 @@ fn run_search(
         .get_scope_by_token(token)
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e))?
         .ok_or_else(|| (StatusCode::NOT_FOUND, "invalid scope token".to_string()))?;
-
-    let started = Instant::now();
-    let queries = search::plan_queries(query, &scope, state.cfg.search.max_site_clauses);
-    let mut raw = Vec::new();
-
-    if !queries.is_empty() {
-        if state.cfg.search.searxng_base_url.trim().is_empty() {
-            return Err((
-                StatusCode::SERVICE_UNAVAILABLE,
-                "searxng_base_url is not configured".to_string(),
-            ));
-        }
-        for planned in &queries {
-            match search::searxng_search_with_retry(
-                &state.agent,
-                &state.cfg.search.searxng_base_url,
-                planned,
-                language,
-            ) {
-                Ok(mut results) => raw.append(&mut results),
-                Err(err) => {
-                    state.metrics.inc_search_errors();
-                    log::warn!("searxng query failed: {err}");
-                    if raw.is_empty() {
-                        return Err((StatusCode::BAD_GATEWAY, err));
-                    }
-                }
-            }
-        }
-    }
-
     let max_results = scope.max_results.max(1);
-    let (kept, mut filtered) = search::dedupe_filter(raw, &scope, max_results);
-    // 0 表示该范围不抓页面快照；未显式配置时 Scope 的默认值为 3。
-    let depth = scope.snapshot_depth;
-    let session = session_id.unwrap_or_default();
+    let fetch_count = scope.snapshot_depth;
+    let queries = search::plan_queries(query, &scope, state.cfg.search.max_site_clauses);
+    let session_for_store = session_id.clone().unwrap_or_default();
+    let run = search_core::run(
+        state,
+        SearchRequest {
+            scope,
+            query,
+            queries,
+            language,
+            request_domains: domains.unwrap_or_default(),
+            session_id,
+            max_results,
+            fetch_count,
+            fetch_timeout: None,
+        },
+    )?;
+
     let mut items = Vec::new();
-    let mut pages = 0usize;
-
-    let fetch_count = depth.min(kept.len()).min(8);
-    let fetched = std::thread::scope(|threads| {
-        let handles: Vec<_> = kept
-            .iter()
-            .take(fetch_count)
-            .map(|result| {
-                let agent = &state.page_agent;
-                let max_bytes = state.snapshots.max_bytes();
-                threads.spawn(move || search::fetch_page(agent, &result.url, max_bytes))
-            })
-            .collect();
-        handles
-            .into_iter()
-            .map(|handle| {
-                handle
-                    .join()
-                    .unwrap_or_else(|_| Err("page fetch panicked".to_string()))
-            })
-            .collect::<Vec<_>>()
-    });
-
-    for (index, result) in kept.iter().enumerate() {
+    for hit in &run.hits {
         let mut item = json!({
-            "title": result.title,
-            "url": result.url,
-            "content": result.content,
-            "publishedDate": result.published_date,
+            "title": hit.title,
+            "url": hit.url,
+            "content": hit.snippet,
+            "publishedDate": hit.published_date,
         });
-
-        if index < depth {
-            let fetched_page = match fetched.get(index) {
-                Some(Ok(page)) => Some(page),
-                Some(Err(err)) => {
-                    log::warn!("fetch page snapshot failed for {}: {err}", result.url);
-                    None
-                }
-                None => None,
-            };
-            if let Some(page) = fetched_page {
-                let allowed = search::host_from_url(&page.final_url)
-                    .map(|host| search::host_allowed(&host, &scope))
-                    .unwrap_or(false);
-                if !allowed {
-                    filtered += 1;
-                    continue;
-                }
-                match state.snapshots.put_page(
-                    &scope.id,
-                    &session,
-                    &result.url,
-                    &page.final_url,
-                    &result.title,
-                    page.status as i64,
-                    &page.content_type,
-                    &page.text,
-                ) {
-                    Ok(meta) => {
-                        item["snapshot_id"] = json!(meta.id);
-                        item["final_url"] = json!(page.final_url);
-                        pages += 1;
-                        state.metrics.add_snapshot_bytes(meta.bytes.max(0) as u64);
-                    }
-                    Err(err) => log::warn!("write page snapshot failed: {err}"),
-                }
-            }
+        if let Some(id) = &hit.snapshot_id {
+            item["snapshot_id"] = json!(id);
+        }
+        if let Some(final_url) = &hit.final_url {
+            item["final_url"] = json!(final_url);
         }
         items.push(item);
     }
 
-    let latency_ms = started.elapsed().as_millis() as u64;
     let diagnostics = json!({
-        "mode": scope.mode,
-        "queries": queries.len(),
-        "filtered": filtered,
-        "pages": pages,
-        "latency_ms": latency_ms,
+        "mode": run.scope.mode,
+        "domains": run.scope.domains.len(),
+        "queries": run.queries,
+        "filtered": run.filtered,
+        "pages": run.pages,
+        "sitemap_urls": run.sitemap_urls,
+        "sitemap_injected": run.sitemap_injected,
+        "fallback": if run.sitemap_urls > 0 { "sitemap" } else { "none" },
+        "latency_ms": run.latency_ms,
     });
 
     let search_snapshot = state
         .snapshots
-        .put_search(&scope.id, &session, query, &items, &diagnostics)
+        .put_search(
+            &run.scope.id,
+            &session_for_store,
+            query,
+            &items,
+            &diagnostics,
+        )
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e))?;
 
-    state.metrics.inc_search_queries();
-    state.metrics.add_search_filtered(filtered as u64);
-    state.metrics.add_search_latency(latency_ms);
-    state.metrics.add_search_results(items.len() as u64);
-    state.metrics.add_snapshot_pages(pages as u64);
     log::info!(
-        "search request_id={request_id} scope={} mode={} results={} filtered={} pages={} latency_ms={latency_ms}",
-        scope.id,
-        scope.mode,
+        "search request_id={request_id} scope={} mode={} results={} filtered={} pages={} latency_ms={}",
+        run.scope.id,
+        run.scope.mode,
         items.len(),
-        filtered,
-        pages
+        run.filtered,
+        run.pages,
+        run.latency_ms
     );
 
     Ok(json!({
@@ -234,7 +177,7 @@ fn run_search(
         "number_of_results": items.len(),
         "results": items,
         "snapshot_id": search_snapshot.id,
-        "scope": scope.id,
+        "scope": run.scope.id,
         "diagnostics": diagnostics,
     }))
 }

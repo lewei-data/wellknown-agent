@@ -872,6 +872,10 @@ export default {
     apiKeyOptionalLabel: 'APIキー（任意）',
     baseUrlLabel: 'インスタンスURL',
     baseUrlPlaceholder: 'https://searxng.example.com',
+    allowedDomainsLabel: 'ドメイン許可リスト',
+    allowedDomainsPlaceholder: '1行に1ドメイン（例：\ndotwellknown.io\n*.boraydata.com）',
+    allowedDomainsHelp: '厳格スコープ検索ではこれらのドメインのみ返します。一般検索ではこれらの自社サイトを常に候補に追加します。*.example.com に対応。空欄で無効。保存後すぐ反映され、ゲートウェイの再起動は不要です。',
+    allowedDomainsSummary: '許可ドメイン {count} 件',
     apiKeyPlaceholder: 'APIキーを入力',
     clients: {
       label: '検索とページ読み取り',

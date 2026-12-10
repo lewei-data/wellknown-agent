@@ -33,6 +33,22 @@
     "scopes_file": "scopes.json",
     "max_concurrent": 32
   },
+  "tools": {
+    "search_qps": 20,
+    "fetch_qps": 5,
+    "domain_qps": 1,
+    "search_cache_ttl_seconds": 300,
+    "page_cache_ttl_seconds": 600,
+    "enrich_depth": 5,
+    "page_fetch_timeout_seconds": 8,
+    "max_count": 50,
+    "verify": {
+      "llm_enabled": true,
+      "llm_model": "",
+      "llm_timeout_seconds": 45,
+      "max_evidence": 8
+    }
+  },
   "session": {
     "ttl_days": 90,
     "warm_enabled": false

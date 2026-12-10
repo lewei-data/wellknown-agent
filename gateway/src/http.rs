@@ -3,6 +3,7 @@
 use crate::llm;
 use crate::search_api;
 use crate::state::AppState;
+use crate::tools_api;
 use axum::extract::{DefaultBodyLimit, Path, Request, State};
 use axum::http::{header, HeaderMap, HeaderValue, StatusCode};
 use axum::middleware::{self, Next};
@@ -19,6 +20,9 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/metrics", get(metrics))
         .route("/g/{token}/{*rest}", any(llm::proxy))
         .route("/s/{token}/search", get(search_api::search_handler))
+        .route("/v1/tools/search", post(tools_api::search))
+        .route("/v1/tools/fetch", post(tools_api::fetch))
+        .route("/v1/tools/verify", post(tools_api::verify))
         .route("/snap/{id}", get(search_api::snapshot_json))
         .route("/snap/{id}/raw", get(search_api::snapshot_raw))
         .route("/v1/sessions", get(list_sessions))

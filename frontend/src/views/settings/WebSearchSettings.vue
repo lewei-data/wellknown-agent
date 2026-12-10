@@ -69,6 +69,14 @@
           <div v-if="entity.parameters?.proxy_url" class="provider-card__url" :title="entity.parameters.proxy_url">
             {{ entity.parameters.proxy_url }}
           </div>
+          <div
+            v-if="entity.parameters?.allowed_domains?.length"
+            class="provider-card__url"
+            :title="entity.parameters.allowed_domains.join(', ')"
+          >
+            {{ t('webSearchSettings.allowedDomainsSummary', { count: entity.parameters.allowed_domains.length }) }}
+            · {{ entity.parameters.allowed_domains.join(', ') }}
+          </div>
           <div v-if="clientsOf(entity.provider)" class="provider-card__clients">
             <t-tag size="small" variant="light">
               {{ t('webSearchSettings.clients.search') }} · {{ readerLabel(clientsOf(entity.provider)!.search) }}
@@ -240,6 +248,16 @@
             />
           </div>
 
+          <div v-if="providerForm.provider === 'searxng'" class="form-item">
+            <label class="form-label">{{ t('webSearchSettings.allowedDomainsLabel') }}</label>
+            <t-textarea
+              v-model="providerForm.parameters.allowed_domains"
+              :autosize="{ minRows: 2, maxRows: 6 }"
+              :placeholder="t('webSearchSettings.allowedDomainsPlaceholder')"
+            />
+            <p class="form-desc">{{ t('webSearchSettings.allowedDomainsHelp') }}</p>
+          </div>
+
           <!--
             Edit 模式下凭证由 CredentialResource 管理（独立的 /credentials
             子资源调用），不与本表单 submit 耦合；Create 模式下用 plain
@@ -385,6 +403,7 @@ const providerForm = ref<{
     api_key?: string
     engine_id?: string
     base_url?: string
+    allowed_domains?: string
     proxy_url?: string
     extra_config: Record<string, string>
   }
@@ -408,6 +427,7 @@ watch(
     providerForm.value.parameters?.api_key,
     providerForm.value.parameters?.engine_id,
     providerForm.value.parameters?.base_url,
+    providerForm.value.parameters?.allowed_domains,
     JSON.stringify(providerForm.value.parameters?.extra_config || {}),
   ],
   () => { lastTestOk.value = null },
@@ -590,6 +610,7 @@ const editProvider = (entity: WebSearchProviderEntity) => {
       api_key: '',
       engine_id: entity.parameters?.engine_id || '',
       base_url: entity.parameters?.base_url || '',
+      allowed_domains: (entity.parameters?.allowed_domains || []).join('\n'),
       proxy_url: entity.parameters?.proxy_url || '',
       extra_config: {
         ...providerConfigDefaults(entity.provider),
@@ -601,6 +622,13 @@ const editProvider = (entity: WebSearchProviderEntity) => {
   lastTestOk.value = null
   showAddProviderDialog.value = true
 }
+
+// 设置页里白名单以换行/逗号分隔编辑，提交前归一化为数组。
+const splitAllowedDomains = (raw?: string) =>
+  (raw || '')
+    .split(/[\n,]+/)
+    .map(value => value.trim())
+    .filter(Boolean)
 
 const saveProvider = async () => {
   const validateResult = await formRef.value?.validate()
@@ -619,6 +647,9 @@ const saveProvider = async () => {
       engine_id: providerForm.value.parameters.engine_id,
       base_url: providerForm.value.parameters.base_url,
       proxy_url: providerForm.value.parameters.proxy_url,
+    }
+    if (providerForm.value.provider === 'searxng') {
+      paramsOut.allowed_domains = splitAllowedDomains(providerForm.value.parameters.allowed_domains)
     }
     const extraConfig = Object.fromEntries(
       Object.entries(providerForm.value.parameters.extra_config || {})
@@ -675,7 +706,12 @@ const testConnection = async () => {
   try {
     const data = {
       provider: providerForm.value.provider,
-      parameters: { ...providerForm.value.parameters },
+      parameters: {
+        ...providerForm.value.parameters,
+        ...(providerForm.value.provider === 'searxng'
+          ? { allowed_domains: splitAllowedDomains(providerForm.value.parameters.allowed_domains) }
+          : {}),
+      },
     }
 
     let ok = false

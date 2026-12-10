@@ -201,6 +201,9 @@ func validateProviderParameters(provider types.WebSearchProviderType, params typ
 		if err := infra_web_search.ValidateSearxngBaseURL(params.BaseURL); err != nil {
 			return err
 		}
+		if err := infra_web_search.ValidateAllowedDomains(params.AllowedDomains); err != nil {
+			return err
+		}
 	case types.WebSearchProviderTypeDeepSeek:
 		if err := infra_web_search.ValidateDeepSeekParameters(params); err != nil {
 			return err

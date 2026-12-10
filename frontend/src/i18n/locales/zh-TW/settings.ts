@@ -563,6 +563,10 @@ export default {
     apiKeyOptionalLabel: 'API 金鑰（可選）',
     baseUrlLabel: '實例地址',
     baseUrlPlaceholder: 'https://searxng.example.com',
+    allowedDomainsLabel: '網域白名單',
+    allowedDomainsPlaceholder: '每行一個網域，例如：\ndotwellknown.io\n*.boraydata.com',
+    allowedDomainsHelp: '嚴格範圍搜尋僅回傳這些網域；通用搜尋會將這些自有網站預設加入候選。支援 *.example.com，留空表示不啟用。儲存後立即生效，無需重啟閘道。',
+    allowedDomainsSummary: '白名單 {count} 個網域',
     apiKeyPlaceholder: '請輸入 API 金鑰',
     clients: {
       label: '搜尋與網頁讀取',

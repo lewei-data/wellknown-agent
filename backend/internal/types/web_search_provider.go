@@ -6,8 +6,8 @@ import (
 	"log"
 	"time"
 
-	"github.com/sefs/metahub/internal/utils"
 	"github.com/google/uuid"
+	"github.com/sefs/metahub/internal/utils"
 	"gorm.io/gorm"
 )
 
@@ -88,6 +88,9 @@ type WebSearchProviderParameters struct {
 	// Base URL for self-hosted search engines (e.g. SearXNG instance URL).
 	// Validated with utils.ValidateURLForSSRF; private hosts must be added to SSRF_WHITELIST.
 	BaseURL string `yaml:"base_url" json:"base_url,omitempty"`
+	// AllowedDomains restricts results to these domains for self-hosted scope
+	// search (agent-gateway). Empty means no restriction. Supports "*.example.com".
+	AllowedDomains []string `yaml:"allowed_domains" json:"allowed_domains,omitempty"`
 	// Optional HTTP/HTTPS proxy URL for outbound search requests (e.g. http://host:port); validated with utils.ValidateURLForSSRF.
 	// Does not replace the search API endpoint; only tunnels traffic to the official APIs.
 	ProxyURL string `yaml:"proxy_url" json:"proxy_url,omitempty"`
@@ -388,8 +391,17 @@ func GetWebSearchProviderTypes() []WebSearchProviderTypeInfo {
 			Name:           "DeepSeek",
 			RequiresAPIKey: true,
 			SupportsProxy:  true,
-			Description:    "DeepSeek Search and Fetch (requires API key)",
+			Description:    "DeepSeek Search and Fetch, or a self-hosted DeepSeek-compatible gateway",
 			DocsURL:        "https://api-docs.deepseek.com/api/search",
+			ConfigFields: []WebSearchProviderConfigField{
+				{
+					Key:         "base_url",
+					Label:       "Base URL",
+					Type:        "text",
+					Default:     "https://api.deepseek.com",
+					Description: "Optional. Point to a self-hosted gateway that implements /v1/tools/search and /v1/tools/fetch; leave empty for the official API.",
+				},
+			},
 		},
 	}
 }

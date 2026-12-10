@@ -872,6 +872,10 @@ export default {
     apiKeyOptionalLabel: 'API Key (optional)',
     baseUrlLabel: 'Instance URL',
     baseUrlPlaceholder: 'https://searxng.example.com',
+    allowedDomainsLabel: 'Domain allowlist',
+    allowedDomainsPlaceholder: 'One domain per line, e.g.\ndotwellknown.io\n*.boraydata.com',
+    allowedDomainsHelp: 'Strict scope search returns only these domains; general search always adds them as own-site candidates. Supports *.example.com; leave empty to disable. Takes effect immediately without restarting the gateway.',
+    allowedDomainsSummary: '{count} allowed domains',
     apiKeyPlaceholder: 'Enter API key',
     clients: {
       label: 'Search & page reading',
@@ -1364,5 +1368,22 @@ export default {
     removeFailed: 'Failed to remove credential',
     confirmRemovePrompt: 'Remove this credential? This cannot be undone.',
     confirmRemove: 'Confirm remove'
+  },
+  builtinKnowledge: {
+    title: 'Built-in knowledge bases',
+    entry: 'Built-in bases',
+    entryTooltip: 'Knowledge bases shipped with the platform; once enabled in Settings, chat and agents can search them',
+    description: 'Knowledge bases shipped with the platform. Enabling one creates it and indexes the bundled material; enabled bases are searchable from every conversation and sub-agent in this workspace, and stay out of your own knowledge base list.',
+    loading: 'Loading…',
+    docCount: '{ready}/{total} documents indexed',
+    indexingHint: 'Indexing, refreshing automatically',
+    footnote: 'Turning an entry off only stops retrieval; the knowledge base and its index are kept and resume instantly when re-enabled. Built-in bases cannot be deleted or renamed.',
+    status: {
+      disabled: 'Off',
+      provisioning: 'Preparing',
+      indexing: 'Indexing',
+      ready: 'Ready',
+      failed: 'Failed'
+    }
   }
 }

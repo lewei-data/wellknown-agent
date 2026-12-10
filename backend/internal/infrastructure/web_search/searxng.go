@@ -29,6 +29,7 @@ const defaultSearxngTimeout = 12 * time.Second
 type SearxngProvider struct {
 	client           *http.Client
 	baseURL          string
+	allowedDomains   []string
 	lastUnresponsive [][]string
 }
 
@@ -57,11 +58,63 @@ func ValidateSearxngBaseURL(rawURL string) error {
 	return nil
 }
 
+// MaxAllowedDomains caps the per-provider whitelist size.
+const MaxAllowedDomains = 50
+
+// ValidateAllowedDomains validates the optional domain whitelist used by
+// agent-gateway scope search. Entries use bare hostnames; "*.example.com"
+// matches subdomains. Secrets/URLs are rejected.
+func ValidateAllowedDomains(domains []string) error {
+	if len(domains) == 0 {
+		return nil
+	}
+	if len(domains) > MaxAllowedDomains {
+		return fmt.Errorf("too many allowed_domains (max %d)", MaxAllowedDomains)
+	}
+	for _, raw := range domains {
+		domain := strings.ToLower(strings.TrimSpace(raw))
+		if domain == "" {
+			continue
+		}
+		host := strings.TrimPrefix(domain, "*.")
+		if !validDomainHost(host) {
+			return fmt.Errorf("invalid allowed domain: %s", raw)
+		}
+	}
+	return nil
+}
+
+func validDomainHost(host string) bool {
+	if host == "" || len(host) > 253 || !strings.Contains(host, ".") {
+		return false
+	}
+	if strings.HasPrefix(host, ".") || strings.HasSuffix(host, ".") || strings.Contains(host, "..") {
+		return false
+	}
+	for _, label := range strings.Split(host, ".") {
+		if label == "" || len(label) > 63 || strings.HasPrefix(label, "-") || strings.HasSuffix(label, "-") {
+			return false
+		}
+		for _, ch := range label {
+			if !(ch >= 'a' && ch <= 'z') && !(ch >= '0' && ch <= '9') && ch != '-' {
+				return false
+			}
+		}
+	}
+	return true
+}
+
 // NewSearxngProvider builds a SearXNG provider from tenant parameters.
 func NewSearxngProvider(params types.WebSearchProviderParameters) (interfaces.WebSearcher, error) {
 	base := strings.TrimSpace(params.BaseURL)
 	if err := ValidateSearxngBaseURL(base); err != nil {
 		return nil, err
+	}
+	allowedDomains := make([]string, 0, len(params.AllowedDomains))
+	for _, domain := range params.AllowedDomains {
+		if value := strings.ToLower(strings.TrimSpace(domain)); value != "" {
+			allowedDomains = append(allowedDomains, value)
+		}
 	}
 
 	client, err := NewSearchHTTPClient(defaultSearxngTimeout, params.ProxyURL)
@@ -69,8 +122,9 @@ func NewSearxngProvider(params types.WebSearchProviderParameters) (interfaces.We
 		return nil, err
 	}
 	return &SearxngProvider{
-		client:  client,
-		baseURL: strings.TrimRight(base, "/"),
+		client:         client,
+		baseURL:        strings.TrimRight(base, "/"),
+		allowedDomains: allowedDomains,
 	}, nil
 }
 
@@ -108,6 +162,10 @@ func (p *SearxngProvider) Search(
 	// safesearch is intentionally not set here so the value configured in the
 	// instance's settings.yml is honored.
 	q.Set("language", "all")
+	// agent-gateway 支持 domains 参数覆盖 scope 白名单；普通 SearXNG 会忽略该参数。
+	if len(p.allowedDomains) > 0 {
+		q.Set("domains", strings.Join(p.allowedDomains, ","))
+	}
 
 	reqURL := p.baseURL + "/search?" + q.Encode()
 	logger.Infof(ctx, "[WebSearch][SearXNG] query=%q maxResults=%d url=%s", query, maxResults, p.baseURL)

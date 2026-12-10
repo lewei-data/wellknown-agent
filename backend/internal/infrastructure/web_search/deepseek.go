@@ -65,15 +65,54 @@ func newDeepSeekProvider(params types.WebSearchProviderParameters) (*DeepSeekPro
 	}
 	return &DeepSeekProvider{
 		client:  client,
-		baseURL: deepseekAPIBase,
+		baseURL: resolveDeepSeekBaseURL(params),
 		apiKey:  strings.TrimSpace(params.APIKey),
 	}, nil
+}
+
+// resolveDeepSeekBaseURL prefers an explicit BaseURL, then the base_url config
+// field, and finally the official endpoint. Pointing it at a self-hosted
+// DeepSeek-compatible gateway keeps the same Search/Fetch contract.
+func resolveDeepSeekBaseURL(params types.WebSearchProviderParameters) string {
+	if base := strings.TrimSpace(params.BaseURL); base != "" {
+		return strings.TrimRight(base, "/")
+	}
+	if params.ExtraConfig != nil {
+		if base := strings.TrimSpace(params.ExtraConfig["base_url"]); base != "" {
+			return strings.TrimRight(base, "/")
+		}
+	}
+	return deepseekAPIBase
 }
 
 // ValidateDeepSeekParameters requires the API key configured on the provider.
 func ValidateDeepSeekParameters(params types.WebSearchProviderParameters) error {
 	if strings.TrimSpace(params.APIKey) == "" {
 		return fmt.Errorf("API key is required for DeepSeek provider")
+	}
+	custom := strings.TrimSpace(params.BaseURL)
+	if custom == "" && params.ExtraConfig != nil {
+		custom = strings.TrimSpace(params.ExtraConfig["base_url"])
+	}
+	if custom == "" {
+		return nil
+	}
+	isDefault := strings.TrimRight(custom, "/") == deepseekAPIBase
+	if isDefault {
+		return nil
+	}
+	parsed, err := url.Parse(custom)
+	if err != nil || parsed.Hostname() == "" {
+		return fmt.Errorf("invalid DeepSeek base_url: must be an absolute http(s) URL")
+	}
+	if parsed.Scheme != "http" && parsed.Scheme != "https" {
+		return fmt.Errorf("invalid DeepSeek base_url scheme: %s", parsed.Scheme)
+	}
+	if parsed.User != nil || parsed.RawQuery != "" || parsed.Fragment != "" {
+		return fmt.Errorf("invalid DeepSeek base_url: must not contain credentials, query or fragment")
+	}
+	if err := utils.ValidateURLForSSRF(custom); err != nil {
+		return fmt.Errorf("invalid DeepSeek base_url: %w", err)
 	}
 	return nil
 }

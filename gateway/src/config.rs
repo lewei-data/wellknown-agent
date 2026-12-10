@@ -44,6 +44,8 @@ pub struct Config {
     #[serde(default)]
     pub search: SearchConfig,
     #[serde(default)]
+    pub tools: ToolsConfig,
+    #[serde(default)]
     pub session: SessionConfig,
 }
 
@@ -189,9 +191,108 @@ impl Default for SearchConfig {
     }
 }
 
+fn default_tools_search_qps() -> u32 {
+    20
+}
+fn default_tools_fetch_qps() -> u32 {
+    5
+}
+fn default_tools_domain_qps() -> u32 {
+    1
+}
+fn default_tools_search_cache_ttl() -> u64 {
+    300
+}
+fn default_tools_page_cache_ttl() -> u64 {
+    600
+}
+fn default_tools_enrich_depth() -> usize {
+    5
+}
+fn default_page_fetch_timeout() -> u64 {
+    8
+}
+fn default_tools_max_count() -> usize {
+    50
+}
+fn default_verify_timeout() -> u64 {
+    45
+}
+fn default_verify_evidence() -> usize {
+    8
+}
+
+/// `/v1/tools/*` 的限速、缓存与检索增强参数。
 #[derive(Debug, Clone, Deserialize)]
-pub struct SnapshotConfig {
-    #[serde(default = "default_snapshot_ttl_days")]
+pub struct ToolsConfig {
+    /// 每个 scope 每秒的搜索请求上限。
+    #[serde(default = "default_tools_search_qps")]
+    pub search_qps: u32,
+    /// 每个 scope 每秒的抓页请求上限。
+    #[serde(default = "default_tools_fetch_qps")]
+    pub fetch_qps: u32,
+    /// 同一目标域名每秒的抓页上限。
+    #[serde(default = "default_tools_domain_qps")]
+    pub domain_qps: u32,
+    #[serde(default = "default_tools_search_cache_ttl")]
+    pub search_cache_ttl_seconds: u64,
+    #[serde(default = "default_tools_page_cache_ttl")]
+    pub page_cache_ttl_seconds: u64,
+    /// 搜索时抓取并解析的页面数，用于摘要、时效与相关性打分。
+    #[serde(default = "default_tools_enrich_depth")]
+    pub enrich_depth: usize,
+    /// 检索增强阶段的单页抓取超时，避免慢站点拖长整体响应。
+    #[serde(default = "default_page_fetch_timeout")]
+    pub page_fetch_timeout_seconds: u64,
+    #[serde(default = "default_tools_max_count")]
+    pub max_count: usize,
+    #[serde(default)]
+    pub verify: VerifyConfig,
+}
+
+impl Default for ToolsConfig {
+    fn default() -> Self {
+        Self {
+            search_qps: default_tools_search_qps(),
+            fetch_qps: default_tools_fetch_qps(),
+            domain_qps: default_tools_domain_qps(),
+            search_cache_ttl_seconds: default_tools_search_cache_ttl(),
+            page_cache_ttl_seconds: default_tools_page_cache_ttl(),
+            enrich_depth: default_tools_enrich_depth(),
+            page_fetch_timeout_seconds: default_page_fetch_timeout(),
+            max_count: default_tools_max_count(),
+            verify: VerifyConfig::default(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct VerifyConfig {
+    /// 是否调用内部模型做证据立场判定；关闭时只返回证据与 insufficient 结论。
+    #[serde(default = "default_true")]
+    pub llm_enabled: bool,
+    /// 判定模型名，空表示使用 llm.default_model。
+    #[serde(default)]
+    pub llm_model: String,
+    #[serde(default = "default_verify_timeout")]
+    pub llm_timeout_seconds: u64,
+    #[serde(default = "default_verify_evidence")]
+    pub max_evidence: usize,
+}
+
+impl Default for VerifyConfig {
+    fn default() -> Self {
+        Self {
+            llm_enabled: true,
+            llm_model: String::new(),
+            llm_timeout_seconds: default_verify_timeout(),
+            max_evidence: default_verify_evidence(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct SnapshotConfig {    #[serde(default = "default_snapshot_ttl_days")]
     pub ttl_days: u32,
     #[serde(default = "default_snapshot_max_bytes")]
     pub max_bytes: usize,

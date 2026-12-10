@@ -563,6 +563,10 @@ export default {
     apiKeyOptionalLabel: 'API-ключ (необязательно)',
     baseUrlLabel: 'URL экземпляра',
     baseUrlPlaceholder: 'https://searxng.example.com',
+    allowedDomainsLabel: 'Белый список доменов',
+    allowedDomainsPlaceholder: 'По одному домену в строке, например:\ndotwellknown.io\n*.boraydata.com',
+    allowedDomainsHelp: 'В строгом поиске возвращаются только эти домены; в общем поиске они всегда добавляются как кандидаты собственного сайта. Поддерживаются шаблоны *.example.com; пустое значение отключает список. Изменения применяются сразу, перезапуск шлюза не нужен.',
+    allowedDomainsSummary: 'Доменов в списке: {count}',
     apiKeyPlaceholder: 'Введите API-ключ',
     clients: {
       label: 'Поиск и чтение страниц',

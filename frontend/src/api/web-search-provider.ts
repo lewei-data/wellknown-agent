@@ -14,6 +14,9 @@ export interface WebSearchProviderEntity {
     api_key?: string
     engine_id?: string
     base_url?: string
+    // Domain whitelist for agent-gateway scope search (SearXNG provider).
+    // Supports "*.example.com"; empty means no restriction.
+    allowed_domains?: string[]
     proxy_url?: string
     extra_config?: Record<string, string>
   }

@@ -88,10 +88,10 @@ curl -s -H 'Accept: text/html' http://127.0.0.1:9140/ | head
 ```nginx
 location = /agent { return 301 /agent/$is_args$args; }   # 必须保留 query，否则 ?lang= 丢失
 
-location /agent/api/  { proxy_pass http://192.168.31.206:18080/api/;  ... }  # 前端容器仅绑 31 网段
-location = /agent/files { proxy_pass http://192.168.31.206:18080/files; ... }
-location /agent/r/    { proxy_pass http://192.168.31.206:18080/r/;    ... }
-location /agent/mcp/  { proxy_pass http://192.168.31.206:18080/mcp/;  ... }
+location /agent/api/  { proxy_pass http://192.168.31.206:18082/api/;  ... }  # Go 后端容器，仅绑 31 网段
+location = /agent/files { proxy_pass http://192.168.31.206:18082/files; ... }
+location /agent/r/    { proxy_pass http://192.168.31.206:18082/r/;    ... }
+location /agent/mcp/  { proxy_pass http://192.168.31.206:18082/mcp/;  ... }
 
 location /agent/ {
     proxy_pass http://192.168.21.206:9140/;   # SPA + 发现文件，走 21 网段万兆

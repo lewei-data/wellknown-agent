@@ -28,10 +28,11 @@ type WebSearchProviderResponse struct {
 // EngineID, BaseURL, ProxyURL and ExtraConfig are not secrets (they describe
 // where to send the request, not how to authenticate) and remain visible.
 type WebSearchProviderParametersDTO struct {
-	EngineID    string            `json:"engine_id,omitempty"`
-	BaseURL     string            `json:"base_url,omitempty"`
-	ProxyURL    string            `json:"proxy_url,omitempty"`
-	ExtraConfig map[string]string `json:"extra_config,omitempty"`
+	EngineID       string            `json:"engine_id,omitempty"`
+	BaseURL        string            `json:"base_url,omitempty"`
+	AllowedDomains []string          `json:"allowed_domains,omitempty"`
+	ProxyURL       string            `json:"proxy_url,omitempty"`
+	ExtraConfig    map[string]string `json:"extra_config,omitempty"`
 }
 
 // NewWebSearchProviderResponse converts a stored entity into its response shape.
@@ -40,10 +41,11 @@ func NewWebSearchProviderResponse(ctx context.Context, e *types.WebSearchProvide
 		return nil
 	}
 	params := WebSearchProviderParametersDTO{
-		EngineID:    e.Parameters.EngineID,
-		BaseURL:     e.Parameters.BaseURL,
-		ProxyURL:    e.Parameters.ProxyURL,
-		ExtraConfig: e.Parameters.ExtraConfig,
+		EngineID:       e.Parameters.EngineID,
+		BaseURL:        e.Parameters.BaseURL,
+		AllowedDomains: e.Parameters.AllowedDomains,
+		ProxyURL:       e.Parameters.ProxyURL,
+		ExtraConfig:    e.Parameters.ExtraConfig,
 	}
 	if !CanViewIntegrationSecrets(ctx) {
 		params.ProxyURL = ""

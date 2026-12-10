@@ -50,6 +50,30 @@ func TestValidateSearxngBaseURL(t *testing.T) {
 	}
 }
 
+func TestValidateAllowedDomains(t *testing.T) {
+	cases := []struct {
+		name    string
+		domains []string
+		wantErr bool
+	}{
+		{name: "empty", domains: nil, wantErr: false},
+		{name: "bare and wildcard", domains: []string{"dotwellknown.io", "*.boraydata.com"}, wantErr: false},
+		{name: "blank ignored", domains: []string{" "}, wantErr: false},
+		{name: "scheme rejected", domains: []string{"https://evil.com"}, wantErr: true},
+		{name: "underscore rejected", domains: []string{"bad_domain.com"}, wantErr: true},
+		{name: "double dot rejected", domains: []string{"a..b"}, wantErr: true},
+		{name: "leading hyphen rejected", domains: []string{"-bad.com"}, wantErr: true},
+		{name: "too many", domains: make([]string, MaxAllowedDomains+1), wantErr: true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if err := ValidateAllowedDomains(tc.domains); (err != nil) != tc.wantErr {
+				t.Fatalf("ValidateAllowedDomains(%v) err=%v wantErr=%v", tc.domains, err, tc.wantErr)
+			}
+		})
+	}
+}
+
 func TestParseSearxngDate(t *testing.T) {
 	cases := []struct {
 		in string
@@ -96,6 +120,9 @@ func TestSearxngProvider_Search(t *testing.T) {
 		if got := r.URL.Query().Get("q"); got != "hello" {
 			t.Errorf("expected q=hello, got %q", got)
 		}
+		if got := r.URL.Query().Get("domains"); got != "dotwellknown.io,*.dotwellknown.io" {
+			t.Errorf("expected domains whitelist, got %q", got)
+		}
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]any{
 			"results": []map[string]any{
@@ -107,7 +134,10 @@ func TestSearxngProvider_Search(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	provider, err := NewSearxngProvider(types.WebSearchProviderParameters{BaseURL: srv.URL})
+	provider, err := NewSearxngProvider(types.WebSearchProviderParameters{
+		BaseURL:        srv.URL,
+		AllowedDomains: []string{"DotWellKnown.io", "*.dotwellknown.io"},
+	})
 	if err != nil {
 		t.Fatalf("NewSearxngProvider: %v", err)
 	}
@@ -146,7 +176,10 @@ func TestSearxngProvider_Search_EmptyWithUnresponsiveEngines(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	provider, err := NewSearxngProvider(types.WebSearchProviderParameters{BaseURL: srv.URL})
+	provider, err := NewSearxngProvider(types.WebSearchProviderParameters{
+		BaseURL:        srv.URL,
+		AllowedDomains: []string{"DotWellKnown.io", "*.dotwellknown.io"},
+	})
 	if err != nil {
 		t.Fatalf("NewSearxngProvider: %v", err)
 	}

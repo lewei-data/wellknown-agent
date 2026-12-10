@@ -563,6 +563,10 @@ export default {
     apiKeyOptionalLabel: 'API 키 (선택 사항)',
     baseUrlLabel: '인스턴스 URL',
     baseUrlPlaceholder: 'https://searxng.example.com',
+    allowedDomainsLabel: '도메인 허용 목록',
+    allowedDomainsPlaceholder: '한 줄에 도메인 하나씩 입력하세요. 예:\ndotwellknown.io\n*.boraydata.com',
+    allowedDomainsHelp: '엄격 범위 검색에서는 이 도메인만 반환합니다. 일반 검색에서는 이 자사 사이트를 항상 후보에 추가합니다. *.example.com을 지원하며 비워 두면 비활성화됩니다. 저장 후 게이트웨이 재시작 없이 즉시 적용됩니다.',
+    allowedDomainsSummary: '허용 도메인 {count}개',
     apiKeyPlaceholder: 'API 키를 입력하세요',
     clients: {
       label: '검색 및 페이지 읽기',

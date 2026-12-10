@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 
+	"github.com/gin-gonic/gin"
 	"github.com/sefs/metahub/internal/errors"
 	"github.com/sefs/metahub/internal/handler/dto"
 	infra_web_search "github.com/sefs/metahub/internal/infrastructure/web_search"
@@ -12,7 +13,6 @@ import (
 	"github.com/sefs/metahub/internal/types"
 	"github.com/sefs/metahub/internal/types/interfaces"
 	secutils "github.com/sefs/metahub/internal/utils"
-	"github.com/gin-gonic/gin"
 )
 
 // WebSearchProviderHandler handles HTTP requests for web search provider CRUD
@@ -72,6 +72,15 @@ func (h *WebSearchProviderHandler) getOwnedProvider(
 	return provider, http.StatusOK, ""
 }
 
+// validateProviderParameters rejects malformed parameters before persistence,
+// so invalid input maps to HTTP 400 instead of a 500 from the service layer.
+func validateProviderParameters(provider string, params types.WebSearchProviderParameters) error {
+	if provider == string(types.WebSearchProviderTypeSearxng) {
+		return infra_web_search.ValidateAllowedDomains(params.AllowedDomains)
+	}
+	return nil
+}
+
 // --- endpoints ---
 
 // CreateProvider creates a new web search provider
@@ -87,6 +96,10 @@ func (h *WebSearchProviderHandler) CreateProvider(c *gin.Context) {
 	var req CreateProviderRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		logger.Warnf(ctx, "Invalid create provider request: %v", err)
+		c.Error(errors.NewBadRequestError(err.Error()))
+		return
+	}
+	if err := validateProviderParameters(string(req.Provider), req.Parameters); err != nil {
 		c.Error(errors.NewBadRequestError(err.Error()))
 		return
 	}
@@ -219,6 +232,10 @@ func (h *WebSearchProviderHandler) UpdateProvider(c *gin.Context) {
 
 	var req UpdateProviderRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
+		c.Error(errors.NewBadRequestError(err.Error()))
+		return
+	}
+	if err := validateProviderParameters(string(existing.Provider), req.Parameters); err != nil {
 		c.Error(errors.NewBadRequestError(err.Error()))
 		return
 	}
@@ -416,6 +433,10 @@ func (h *WebSearchProviderHandler) TestProviderRaw(c *gin.Context) {
 
 	var req TestProviderRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
+		c.Error(errors.NewBadRequestError(err.Error()))
+		return
+	}
+	if err := validateProviderParameters(req.Provider, req.Parameters); err != nil {
 		c.Error(errors.NewBadRequestError(err.Error()))
 		return
 	}
