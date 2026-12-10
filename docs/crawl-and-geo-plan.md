@@ -805,6 +805,7 @@ P0 与 P2 不并行：索引必须建在稳定的归档格式上。
 - [x] `wkb-crawl`（ureq 抓取、content-type 闸门）
 - [x] `wkbot --url` / `--seeds`，多线程 + 每主机 robots 缓存 + 段满自动 seal→commit
 - [x] `wkbench`（顺序写 / fsync p99 / 5 万文件 readdir / 段截断恢复）
+- [x] `deploy/bootstrap.sh`（install / ddl / check / bench）与 `wkbot --check` 预检（SEFS 写探针 + RPDSQL `SELECT 1`）
 - [x] `sql/0001_init.sql`、`deploy/wkbot@.service`、README
 - [ ] 在真实 SEFS 挂载点跑 `wkbench`，把六项数字填进 16.5
 - [ ] 10 万页连续 7 天 + 两次 `kill -9` 恢复演练

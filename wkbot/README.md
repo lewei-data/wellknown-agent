@@ -52,8 +52,12 @@ wkbot --url https://example.com/ --data-root /mnt/sefs/wkbot
 # 2) 批量（种子文件一行一个 URL，支持 # 注释）
 wkbot --seeds seeds.txt --data-root /mnt/sefs/wkbot --concurrency 8 --limit 1000
 
-# 3) 写入 RPDSQL（不传 --dsn 时用内存实现，只用于烟测）
-wkbot --seeds seeds.txt --dsn 'mysql://wkbot:***@rpdsql:3306/wkbot?ssl-mode=disabled'
+# 3) 写入 RPDSQL（不传 --dsn / WKBOT_DSN 时用内存实现，只用于烟测）
+export WKBOT_DSN='mysql://wkbot:***@192.168.31.207:13316/wkbot'
+wkbot --seeds seeds.txt
+
+# 4) 部署前自检：SEFS 可写 + RPDSQL 往返，不抓任何页面
+wkbot --check
 ```
 
 产物：
@@ -73,6 +77,23 @@ open --写段--> sealed（fsync + chmod 0444，提交点 A）
 
 `page_version` 上的 `uk_seg_seq (seg_id, seq)` 让重放插入变成幂等；body 去重走 `content_sha`，
 命中已有 sha 时只写元数据行（`ref_sha` 指向已有内容），不再存第二份字节。
+
+## 部署到 206/208（systemd）
+
+```bash
+cargo build --release                     # 任一 Linux 机器，或 WSL
+sudo bash deploy/bootstrap.sh install     # 建用户/目录、装 wkbot+wkbench、装 env 样例与 unit
+sudoedit /etc/wkbot/wkbot.env             # 填 WKBOT_DSN（默认端点 192.168.31.207:13316）
+sudo bash deploy/bootstrap.sh ddl         # 幂等建表（11 张）
+sudo bash deploy/bootstrap.sh check       # SEFS 可写 + RPDSQL 往返，输出 JSON
+sudo bash deploy/bootstrap.sh bench       # 仅首次：六项底座基准
+sudo systemctl enable --now wkbot@1
+```
+
+- `bootstrap.sh` 的 `ddl` 优先用本机 `mysql` 客户端，没有就用 `docker run mysql:8.0`（host 网络），密码只从 env 文件读。
+- `--check` 非 0 退出即未就绪；它会在数据根写一个 4 MB 探针文件再删掉，不碰段目录里的正式文件。
+- `bench` 会写 `/mnt/sefs/wkbot/bench`，结果按 `deploy/baseline.md` 记录后即可删除。
+- 抓取进程读 `WKBOT_DATA_ROOT` / `WKBOT_DSN` / `WKBOT_CONCURRENCY`，密码不出现在 `ps` 或 systemd 命令行里。
 
 ## P0 验收
 

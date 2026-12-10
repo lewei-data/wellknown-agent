@@ -65,6 +65,12 @@ pub trait MetaDb: Send {
     fn mark_committed(&mut self, seg_id: &str) -> Result<()>;
     fn list_open(&mut self, older_than_ms: i64) -> Result<Vec<SegmentRow>>;
     fn mark_gc(&mut self, seg_id: &str) -> Result<()>;
+
+    /// Cheap liveness probe used by `wkbot --check`. In-memory backends are
+    /// always alive; network backends override it with a real round trip.
+    fn ping(&mut self) -> Result<()> {
+        Ok(())
+    }
 }
 
 /// In-memory implementation used by unit tests and by `wkbot --url` smoke runs.

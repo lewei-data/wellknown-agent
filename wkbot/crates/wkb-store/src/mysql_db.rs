@@ -159,6 +159,11 @@ impl MetaDb for MysqlDb {
         )
         .map_err(db_err)
     }
+
+    fn ping(&mut self) -> Result<()> {
+        let mut c = self.conn()?;
+        c.query_drop("SELECT 1").map_err(db_err)
+    }
 }
 
 fn db_err(e: mysql::Error) -> StoreError {

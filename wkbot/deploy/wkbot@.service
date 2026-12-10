@@ -11,12 +11,9 @@ Type=simple
 User=wkbot
 Group=wkbot
 EnvironmentFile=-/etc/wkbot/wkbot.env
-ExecStart=/usr/local/bin/wkbot \
-    --seeds /var/lib/wkbot/seeds.txt \
-    --data-root ${WKBOT_DATA_ROOT} \
-    --dsn ${WKBOT_DSN} \
-    --concurrency ${WKBOT_CONCURRENCY} \
-    --owner %H-%i
+# data root, DSN and concurrency come from the env file (WKBOT_DATA_ROOT,
+# WKBOT_DSN, WKBOT_CONCURRENCY) so the password never appears in `ps`.
+ExecStart=/usr/local/bin/wkbot --seeds /var/lib/wkbot/seeds.txt --owner %H-%i
 Restart=always
 RestartSec=10
 

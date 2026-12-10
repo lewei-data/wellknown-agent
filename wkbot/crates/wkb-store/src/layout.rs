@@ -78,6 +78,15 @@ impl Layout {
         std::fs::create_dir_all(&dir)?;
         Ok(dir)
     }
+
+    /// Create the top-level layout. `wkbot --check` and the bootstrap script use
+    /// this so a fresh SEFS root is usable without a first crawl.
+    pub fn ensure_dirs(&self) -> std::io::Result<()> {
+        for sub in ["warc", "index/tantivy", "parquet/page", "blob"] {
+            std::fs::create_dir_all(self.root.join(sub))?;
+        }
+        Ok(())
+    }
 }
 
 #[cfg(test)]

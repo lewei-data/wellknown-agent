@@ -1,16 +1,18 @@
 //! WellKnownBot entry point.
 //!
 //! P0 modes:
-//!   wkbot --url https://example.com/ --data-root /mnt/sefs/wkbot
-//!   wkbot --seeds seeds.txt --data-root /mnt/sefs/wkbot --concurrency 16
-//! Optional: --dsn "mysql://user:pass@host:3306/wkbot" to commit into RPDSQL.
+//!   wkbot --check                     # preflight: SEFS writable + RPDSQL reachable
+//!   wkbot --url https://example.com/
+//!   wkbot --seeds seeds.txt --concurrency 16
+//! Configuration falls back to WKBOT_DATA_ROOT / WKBOT_DSN / WKBOT_CONCURRENCY.
 
 use std::collections::{HashMap, HashSet};
 use std::fs::File;
-use std::io::{BufRead, BufReader};
+use std::io::{BufRead, BufReader, Write};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{mpsc, Arc};
+use std::time::Instant;
 
 use serde_json::json;
 use wkb_core::robots::Robots;
@@ -33,6 +35,10 @@ fn run() -> Result<(), String> {
     let args = Args::parse()?;
     let layout = Layout::new(&args.data_root);
     let mut db = make_db(args.dsn.as_deref())?;
+
+    if args.check {
+        return run_check(&layout, db.as_mut(), args.dsn.as_deref().is_some());
+    }
 
     let fetch_cfg = FetchConfig {
         timeout_ms: args.timeout_ms,
@@ -329,8 +335,8 @@ fn ingest(session: &mut Session, fetched: &Fetched) -> Result<(), String> {
 }
 
 fn make_db(dsn: Option<&str>) -> Result<Box<dyn MetaDb>, String> {
-    // systemd passes `--dsn ${WKBOT_DSN}`; an unset env var arrives as an empty
-    // word, which must degrade to the in-memory backend instead of a bad DSN.
+    // systemd passes an empty word when WKBOT_DSN is unset; that must degrade
+    // to the in-memory backend instead of aborting on a bad DSN.
     let dsn = dsn.filter(|s| !s.trim().is_empty());
     match dsn {
         None => Ok(Box::new(MemoryDb::default())),
@@ -349,6 +355,68 @@ fn make_db(dsn: Option<&str>) -> Result<Box<dyn MetaDb>, String> {
             }
         }
     }
+}
+
+/// `wkbot --check`: prove the mount is writable and the metadata DB answers,
+/// without creating a segment or touching the crawl path.
+fn run_check(layout: &Layout, db: &mut dyn MetaDb, has_dsn: bool) -> Result<(), String> {
+    layout
+        .ensure_dirs()
+        .map_err(|e| format!("create {}: {e}", layout.root().display()))?;
+
+    let probe = layout.root().join("warc").join(".wkbot-check.bin");
+    let block = vec![0x5au8; 1024 * 1024];
+
+    let write_started = Instant::now();
+    {
+        let mut f = File::create(&probe).map_err(|e| format!("create probe: {e}"))?;
+        for _ in 0..4 {
+            f.write_all(&block)
+                .map_err(|e| format!("write probe: {e}"))?;
+        }
+        f.sync_data().map_err(|e| format!("sync probe: {e}"))?;
+    }
+    let write_ms = write_started.elapsed().as_secs_f64() * 1000.0;
+
+    let fsync_started = Instant::now();
+    {
+        let f = std::fs::OpenOptions::new()
+            .write(true)
+            .open(&probe)
+            .map_err(|e| format!("reopen probe: {e}"))?;
+        f.sync_data().map_err(|e| format!("fsync probe: {e}"))?;
+    }
+    let fsync_ms = fsync_started.elapsed().as_secs_f64() * 1000.0;
+    let _ = std::fs::remove_file(&probe);
+
+    let ping_started = Instant::now();
+    db.ping().map_err(|e| format!("rpdsql ping: {e}"))?;
+    let ping_ms = ping_started.elapsed().as_secs_f64() * 1000.0;
+
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&json!({
+            "root": layout.root().to_string_lossy(),
+            "sefs": {
+                "writable": true,
+                "write_mbps": round2(4.0 / (write_ms / 1000.0).max(0.001)),
+                "write_ms": round2(write_ms),
+                "fsync_ms": round2(fsync_ms),
+            },
+            "db": {
+                "backend": if has_dsn { "rpdsql" } else { "memory" },
+                "connected": true,
+                "ping_ms": round2(ping_ms),
+            },
+            "ok": true,
+        }))
+        .unwrap()
+    );
+    Ok(())
+}
+
+fn round2(v: f64) -> f64 {
+    (v * 100.0).round() / 100.0
 }
 
 fn load_seeds(path: &PathBuf, limit: Option<usize>) -> Result<Vec<String>, String> {
@@ -380,6 +448,7 @@ struct Args {
     url: Option<String>,
     seeds: Option<PathBuf>,
     dsn: Option<String>,
+    check: bool,
     segment_bytes: u64,
     concurrency: usize,
     limit: Option<usize>,
@@ -395,12 +464,18 @@ struct Args {
 impl Args {
     fn parse() -> Result<Self, String> {
         let mut args = Args {
-            data_root: PathBuf::from("/mnt/sefs/wkbot"),
+            data_root: std::env::var("WKBOT_DATA_ROOT")
+                .map(PathBuf::from)
+                .unwrap_or_else(|_| PathBuf::from("/mnt/sefs/wkbot")),
             url: None,
             seeds: None,
-            dsn: None,
+            dsn: std::env::var("WKBOT_DSN").ok(),
+            check: false,
             segment_bytes: 256 * 1024 * 1024,
-            concurrency: 8,
+            concurrency: std::env::var("WKBOT_CONCURRENCY")
+                .ok()
+                .and_then(|v| v.parse().ok())
+                .unwrap_or(8),
             limit: None,
             timeout_ms: 15_000,
             max_bytes: 2 * 1024 * 1024,
@@ -439,13 +514,12 @@ impl Args {
                 "--proxy" => args.proxy = Some(value()?),
                 "--level" => args.level = value()?.parse().map_err(|_| "bad --level")?,
                 "--ignore-robots" => args.ignore_robots = true,
+                "--check" => args.check = true,
                 "--help" | "-h" => {
-                    return Err(
-                        "wkbot --url <u> | --seeds <file> [--data-root DIR] [--dsn DSN] \
-                         [--concurrency N] [--limit N] [--segment-mb N] [--proxy URL] \
-                         [--ignore-robots]"
-                            .into(),
-                    )
+                    return Err("wkbot --check | --url <u> | --seeds <file> \
+                         [--data-root DIR] [--dsn DSN] [--concurrency N] [--limit N] \
+                         [--segment-mb N] [--proxy URL] [--ignore-robots]"
+                        .into())
                 }
                 other => return Err(format!("unknown flag {other}")),
             }
