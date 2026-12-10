@@ -33,6 +33,13 @@ const (
 	// BuiltinWeKnoraAssistantID is the built-in assistant that manages
 	// WeKnora itself (documents, parsing, Wiki health) for the signed-in user.
 	BuiltinWeKnoraAssistantID = "builtin-weknora-assistant"
+	// BuiltinMindCloneID distils the user's own notes, documents and past
+	// conversations into a persona model and answers in their voice.
+	BuiltinMindCloneID = "builtin-mind-clone"
+	// BuiltinObsidianID keeps a local Obsidian vault in two-way sync with a
+	// knowledge base: notes are imported and turned into Wiki pages, and edits
+	// made through the agent are written back to the Markdown files.
+	BuiltinObsidianID = "builtin-obsidian"
 )
 
 // GrantsOperationCatalog reports whether agent may run WeKnora management
@@ -56,7 +63,11 @@ func GrantsProductDocs(agent *CustomAgent) bool {
 // rerank model from the workspace.
 func UsesWorkspaceModelFallback(agent *CustomAgent) bool {
 	return agent != nil && agent.IsBuiltin &&
-		(agent.ID == BuiltinWikiFixerID || agent.ID == BuiltinWeKnoraAssistantID)
+		(agent.ID == BuiltinWikiFixerID ||
+			agent.ID == BuiltinWeKnoraAssistantID ||
+			agent.ID == BuiltinWikiResearcherID ||
+			agent.ID == BuiltinMindCloneID ||
+			agent.ID == BuiltinObsidianID)
 }
 
 // RunsInSharedKBWorkspace reports whether a built-in agent opened on one
@@ -232,6 +243,30 @@ type CustomAgentConfig struct {
 	// the indirection here is what would let credential rotation happen
 	// without re-pointing every agent (see the spec's §4.8).
 	SandboxConfigID string `yaml:"sandbox_config_id" json:"sandbox_config_id,omitempty" extensions:"x-agent,x-agent-detail"`
+
+	// ===== Obsidian Vault Settings =====
+	// ObsidianVaultPath is the absolute directory this agent treats as an
+	// Obsidian vault. Notes (*.md) under it are imported into the knowledge
+	// base named by ObsidianKnowledgeBaseID, and edits made by the agent are
+	// written back to the Markdown files. Empty disables the vault tools.
+	ObsidianVaultPath string `yaml:"obsidian_vault_path" json:"obsidian_vault_path,omitempty" extensions:"x-agent,x-agent-detail"`
+	// ObsidianKnowledgeBaseID is the knowledge base that mirrors the vault.
+	// Empty means the server resolves (and creates when missing) the default
+	// "Obsidian 笔记" knowledge base with Wiki generation enabled.
+	ObsidianKnowledgeBaseID string `yaml:"obsidian_knowledge_base_id" json:"obsidian_knowledge_base_id,omitempty" extensions:"x-agent,x-agent-detail"`
+	// ObsidianSyncEnabled turns automatic vault → knowledge base sync on.
+	ObsidianSyncEnabled bool `yaml:"obsidian_sync_enabled" json:"obsidian_sync_enabled"`
+	// ObsidianWriteBackEnabled lets the agent write edited notes back to the
+	// vault. When false the vault is read-only for this agent.
+	ObsidianWriteBackEnabled bool `yaml:"obsidian_write_back_enabled" json:"obsidian_write_back_enabled"`
+	// ObsidianSyncIntervalSec is the background sync interval in seconds.
+	// Zero uses the default (300s).
+	ObsidianSyncIntervalSec int `yaml:"obsidian_sync_interval_sec" json:"obsidian_sync_interval_sec,omitempty"`
+	// ObsidianSyncMaxNotes caps how many new or changed notes one sync run
+	// imports. A large vault (thousands of notes) would otherwise flood the
+	// indexing queue on the first sync; later runs continue where this one
+	// stopped. Zero uses the default (50).
+	ObsidianSyncMaxNotes int `yaml:"obsidian_sync_max_notes" json:"obsidian_sync_max_notes,omitempty"`
 
 	// ===== Knowledge Base Settings =====
 	// Knowledge base selection mode: "all" = all KBs, "selected" = specific KBs, "none" = no KB
@@ -638,6 +673,15 @@ func (a *CustomAgent) EnsureDefaults() {
 	if a.Config.FallbackStrategy == "" {
 		a.Config.FallbackStrategy = "model"
 	}
+	// Obsidian vault defaults. Only agents that actually point at a vault get
+	// the interval filled in; leaving it on every agent would invent settings
+	// the editor would then show as configured.
+	if a.Config.ObsidianVaultPath != "" && a.Config.ObsidianSyncIntervalSec <= 0 {
+		a.Config.ObsidianSyncIntervalSec = 300
+	}
+	if a.Config.ObsidianVaultPath != "" && a.Config.ObsidianSyncMaxNotes <= 0 {
+		a.Config.ObsidianSyncMaxNotes = 50
+	}
 	// MaxCompletionTokens 0 means "use DefaultMaxCompletionTokens at call
 	// time". Do not materialize a number here — that would make the editor
 	// treat a chosen default as a custom cap.
@@ -709,6 +753,8 @@ var BuiltinAgentRegistry = map[string]func(uint64) *CustomAgent{}
 var builtinAgentIDsOrdered = []string{
 	BuiltinQuickAnswerID,
 	BuiltinSmartReasoningID,
+	BuiltinMindCloneID,
+	BuiltinObsidianID,
 	BuiltinWikiResearcherID,
 	BuiltinDeepResearcherID,
 	BuiltinDataAnalystID,

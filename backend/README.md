@@ -45,19 +45,27 @@ docker run --rm -v ~/wka-build:/src -v wka-go-mod:/go/pkg/mod -w /src \
 
 ## 运行
 
-当前部署为独立容器，复用现有 Postgres / Redis / docreader 与 `weknora_data-files` 数据卷：
+当前部署为独立容器，复用现有 Postgres / Redis / docreader 与 `weknora_data-files` 数据卷。内置智能体配置、提示词模板、迁移目录和 Obsidian 目录均以 bind mount 方式挂入，改完配置只需重启容器，不必重建镜像：
 
 ```bash
 docker run -d --restart unless-stopped --name wellknown-agent-app \
   --network weknora_metahub-network \
   --env-file ~/wka-build/.env \
   -p 192.168.31.206:18082:8080 \
-  -v ~/wka-runtime/WeKnora:/app/WeKnora:ro \
+  -v ~/wka-runtime/WeKnora:/app/WeKnora \
+  -v ~/wka-runtime/migrations:/app/migrations:ro \
   -v /home/boray/metahub-binds/config.yaml:/app/config/config.yaml \
+  -v ~/wka-runtime/config/builtin_agents.yaml:/app/config/builtin_agents.yaml:ro \
+  -v ~/wka-runtime/config/prompt_templates:/app/config/prompt_templates:ro \
+  -v /mnt/sefs/conring/users/18911789286/obsidian:/data/obsidian \
   -v weknora_data-files:/data/files \
   -v weknora_docreader-auth:/run/docreader-auth:ro \
   docker.1panel.live/wechatopenai/weknora-app:v0.9.1
 ```
+
+- 宿主机是 Ubuntu 24.04（glibc 2.39），运行镜像是 Debian bookworm（glibc 2.36）。二进制必须在 `golang:1.26-bookworm` 内构建，否则启动时报 `GLIBC_2.38 not found`。
+- `/data/obsidian` 是内置「Obsidian 笔记」智能体的默认 vault 路径；写入权限跟随宿主机目录权限，容器内以 root 运行。
+- 同步/知识库结构依赖 `migrations/versioned`，挂载后启动日志不再出现 `no migration found for version ...`。
 
 验证：
 

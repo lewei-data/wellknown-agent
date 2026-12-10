@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/sefs/metahub/internal/agent"
@@ -17,6 +18,7 @@ import (
 	"github.com/sefs/metahub/internal/models/chat"
 	"github.com/sefs/metahub/internal/models/rerank"
 	modelruntime "github.com/sefs/metahub/internal/models/runtime"
+	"github.com/sefs/metahub/internal/obsidian"
 	"github.com/sefs/metahub/internal/types"
 	secutils "github.com/sefs/metahub/internal/utils"
 )
@@ -524,6 +526,10 @@ func (s *sessionService) buildAgentConfig(
 		return s.restoreInheritedConfig(ctx, inherited, tenantInfo)
 	}
 	customAgent := req.CustomAgent
+	// Keep the vault mirror fresh without delaying the turn: a background sync
+	// runs at most once per throttle window per vault. The agent can still
+	// force a full sync with the obsidian_sync tool.
+	s.triggerObsidianSync(ctx, customAgent)
 	agentConfig := &types.AgentConfig{
 		MaxIterations:                 customAgent.Config.MaxIterations,
 		Temperature:                   customAgent.Config.Temperature,
@@ -544,6 +550,10 @@ func (s *sessionService) buildAgentConfig(
 		LLMCallTimeout:                customAgent.Config.LLMCallTimeout,
 		MaxCompletionTokens:           customAgent.Config.MaxCompletionTokens,
 		RetainRetrievalHistory:        customAgent.Config.RetainRetrievalHistory,
+		ObsidianVaultPath:             customAgent.Config.ObsidianVaultPath,
+		ObsidianKnowledgeBaseID:       customAgent.Config.ObsidianKnowledgeBaseID,
+		ObsidianWriteBackEnabled:      customAgent.Config.ObsidianWriteBackEnabled,
+		ObsidianSyncMaxNotes:          customAgent.Config.ObsidianSyncMaxNotes,
 		SharedAgentReadOnly:           req.SharedAgentReadOnly,
 		AssistantAccess:               types.CapAccessLevel(req.AssistantAccess, customAgent.Config.AccessLevel),
 		// The model is always told it may call tools in parallel; without
@@ -1008,6 +1018,54 @@ func pageContextInTargets(
 }
 
 // targetsCoverDocument reports whether a target for kbID can read docID: an
+// obsidianSyncThrottle keeps background vault syncs from running on every turn
+// of a conversation: the vault does not change faster than a person types.
+var obsidianSyncThrottle sync.Map // vault root -> time.Time
+
+// triggerObsidianSync refreshes the vault mirror asynchronously. The turn never
+// waits for it; the obsidian_sync tool remains the synchronous path when the
+// model needs the freshest content immediately.
+func (s *sessionService) triggerObsidianSync(ctx context.Context, agent *types.CustomAgent) {
+	if agent == nil || s == nil || s.knowledgeService == nil {
+		return
+	}
+	root := strings.TrimSpace(agent.Config.ObsidianVaultPath)
+	if root == "" || !agent.Config.ObsidianSyncEnabled {
+		return
+	}
+	tenantID, ok := types.TenantIDFromContext(ctx)
+	if !ok {
+		return
+	}
+	now := time.Now()
+	if last, seen := obsidianSyncThrottle.Load(root); seen {
+		if at, ok := last.(time.Time); ok && now.Sub(at) < 30*time.Second {
+			return
+		}
+	}
+	obsidianSyncThrottle.Store(root, now)
+
+	kbID := agent.Config.ObsidianKnowledgeBaseID
+	maxNotes := agent.Config.ObsidianSyncMaxNotes
+	kbService := s.knowledgeBaseService
+	knowledgeService := s.knowledgeService
+	// Creating the mirror knowledge base resolves the workspace storage
+	// backend from the tenant carried in context. The request context dies with
+	// the turn, so copy the tenant snapshot into the detached one.
+	tenant, _ := types.TenantInfoFromContext(ctx)
+	go func() {
+		syncCtx, cancel := context.WithTimeout(types.WithExecutionTenant(context.Background(), tenantID), 10*time.Minute)
+		defer cancel()
+		if tenant != nil {
+			syncCtx = context.WithValue(syncCtx, types.TenantInfoContextKey, tenant)
+		}
+		svc := obsidian.NewService(root, kbService, knowledgeService)
+		if _, err := svc.Sync(syncCtx, kbID, maxNotes); err != nil {
+			logger.Warnf(syncCtx, "obsidian: background sync of %s failed: %v", root, err)
+		}
+	}()
+}
+
 // unfiltered whole-base target, or a document scope that lists it. A
 // tag-filtered base cannot be checked per document here, so it does not count.
 func targetsCoverDocument(targets types.SearchTargets, kbID, docID string) bool {

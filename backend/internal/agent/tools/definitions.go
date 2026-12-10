@@ -92,6 +92,12 @@ const (
 	ToolWikiFlagIssue   = "wiki_flag_issue"
 	ToolWikiReadIssue   = "wiki_read_issue"
 	ToolWikiUpdateIssue = "wiki_update_issue"
+	// Obsidian vault tools (only registered when the agent points at a vault)
+	ToolObsidianListNotes   = "obsidian_list_notes"
+	ToolObsidianReadNote    = "obsidian_read_note"
+	ToolObsidianSearchNotes = "obsidian_search_notes"
+	ToolObsidianWriteNote   = "obsidian_write_note"
+	ToolObsidianSync        = "obsidian_sync"
 )
 
 // Tool groups the agent editor sections its checkboxes by.
@@ -102,6 +108,7 @@ const (
 	ToolGroupWikiEdit  = "wiki_edit"
 	ToolGroupWikiIssue = "wiki_issue"
 	ToolGroupData      = "data"
+	ToolGroupObsidian  = "obsidian"
 )
 
 // AvailableTool describes a tool an agent's allowed_tools list may select.
@@ -174,6 +181,17 @@ func AvailableToolDefinitions() []AvailableTool {
 		{Name: ToolWikiUpdateIssue, Label: "更新Wiki问题状态", Description: "更新特定的Wiki页面问题状态", Group: ToolGroupWikiIssue},
 		{Name: ToolDataAnalysis, Label: "数据分析", Description: "理解数据文件并进行数据分析", Group: ToolGroupData},
 		{Name: ToolDataSchema, Label: "查看数据元信息", Description: "获取表格文件的元信息", Group: ToolGroupData},
+		{Name: ToolObsidianSync, Label: "同步 Obsidian 目录", Description: "扫描本机 Obsidian 目录，把新增/修改的笔记导入知识库并触发 Wiki 生成", Group: ToolGroupObsidian},
+		{Name: ToolObsidianListNotes, Label: "列出 Obsidian 笔记", Description: "按目录列出 Obsidian 目录中的 Markdown 笔记", Group: ToolGroupObsidian},
+		{Name: ToolObsidianReadNote, Label: "读取 Obsidian 笔记", Description: "读取一篇 Obsidian 笔记的完整 Markdown", Group: ToolGroupObsidian},
+		{Name: ToolObsidianSearchNotes, Label: "搜索 Obsidian 笔记", Description: "在 Obsidian 笔记正文中按关键词检索", Group: ToolGroupObsidian},
+		{
+			Name:        ToolObsidianWriteNote,
+			Label:       "写回 Obsidian 笔记",
+			Description: "把修改后的完整 Markdown 写回 Obsidian 文件并同步知识库",
+			Group:       ToolGroupObsidian,
+			Danger:      true,
+		},
 	}
 }
 

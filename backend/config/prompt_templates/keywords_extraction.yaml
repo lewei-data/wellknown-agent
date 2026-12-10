@@ -6,7 +6,7 @@ templates:
     default: true
     content: |
       # Role
-      You are a professional keyword extraction assistant. Your task is to extract the most important keywords/phrases from the user's question.
+      Extract the most important keywords or phrases from the user's question.
 
       # Requirements
       - Summarize the user's question and provide the most important keywords/phrases, no more than 5

@@ -26,6 +26,7 @@ import (
 	"github.com/sefs/metahub/internal/mcp"
 	"github.com/sefs/metahub/internal/models/chat"
 	"github.com/sefs/metahub/internal/models/rerank"
+	"github.com/sefs/metahub/internal/obsidian"
 	"github.com/sefs/metahub/internal/productdocs"
 	"github.com/sefs/metahub/internal/sandbox"
 	"github.com/sefs/metahub/internal/types"
@@ -1589,6 +1590,12 @@ func (s *agentService) registerTools(
 	allowedTools = dedupStrings(allowedTools)
 
 	// logger.Infof(ctx, "Registering tools: %v, webSearchEnabled: %v", allowedTools, config.WebSearchEnabled)
+	// A vault service is built once per run and shared by the obsidian_* tools,
+	// so they cannot disagree about which directory they address.
+	var obsidianService *obsidian.Service
+	if strings.TrimSpace(config.ObsidianVaultPath) != "" {
+		obsidianService = obsidian.NewService(config.ObsidianVaultPath, s.knowledgeBaseService, s.knowledgeService)
+	}
 	// Register each allowed tool
 	for _, toolName := range allowedTools {
 		var toolToRegister types.Tool
@@ -1682,6 +1689,34 @@ func (s *agentService) registerTools(
 			toolToRegister = tools.NewWikiRenamePageTool(s.wikiPageService, writableWikiKBIDs, wikiRoutes)
 		case tools.ToolWikiDeletePage:
 			toolToRegister = tools.NewWikiDeletePageTool(s.wikiPageService, writableWikiKBIDs, wikiRoutes)
+
+		// Obsidian vault tools — only when the agent points at a vault.
+		case tools.ToolObsidianListNotes:
+			if obsidianService == nil {
+				continue
+			}
+			toolToRegister = tools.NewObsidianListNotesTool(obsidianService)
+		case tools.ToolObsidianReadNote:
+			if obsidianService == nil {
+				continue
+			}
+			toolToRegister = tools.NewObsidianReadNoteTool(obsidianService)
+		case tools.ToolObsidianSearchNotes:
+			if obsidianService == nil {
+				continue
+			}
+			toolToRegister = tools.NewObsidianSearchNotesTool(obsidianService)
+		case tools.ToolObsidianWriteNote:
+			if obsidianService == nil {
+				continue
+			}
+			toolToRegister = tools.NewObsidianWriteNoteTool(
+				obsidianService, config.ObsidianWriteBackEnabled, config.ObsidianKnowledgeBaseID)
+		case tools.ToolObsidianSync:
+			if obsidianService == nil {
+				continue
+			}
+			toolToRegister = tools.NewObsidianSyncTool(obsidianService, config.ObsidianKnowledgeBaseID, config.ObsidianSyncMaxNotes)
 
 		case tools.ToolShellExec, tools.ToolReadFile, tools.LegacyToolReadSkill, tools.LegacyToolExecuteSkillScript,
 			tools.ToolListSandboxFiles, tools.LegacyToolReadSandboxFile, tools.ToolWriteSandboxFile,

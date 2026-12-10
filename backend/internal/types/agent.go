@@ -145,6 +145,13 @@ type AgentConfig struct {
 	// Whether to retain retrieval history (like wiki_read_page results) across turns (default: false)
 	RetainRetrievalHistory bool `json:"retain_retrieval_history"`
 
+	// Obsidian vault runtime settings, copied from the agent record. Empty
+	// VaultPath means the obsidian_* tools are not registered for this run.
+	ObsidianVaultPath        string `json:"-"`
+	ObsidianKnowledgeBaseID  string `json:"-"`
+	ObsidianWriteBackEnabled bool   `json:"-"`
+	ObsidianSyncMaxNotes     int    `json:"-"`
+
 	// Skills configuration (Progressive Disclosure pattern)
 	SkillsEnabled bool     `json:"skills_enabled"` // Whether skills are enabled (default: false)
 	SkillDirs     []string `json:"skill_dirs"`     // Directories to search for skills

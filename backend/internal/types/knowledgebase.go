@@ -63,8 +63,11 @@ type KnowledgeBase struct {
 	// the workspace settings page instead.
 	IsBuiltin bool `yaml:"is_builtin"              json:"is_builtin"              gorm:"column:is_builtin;default:false" extensions:"x-agent-response"`
 	// BuiltinSlug is the registry key of a built-in knowledge base. Empty for
-	// user-created bases.
-	BuiltinSlug string `yaml:"builtin_slug"            json:"builtin_slug,omitempty"  gorm:"column:builtin_slug;type:varchar(64)" extensions:"x-agent-response"`
+	// user-created bases. default:null matters: the partial unique index on
+	// (tenant_id, builtin_slug) only ignores NULL, so letting GORM insert an
+	// empty string would make the second user-created base collide with the
+	// first one.
+	BuiltinSlug string `yaml:"builtin_slug"            json:"builtin_slug,omitempty"  gorm:"column:builtin_slug;type:varchar(64);default:null" extensions:"x-agent-response"`
 	// Description of the knowledge base
 	Description string `yaml:"description"             json:"description" extensions:"x-agent"`
 	// Workspace ID
