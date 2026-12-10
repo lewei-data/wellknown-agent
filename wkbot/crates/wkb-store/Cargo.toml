@@ -1,0 +1,22 @@
+[package]
+name = "wkb-store"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+publish = false
+
+[features]
+default = ["mysql"]
+mysql = ["dep:mysql"]
+
+[dependencies]
+wkb-core = { path = "../wkb-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+crc32fast = "1"
+zstd = "0.13"
+ulid = "1"
+thiserror = "2"
+log = "0.4"
+mysql = { version = "26", default-features = false, features = ["rustls-tls"], optional = true }

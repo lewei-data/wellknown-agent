@@ -1,0 +1,5 @@
+# 种子文件：一行一个 URL，# 开头为注释
+# P0 用人工种子；P1 由 sitemap 发现 + GSC/聊天信号补充
+https://www.boraydata.com/
+https://www.boraydata.com/products
+https://example.com/

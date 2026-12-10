@@ -1,0 +1,11 @@
+[package]
+name = "wkb-crawl"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+publish = false
+
+[dependencies]
+ureq = "2"
+thiserror = "2"
+log = "0.4"

@@ -1,0 +1,11 @@
+[package]
+name = "wkb-core"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+publish = false
+
+[dependencies]
+regex = "1"
+url = "2"
+sha2 = "0.10"

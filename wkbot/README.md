@@ -1,0 +1,121 @@
+# WellKnownBot (WKB)
+
+抓取、归档并审计「agent 可读的 Web」。独立于 `gateway` 的进程与目录，不参与线上请求链路。
+
+- 方案与取舍：[`../docs/crawl-and-geo-plan.md`](../docs/crawl-and-geo-plan.md)（v0.3）
+- 名字来源：`/.well-known/` —— Agent Card、`llms.txt`、`security.txt` 都住在这里；我们要找的正是「被机器读懂的网站」
+
+## 不是什么
+
+- 不是通用搜索引擎的替代品，P0 只证明「能长期、可恢复、可去重地攒下第一手网页」
+- 不放进 `gateway`：抓取是分钟级、可中断、会重试的长任务，和在线检索的延迟预算冲突
+- 不用 MinIO / ClickHouse / Postgres：底座已经确定是 **SEFS（POSIX 挂载）+ RPDSQL（MySQL 协议、支持事务）**
+
+## 目录
+
+```
+wkbot/
+├── Cargo.toml               # workspace + bin: wkbot / wkbench
+├── src/main.rs              # 采集入口：--url 单页 / --seeds 批量
+├── src/bin/wkbench.rs       # SEFS 六项基准（顺序写、fsync、readdir、段恢复）
+├── crates/wkb-core/         # URL 规范化、正文抽取、robots、simhash、权威分、时间
+├── crates/wkb-store/        # WARC 段、sidecar 索引、manifest 状态机、RPDSQL
+├── crates/wkb-crawl/        # HTTP 抓取（ureq），后续换 reqwest+h2
+├── sql/0001_init.sql        # RPDSQL DDL
+└── deploy/                  # systemd 单元示例
+```
+
+`wkgeo` / `wksearch` / `wkctl` 是 P2/P3 的 bin，目录先留空位，不提前实现。
+
+## 构建
+
+```bash
+# Rust 1.85+（在 Ubuntu 24.04 / WSL 上验证于 1.100）
+cargo test --workspace
+cargo build --release
+```
+
+本机（Windows）没有 Rust 工具链时，用 WSL：
+
+```powershell
+wsl -e bash -lc 'source $HOME/.cargo/env; cd /mnt/e/src2026/wellknown-agent-win-p53/wkbot && CARGO_TARGET_DIR=$HOME/wkbot-target cargo test --workspace'
+```
+
+`CARGO_TARGET_DIR` 指到 ext4 上，避免 `/mnt/e` 的 9p 拖慢增量编译。
+
+## 快速开始
+
+```bash
+# 1) 单页烟测，落一个 WARC 段
+wkbot --url https://example.com/ --data-root /mnt/sefs/wkbot
+
+# 2) 批量（种子文件一行一个 URL，支持 # 注释）
+wkbot --seeds seeds.txt --data-root /mnt/sefs/wkbot --concurrency 8 --limit 1000
+
+# 3) 写入 RPDSQL（不传 --dsn 时用内存实现，只用于烟测）
+wkbot --seeds seeds.txt --dsn 'mysql://wkbot:***@rpdsql:3306/wkbot?ssl-mode=disabled'
+```
+
+产物：
+
+```
+/mnt/sefs/wkbot/warc/2026/12/11/seg-01M9....warc.zst   # WARC 1.1，每条记录独立 zstd frame
+/mnt/sefs/wkbot/warc/2026/12/11/seg-01M9....warc.idx   # 20B/记录：offset|len|crc32|seq
+```
+
+提交协议（崩溃后按 `segment_manifest.state` 对账，不猜）：
+
+```
+open --写段--> sealed（fsync + chmod 0444，提交点 A）
+     --批量插 page_version--> committed（提交点 B）
+     --超过保留期--> gc
+```
+
+`page_version` 上的 `uk_seg_seq (seg_id, seq)` 让重放插入变成幂等；body 去重走 `content_sha`，
+命中已有 sha 时只写元数据行（`ref_sha` 指向已有内容），不再存第二份字节。
+
+## P0 验收
+
+先跑底座基准，把数字记进 `docs/crawl-and-geo-plan.md` §16.5 的表：
+
+```bash
+wkbench --dir /mnt/sefs/wkbot/bench --size-mb 256 --fsync-iters 200 --files 50000
+```
+
+| 项 | 目标 |
+|---|---|
+| 顺序写 | ≥ 150 MB/s |
+| fsync p99（4MB） | ≤ 50 ms |
+| 5 万文件 readdir | ≤ 2 s |
+| 段截断恢复 | 修复后 99/100 条可读，无 panic |
+| 跨客户端可见 | `seal` 后另一台机器 ≤ 1s 读到 |
+| 8 进程抢任务 | 10 万条零重复，≥ 200 次/s（P1，配合 `crawl_task`） |
+
+功能验收（10 万页，单机）：
+
+1. 抓 10 万 URL，`segment_manifest` 全部 `committed`，`page_version` 行数与 WARC 记录数一致
+2. 中途 `kill -9` 两次，重启后无重复页、无半截记录（`wkb-store` 的 repair 路径）
+3. 同一 URL 抓两次且内容未变：只增一条 metadata 行（`ref_sha` 命中），字节不翻倍
+4. 被 robots 禁止的 URL 计入 `robots_skipped`，不发请求
+
+## 与仓库其它部分的关系
+
+| 关注点 | 现在在哪 | 说明 |
+|---|---|---|
+| 在线检索 API | `gateway/src/search.rs`、`/v1/tools/*` | 不动；P2 后 WKB 只做离线索引，gateway 读索引 |
+| 页面解析 | `gateway/src/page.rs` | P0 在 `wkb-core/extract.rs` 复刻了最小版；P1 抽成共享 crate，避免两套解析漂移 |
+| 权威分 | `gateway/src/rank.rs` | `wkb-core/rank.rs` 同口径（4/3/2/1/0/-1），先复制后收敛 |
+| 热快照 | `gateway/src/snapshot.rs` | 不替代：那是「刚看过的页」，WKB 是「历史版本」 |
+
+## 已知边界（P0 故意不做）
+
+- HTTP/2、连接池、每主机限速：`ureq` 单请求，并发靠多线程；P1 换 `reqwest`
+- 富文本抽取质量：正则流水线够跑通链路，P1 用 `lol_html` 或共享 `page.rs`
+- 索引与检索：P2 才做 Tantivy，P0 只保证「存得下、读得回」
+- 分布式租约：P1 接 `crawl_host` / `crawl_task`，P0 单进程
+
+## 待确认（阻塞 P0 上线，不阻塞编码）
+
+1. SEFS 挂载点是否就是 `/mnt/sefs`（当前默认值）
+2. RPDSQL 的 `wkbot` 库与账号是否已建；`AUTO_INCREMENT` 是否全局唯一
+3. `JSON` 列类型、`PARTITION BY RANGE COLUMNS` 是否支持（DDL 已刻意回避分区）
