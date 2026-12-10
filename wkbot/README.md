@@ -114,8 +114,12 @@ wkbench --dir /mnt/sefs/wkbot/bench --size-mb 256 --fsync-iters 200 --files 5000
 - 索引与检索：P2 才做 Tantivy，P0 只保证「存得下、读得回」
 - 分布式租约：P1 接 `crawl_host` / `crawl_task`，P0 单进程
 
-## 待确认（阻塞 P0 上线，不阻塞编码）
+## 已确认 / 待探测
 
-1. SEFS 挂载点是否就是 `/mnt/sefs`（当前默认值）
-2. RPDSQL 的 `wkbot` 库与账号是否已建；`AUTO_INCREMENT` 是否全局唯一
-3. `JSON` 列类型、`PARTITION BY RANGE COLUMNS` 是否支持（DDL 已刻意回避分区）
+已确认：SEFS 挂载点就是 `/mnt/sefs`；RPDSQL 库名 `wkbot`（MySQL 协议、支持事务）。代码默认值与 systemd 的 `RequiresMountsFor=/mnt/sefs` 都按此固定。
+
+仍需 P0 实测（不阻塞编码）：
+
+1. `AUTO_INCREMENT` 是否全局唯一——不唯一则主键换 ULID
+2. `JSON` 列类型是否支持——不支持则降级 `MEDIUMTEXT`
+3. `fallocate` / `mmap` / 单目录文件数上限——`wkbench` 与部署前检查会给出结论
