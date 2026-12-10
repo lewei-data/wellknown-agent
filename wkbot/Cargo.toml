@@ -1,0 +1,37 @@
+[package]
+name = "wkbot"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+description = "WellKnownBot: crawl, archive and audit the agent web"
+publish = false
+
+[workspace]
+members = ["crates/wkb-core", "crates/wkb-crawl", "crates/wkb-store"]
+resolver = "2"
+
+[dependencies]
+wkb-core = { path = "crates/wkb-core" }
+wkb-crawl = { path = "crates/wkb-crawl" }
+wkb-store = { path = "crates/wkb-store" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+log = "0.4"
+env_logger = "0.11"
+
+[features]
+default = ["mysql"]
+mysql = ["wkb-store/mysql"]
+
+[[bin]]
+name = "wkbot"
+path = "src/main.rs"
+
+[[bin]]
+name = "wkbench"
+path = "src/bin/wkbench.rs"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

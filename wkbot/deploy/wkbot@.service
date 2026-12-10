@@ -1,0 +1,33 @@
+[Unit]
+Description=WellKnownBot crawler worker %i
+Documentation=file:///opt/wkbot/README.md
+After=network-online.target
+Wants=network-online.target
+# SEFS must be mounted before we start writing segments
+RequiresMountsFor=/mnt/sefs
+
+[Service]
+Type=simple
+User=wkbot
+Group=wkbot
+EnvironmentFile=-/etc/wkbot/wkbot.env
+# data root, DSN and concurrency come from the env file (WKBOT_DATA_ROOT,
+# WKBOT_DSN, WKBOT_CONCURRENCY) so the password never appears in `ps`.
+ExecStart=/usr/local/bin/wkbot --seeds /var/lib/wkbot/seeds.txt --owner %H-%i
+Restart=always
+RestartSec=10
+
+# crawl is IO bound and must stay polite to the storage cluster
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+LimitNOFILE=65536
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/mnt/sefs/wkbot /var/lib/wkbot
+
+[Install]
+WantedBy=multi-user.target
