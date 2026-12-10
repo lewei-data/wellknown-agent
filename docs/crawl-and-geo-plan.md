@@ -57,7 +57,7 @@
 | 底座 | 确认口径 | 对设计的影响 |
 | --- | --- | --- |
 | SEFS | POSIX 挂载，**挂载点 `/mnt/sefs`** | 可用 `open(O_CREAT\|O_EXCL)`、顺序 `write`、`fdatasync`、`rename`、`statfs`；WARC 段可预分配、可安全截断；部署脚本按 `/mnt/sefs` 做 `RequiresMountsFor` 与容量检查 |
-| RPDSQL | MySQL 协议、支持事务，**库名 `wkbot`** | `mysql` crate（rustls，纯 Rust，无 OpenSSL 依赖）；DDL 走 MySQL 8 语法；租约更新用行锁 + 影响行数做 CAS；账号/密码部署时注入，不写进仓库 |
+| RPDSQL | MySQL 协议、支持事务，**库名 `wkbot`**；默认连接 `192.168.31.207:13316` | `mysql` crate（rustls，纯 Rust，无 OpenSSL 依赖）；DDL 走 MySQL 8 语法；租约更新用行锁 + 影响行数做 CAS；账号/密码部署时注入，不写进仓库 |
 
 由此确定三条实现约束：
 
@@ -822,4 +822,4 @@ P0 与 P2 不并行：索引必须建在稳定的归档格式上。
 2. **存储盘位**：206/208 本地挂 4 块 HDD，还是 SEFS 集群已有可用容量？这决定 P0 要不要先做容量规划。
 3. **GEO 是否对外售卖**：对外则评分口径、数据版权、SLA 要在 P3 前定；只对内可大幅简化。
 
-一个一句话就能开工的剩余细节：RPDSQL 的 `wkbot` 账号密码（只进 `/etc/wkbot/wkbot.env`，不进仓库）。
+一个一句话就能开工的剩余细节：RPDSQL 的**地址与端口**（库 `wkbot`、账号 `wkbot` 已建；密码只进 `/etc/wkbot/wkbot.env`，权限 0600，不进仓库）。

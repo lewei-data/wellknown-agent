@@ -116,7 +116,7 @@ wkbench --dir /mnt/sefs/wkbot/bench --size-mb 256 --fsync-iters 200 --files 5000
 
 ## 已确认 / 待探测
 
-已确认：SEFS 挂载点就是 `/mnt/sefs`；RPDSQL 库名 `wkbot`（MySQL 协议、支持事务）。代码默认值与 systemd 的 `RequiresMountsFor=/mnt/sefs` 都按此固定。
+已确认：SEFS 挂载点就是 `/mnt/sefs`；RPDSQL 库名 `wkbot`、账号 `wkbot` 已建，默认连接 `192.168.31.207:13316`（MySQL 协议、支持事务）。代码默认值与 systemd 的 `RequiresMountsFor=/mnt/sefs` 都按此固定；密码只写在 `/etc/wkbot/wkbot.env`（0600），不进仓库。
 
 仍需 P0 实测（不阻塞编码）：
 
