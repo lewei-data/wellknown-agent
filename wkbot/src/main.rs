@@ -329,6 +329,9 @@ fn ingest(session: &mut Session, fetched: &Fetched) -> Result<(), String> {
 }
 
 fn make_db(dsn: Option<&str>) -> Result<Box<dyn MetaDb>, String> {
+    // systemd passes `--dsn ${WKBOT_DSN}`; an unset env var arrives as an empty
+    // word, which must degrade to the in-memory backend instead of a bad DSN.
+    let dsn = dsn.filter(|s| !s.trim().is_empty());
     match dsn {
         None => Ok(Box::new(MemoryDb::default())),
         Some(dsn) => {
