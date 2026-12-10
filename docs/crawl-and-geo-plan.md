@@ -504,15 +504,33 @@ CREATE TABLE geo_score_daily (
 
 | 项 | 状态 | 说明与对策 |
 | --- | --- | --- |
-| 协议 / 事务 | ✅ 已确认 MySQL + 事务 | `mysql` crate（rustls），事务只包短提交；P0 单条 `ON DUPLICATE KEY` 即幂等 |
+| 协议 / 事务 | ✅ 已确认 MySQL + 事务 | `mysql` crate（rustls）；P0 单条语句即幂等，事务只包短提交 |
 | `UPDATE ... LIMIT` | ⚠️ 不依赖 | 改按主键批量 UPDATE，用 `affected_rows` 判抢占 |
-| 跨分片事务 | ⚠️ 不依赖 | 可见性靠 manifest 状态机；`page_version` 按 `(seg_id, seq)` 幂等补写 |
+| 跨分片事务 | ⚠️ 不依赖 | 可见性靠 manifest 状态机；`page_version` 按段先删后插补写 |
 | 自增主键全局唯一 | ❓ P0 探测 | 若只是分片内自增，改用 ULID/雪花 ID 作主键 |
 | 按月分区 | ❌ 不用 | 唯一键必须含分区列，会破坏 `uk_seg_seq`；保留期用「汇总 + 删段」实现 |
 | 1 亿行 `page_version` | ❓ P0 压测 | 超预期则热数据 90 天，冷数据下沉 Parquet |
-| JSON 类型 | ❓ P0 探测 | 不支持则降级 `MEDIUMTEXT` + 应用层解析 |
+| JSON 类型 | ✅ 可用 | `geo_audit.detail/improvement` 保留 JSON |
 
 **先在 wkbot 里做一层 `MetaDb` trait**（claim/commit/query），实现 `RpdsqlDb` 与 `MysqlDb`（本地 docker，方言一致）两份。RPDSQL 出问题时有降级路径，开发机也不依赖内网。
+
+### 11.5 RPDSQL 兼容性实测（2026-12-11，5.0.2-RPDSQL）
+
+在 `192.168.31.207:13316` 的 `wkbot` 库上实跑 DDL、单页抓取和 3 URL 批量抓取，结论如下。这些是 SQL 层能力边界，不是配置问题：
+
+| 项 | 实测结果 | 代码里的应对 |
+| --- | --- | --- |
+| 握手 / 文本协议 | ✅ 可用 | `mysql` crate 直连，DSN 不需额外参数 |
+| prepared statement | ❌ `Packets out of sync` | 全部语句走文本协议，字符串用驱动 `Value::as_sql` 转义 |
+| `SELECT @@max_allowed_packet` | ❌ 返回空 | 连接时显式设 64 MB，否则驱动报 "Could not setup connection" |
+| PRIMARY KEY / UNIQUE | ❌ **解析但不强制**，重复插入产生多行 | 幂等改为「按 `seg_id` 先 DELETE 再 INSERT」，不依赖约束 |
+| `ON DUPLICATE KEY` / `INSERT IGNORE` / `VALUES(col)` | ❌ 语法不支持 | DDL 与写入路径都不再使用 |
+| UPDATE / DELETE 的 WHERE | 仅支持单个 `col OP value` | 复合条件（如 `state='open' AND first_at<?`）移到应用层过滤 |
+| `BIGINT UNSIGNED` | 归一化为有符号 `BIGINT` | 64 位哈希按 `as i64` 位模式写入 |
+| 前缀索引 `col(191)`、列名 `shard` | ❌ | 改全列索引；列名改 `shard_id` |
+| JSON 列 | ✅ 可用 | 保留 |
+
+影响：**幂等语义从"数据库唯一键"下移到"单写者 + 按段重放"**。这不是退步——段本来就是单写者，删除+重插比跨分片唯一约束更可控，也不依赖 RPDSQL 的约束实现。
 
 ---
 
@@ -806,6 +824,7 @@ P0 与 P2 不并行：索引必须建在稳定的归档格式上。
 - [x] `wkbot --url` / `--seeds`，多线程 + 每主机 robots 缓存 + 段满自动 seal→commit
 - [x] `wkbench`（顺序写 / fsync p99 / 5 万文件 readdir / 段截断恢复）
 - [x] `deploy/bootstrap.sh`（install / ddl / check / bench）与 `wkbot --check` 预检（SEFS 写探针 + RPDSQL `SELECT 1`）
+- [x] RPDSQL 5.0.2 实测：11 张表 DDL、单页与 3 URL 批量 manifest 提交跑通；兼容性见 11.5
 - [x] `sql/0001_init.sql`、`deploy/wkbot@.service`、README
 - [ ] 在真实 SEFS 挂载点跑 `wkbench`，把六项数字填进 16.5
 - [ ] 10 万页连续 7 天 + 两次 `kill -9` 恢复演练
@@ -815,12 +834,10 @@ P0 与 P2 不并行：索引必须建在稳定的归档格式上。
 
 ## 20. 待你拍板
 
-已确认，不再重复问：**SEFS = POSIX 挂载，挂载点 `/mnt/sefs`**；**RPDSQL = MySQL 协议 + 支持事务，库名 `wkbot`**。方案已按此收敛到 1.3、8、10.4、11.4 四处，代码默认值与 systemd 单元也按此写死。
+已确认，不再重复问：**SEFS = POSIX 挂载，挂载点 `/mnt/sefs`**；**RPDSQL = MySQL 协议 + 支持事务，库 `wkbot`，端点 `192.168.31.207:13316`**。方案已按此收敛到 1.3、8、10.4、11.4、11.5，代码默认值与 systemd 单元也按此写死。
 
 剩下三件：
 
 1. **首阶段目标**：先做 3,000 家能卖钱的企业官网（2 个月见产品），还是先铺 50 万域名广度（慢但护城河）？建议前者。
 2. **存储盘位**：206/208 本地挂 4 块 HDD，还是 SEFS 集群已有可用容量？这决定 P0 要不要先做容量规划。
 3. **GEO 是否对外售卖**：对外则评分口径、数据版权、SLA 要在 P3 前定；只对内可大幅简化。
-
-一个一句话就能开工的剩余细节：RPDSQL 的**地址与端口**（库 `wkbot`、账号 `wkbot` 已建；密码只进 `/etc/wkbot/wkbot.env`，权限 0600，不进仓库）。

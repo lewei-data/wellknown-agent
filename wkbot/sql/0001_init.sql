@@ -1,15 +1,23 @@
--- WellKnownBot schema v1 (RPDSQL, MySQL 8 protocol)
+-- WellKnownBot schema v1 (RPDSQL, MySQL protocol)
 --
 -- Conventions
 --   * every timestamp is BIGINT epoch milliseconds (UTC); no DATETIME, no server timezone
 --   * table/column names are stable API: the Rust crates read them by name
 --   * utf8mb4 everywhere; URLs are stored both raw (for humans) and hashed (for joins)
 --
--- Not yet verified against RPDSQL (probe in P0, see docs §16.5):
---   JSON column type, AUTO_INCREMENT global uniqueness, PARTITION BY RANGE COLUMNS.
---   This file avoids partitioning on purpose: partition pruning can be added later
---   but every unique key of a partitioned table must contain the partition column,
---   which would weaken uk_seg_seq. Retention is done by the rollup+drop job instead.
+-- Verified against RPDSQL 5.0.2 (192.168.31.207:13316, 2026-12-11):
+--   * PRIMARY KEY / UNIQUE KEY are accepted but NOT enforced on rowstore tables;
+--     a duplicate insert produces a second row. Idempotency therefore uses
+--     delete-then-insert per segment in mysql_db.rs, not ON DUPLICATE KEY.
+--   * BIGINT UNSIGNED is normalised to signed BIGINT; 64-bit hashes are cast to i64.
+--   * rejected syntax: VALUES(col) in ON DUPLICATE, INSERT IGNORE, prefix index
+--     target(191), and `shard` as a column name (renamed shard_id).
+--   * JSON columns are accepted.
+--   * PARTITION BY is not used: every unique key of a partitioned table would
+--     have to contain the partition column, which weakens uk_seg_seq anyway.
+--
+-- This file is intentionally free of ON DUPLICATE KEY / INSERT IGNORE so it can
+-- be replayed on RPDSQL without surprises.
 
 CREATE TABLE IF NOT EXISTS wkb_meta (
   k   VARCHAR(64)  NOT NULL,
@@ -17,8 +25,8 @@ CREATE TABLE IF NOT EXISTS wkb_meta (
   PRIMARY KEY (k)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='schema version and one-off markers';
 
-INSERT INTO wkb_meta (k, v) VALUES ('schema_version', '1')
-  ON DUPLICATE KEY UPDATE v = VALUES(v);
+DELETE FROM wkb_meta WHERE k = 'schema_version';
+INSERT INTO wkb_meta (k, v) VALUES ('schema_version', '1');
 
 -- ---------------------------------------------------------------- discovery
 
@@ -156,11 +164,11 @@ CREATE TABLE IF NOT EXISTS geo_audit (
 CREATE TABLE IF NOT EXISTS interest_event (
   id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   kind        VARCHAR(32)     NOT NULL,  -- chat_query|kb_ref|click|manual|gsc_import
-  target      VARCHAR(512)    NOT NULL,  -- query text, URL or domain
+  target      VARCHAR(255)    NOT NULL,  -- query text, URL or domain
   weight      INT             NOT NULL DEFAULT 1,
   created_at  BIGINT          NOT NULL,
   PRIMARY KEY (id),
-  KEY idx_target (target(191), created_at)
+  KEY idx_target (target, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='interest -> crawl priority decay source';
 
 -- ---------------------------------------------------------------- rollups (precomputed, cheap to query)
@@ -197,13 +205,13 @@ CREATE TABLE IF NOT EXISTS geo_score_daily (
 -- ---------------------------------------------------------------- index builds (P2)
 
 CREATE TABLE IF NOT EXISTS index_manifest (
-  shard       SMALLINT UNSIGNED NOT NULL,
+  shard_id    SMALLINT UNSIGNED NOT NULL,
   generation  BIGINT UNSIGNED   NOT NULL,
   base_seg    CHAR(26)          NOT NULL DEFAULT '',
   built_at    BIGINT            NOT NULL,
   doc_cnt     BIGINT UNSIGNED   NOT NULL DEFAULT 0,
   bytes       BIGINT UNSIGNED   NOT NULL DEFAULT 0,
   state       VARCHAR(16)       NOT NULL DEFAULT 'building', -- building|live|retired
-  PRIMARY KEY (shard, generation),
-  KEY idx_live (shard, state)
+  PRIMARY KEY (shard_id, generation),
+  KEY idx_live (shard_id, state)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='immutable Tantivy generations per shard';

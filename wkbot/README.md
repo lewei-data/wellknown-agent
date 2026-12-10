@@ -137,10 +137,12 @@ wkbench --dir /mnt/sefs/wkbot/bench --size-mb 256 --fsync-iters 200 --files 5000
 
 ## 已确认 / 待探测
 
-已确认：SEFS 挂载点就是 `/mnt/sefs`；RPDSQL 库名 `wkbot`、账号 `wkbot` 已建，默认连接 `192.168.31.207:13316`（MySQL 协议、支持事务）。代码默认值与 systemd 的 `RequiresMountsFor=/mnt/sefs` 都按此固定；密码只写在 `/etc/wkbot/wkbot.env`（0600），不进仓库。
+已确认：SEFS 挂载点就是 `/mnt/sefs`；RPDSQL 库 `wkbot`、账号 `wkbot`，端点 `192.168.31.207:13316`（MySQL 协议、支持事务）。代码默认值与 systemd 的 `RequiresMountsFor=/mnt/sefs` 都按此固定；密码只写在 `/etc/wkbot/wkbot.env`（0600），不进仓库。
 
-仍需 P0 实测（不阻塞编码）：
+RPDSQL 5.0.2 已实测（2026-12-11）：11 张表 DDL、单页与 3 URL 批量 `manifest` 提交均跑通。三个必须记住的方言差异：
 
-1. `AUTO_INCREMENT` 是否全局唯一——不唯一则主键换 ULID
-2. `JSON` 列类型是否支持——不支持则降级 `MEDIUMTEXT`
-3. `fallocate` / `mmap` / 单目录文件数上限——`wkbench` 与部署前检查会给出结论
+1. **不强制主键/唯一约束**——重复插入会产生多行，幂等靠「按 `seg_id` 先删后插」，不要写 `ON DUPLICATE KEY`。
+2. **不支持 prepared statement**——驱动必须走文本协议；`WHERE` 只接受单个 `col OP value`，复合条件在应用层过滤。
+3. **不返回 `@@max_allowed_packet`**——连接时显式设 64 MB，否则报 "Could not setup connection"。
+
+仍需实测：`AUTO_INCREMENT` 是否全局唯一、`fallocate` / `mmap` / 单目录文件数上限、`wkbench` 六项在真实 SEFS 上的数字。

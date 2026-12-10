@@ -1,168 +1,202 @@
 //! RPDSQL (MySQL protocol) implementation of [`MetaDb`].
 //!
-//! Deliberate choices:
-//! * epoch milliseconds in BIGINT columns — no timezone, no fractional-second
-//!   dialect differences;
-//! * short single-row statements for `sealed` / `committed`;
-//! * positional `?` placeholders only (the driver rejects named params in
-//!   positional queries, and mixing the two is an easy way to ship a bug);
-//! * page rows inserted in chunks, idempotent via `(seg_id, seq)`.
+//! What RPDSQL 5.0.2 actually does (probed 2026-12-11):
+//! * accepts the MySQL handshake and plain `query`/text protocol;
+//! * rejects prepared statements (`Packets out of sync`), so every statement
+//!   here is rendered as text with properly escaped literals;
+//! * does not answer `SELECT @@max_allowed_packet`, so the driver must be told
+//!   the value up front or it reports a generic "Could not setup connection";
+//! * parses but does **not enforce** PRIMARY KEY / UNIQUE KEY, so idempotency
+//!   is delete-then-insert per segment, never `ON DUPLICATE KEY`;
+//! * normalises `BIGINT UNSIGNED` to signed `BIGINT`, so 64-bit hashes are
+//!   stored as their two's-complement `i64` bit pattern.
 
 use mysql::prelude::*;
-use mysql::{Pool, Value};
+use mysql::{Conn, Opts, OptsBuilder, Value};
 
 use crate::manifest::{MetaDb, PageRow, Result, SegmentRow, StoreError};
 
+/// One connection per worker. P0 writes come from a single process per host;
+/// a pool adds failure modes without buying anything yet.
 pub struct MysqlDb {
-    pool: Pool,
+    conn: Conn,
 }
 
 impl MysqlDb {
     pub fn connect(dsn: &str) -> Result<Self> {
-        let pool = Pool::new(dsn).map_err(db_err)?;
-        Ok(Self { pool })
+        let opts = Opts::from_url(dsn).map_err(|e| StoreError::Msg(format!("dsn: {e}")))?;
+        let explicit_max = opts.get_max_allowed_packet();
+        let mut builder = OptsBuilder::from_opts(opts);
+        if explicit_max.is_none() {
+            builder = builder.max_allowed_packet(Some(64 * 1024 * 1024));
+        }
+        let conn =
+            Conn::new(builder).map_err(|e| StoreError::Msg(format!("rpdsql connect: {e}")))?;
+        Ok(Self { conn })
     }
+}
 
-    fn conn(&self) -> Result<mysql::PooledConn> {
-        self.pool.get_conn().map_err(db_err)
+/// SQL string literal with the driver's escaping (handles quotes/backslashes).
+fn lit(v: &str) -> String {
+    Value::from(v).as_sql(false)
+}
+
+fn lit_opt(v: &Option<String>) -> String {
+    match v {
+        Some(s) => lit(s),
+        None => "NULL".to_string(),
     }
 }
 
 impl MetaDb for MysqlDb {
     fn register_open(&mut self, row: &SegmentRow) -> Result<()> {
-        let mut c = self.conn()?;
-        c.exec_drop(
+        let c = &mut self.conn;
+        // No unique enforcement: clear any stale row for this seg_id first.
+        c.query_drop(format!(
+            "DELETE FROM segment_manifest WHERE seg_id = {}",
+            lit(&row.seg_id)
+        ))
+        .map_err(db_err)?;
+        c.query_drop(format!(
             "INSERT INTO segment_manifest \
              (seg_id, kind, path, bytes, records, crc32, first_at, last_at, state, owner) \
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) \
-             ON DUPLICATE KEY UPDATE path = VALUES(path), state = 'open'",
-            (
-                &row.seg_id,
-                &row.kind,
-                &row.path,
-                row.bytes as i64,
-                row.records,
-                row.crc32 as i64,
-                row.first_at,
-                row.last_at,
-                "open",
-                &row.owner,
-            ),
-        )
+             VALUES ({}, {}, {}, {}, {}, {}, {}, {}, 'open', {})",
+            lit(&row.seg_id),
+            lit(&row.kind),
+            lit(&row.path),
+            row.bytes,
+            row.records,
+            row.crc32,
+            row.first_at,
+            row.last_at,
+            lit(&row.owner),
+        ))
         .map_err(db_err)
     }
 
     fn seal(&mut self, row: &SegmentRow) -> Result<()> {
-        let mut c = self.conn()?;
-        c.exec_drop(
-            "UPDATE segment_manifest SET bytes = ?, records = ?, crc32 = ?, \
-             first_at = ?, last_at = ?, state = 'sealed' WHERE seg_id = ?",
-            (
-                row.bytes as i64,
+        self.conn
+            .query_drop(format!(
+                "UPDATE segment_manifest SET bytes = {}, records = {}, crc32 = {}, \
+                 first_at = {}, last_at = {}, state = 'sealed' WHERE seg_id = {}",
+                row.bytes,
                 row.records,
-                row.crc32 as i64,
+                row.crc32,
                 row.first_at,
                 row.last_at,
-                &row.seg_id,
-            ),
-        )
-        .map_err(db_err)
+                lit(&row.seg_id),
+            ))
+            .map_err(db_err)
     }
 
     fn insert_pages(&mut self, pages: &[PageRow]) -> Result<()> {
         if pages.is_empty() {
             return Ok(());
         }
-        let mut c = self.conn()?;
-        for chunk in pages.chunks(1000) {
-            let placeholders = "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-            let sql = format!(
+        let c = &mut self.conn;
+        // Manifest stays `sealed` until mark_committed, so a crash halfway
+        // through this replay simply clears and re-inserts the same segment.
+        c.query_drop(format!(
+            "DELETE FROM page_version WHERE seg_id = {}",
+            lit(&pages[0].seg_id)
+        ))
+        .map_err(db_err)?;
+
+        for chunk in pages.chunks(500) {
+            let rows: Vec<String> = chunk
+                .iter()
+                .map(|p| {
+                    format!(
+                        "({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})",
+                        lit(&p.domain),
+                        lit(&p.url),
+                        p.url_hash as i64,
+                        p.fetched_at,
+                        p.http_status,
+                        lit(&p.mime),
+                        p.bytes,
+                        lit(&p.content_sha),
+                        lit_opt(&p.ref_sha),
+                        lit(&p.title),
+                        lit(&p.lang),
+                        p.text_len,
+                        p.simhash as i64,
+                        p.flags,
+                        lit(&p.seg_id),
+                        p.seq,
+                        p.seg_offset,
+                        p.seg_len,
+                    )
+                })
+                .collect();
+            c.query_drop(format!(
                 "INSERT INTO page_version \
                  (domain, url, url_hash, fetched_at, http_status, mime, bytes, content_sha, ref_sha, \
-                  title, lang, text_len, simhash, flags, seg_id, seq, seg_offset, seg_len) VALUES {} \
-                 ON DUPLICATE KEY UPDATE url = VALUES(url)",
-                vec![placeholders; chunk.len()].join(",")
-            );
-            let mut values: Vec<Value> = Vec::with_capacity(chunk.len() * 18);
-            for p in chunk {
-                values.push(p.domain.clone().into());
-                values.push(p.url.clone().into());
-                values.push(p.url_hash.into());
-                values.push(p.fetched_at.into());
-                values.push(p.http_status.into());
-                values.push(p.mime.clone().into());
-                values.push((p.bytes as i64).into());
-                values.push(p.content_sha.clone().into());
-                values.push(p.ref_sha.clone().into());
-                values.push(p.title.clone().into());
-                values.push(p.lang.clone().into());
-                values.push((p.text_len as i64).into());
-                values.push(p.simhash.into());
-                values.push((p.flags as i64).into());
-                values.push(p.seg_id.clone().into());
-                values.push((p.seq as i64).into());
-                values.push((p.seg_offset as i64).into());
-                values.push((p.seg_len as i64).into());
-            }
-            c.exec_drop(sql, values).map_err(db_err)?;
+                  title, lang, text_len, simhash, flags, seg_id, seq, seg_offset, seg_len) VALUES {}",
+                rows.join(",")
+            ))
+            .map_err(db_err)?;
         }
         Ok(())
     }
 
     fn mark_committed(&mut self, seg_id: &str) -> Result<()> {
-        let mut c = self.conn()?;
-        c.exec_drop(
-            "UPDATE segment_manifest SET state = 'committed' WHERE seg_id = ? AND state = 'sealed'",
-            (seg_id,),
-        )
-        .map_err(db_err)
+        // RPDSQL only supports `col OP value` in WHERE; keep it to one predicate.
+        self.conn
+            .query_drop(format!(
+                "UPDATE segment_manifest SET state = 'committed' WHERE seg_id = {}",
+                lit(seg_id)
+            ))
+            .map_err(db_err)
     }
 
     fn list_open(&mut self, older_than_ms: i64) -> Result<Vec<SegmentRow>> {
-        let mut c = self.conn()?;
-        c.exec_map(
-            "SELECT seg_id, kind, path, bytes, records, crc32, first_at, last_at, state, owner \
-             FROM segment_manifest WHERE state = 'open' AND first_at < ? ORDER BY first_at",
-            (older_than_ms,),
-            |(seg_id, kind, path, bytes, records, crc32, first_at, last_at, state, owner): (
-                String,
-                String,
-                String,
-                i64,
-                u32,
-                i64,
-                i64,
-                i64,
-                String,
-                String,
-            )| SegmentRow {
-                seg_id,
-                kind,
-                path,
-                bytes: bytes.max(0) as u64,
-                records,
-                crc32: crc32.max(0) as u32,
-                first_at,
-                last_at,
-                state,
-                owner,
-            },
-        )
-        .map_err(db_err)
+        // Filtering on first_at happens in Rust for the same reason.
+        let mut rows: Vec<SegmentRow> = self
+            .conn
+            .query_map(
+                "SELECT seg_id, kind, path, bytes, records, crc32, first_at, last_at, state, owner \
+                 FROM segment_manifest WHERE state = 'open' ORDER BY first_at",
+                |(seg_id, kind, path, bytes, records, crc32, first_at, last_at, state, owner): (
+                    String,
+                    String,
+                    String,
+                    i64,
+                    u32,
+                    i64,
+                    i64,
+                    i64,
+                    String,
+                    String,
+                )| SegmentRow {
+                    seg_id,
+                    kind,
+                    path,
+                    bytes: bytes.max(0) as u64,
+                    records,
+                    crc32: crc32.max(0) as u32,
+                    first_at,
+                    last_at,
+                    state,
+                    owner,
+                },
+            )
+            .map_err(db_err)?;
+        rows.retain(|r| r.first_at < older_than_ms);
+        Ok(rows)
     }
 
     fn mark_gc(&mut self, seg_id: &str) -> Result<()> {
-        let mut c = self.conn()?;
-        c.exec_drop(
-            "UPDATE segment_manifest SET state = 'gc' WHERE seg_id = ?",
-            (seg_id,),
-        )
-        .map_err(db_err)
+        self.conn
+            .query_drop(format!(
+                "UPDATE segment_manifest SET state = 'gc' WHERE seg_id = {}",
+                lit(seg_id)
+            ))
+            .map_err(db_err)
     }
 
     fn ping(&mut self) -> Result<()> {
-        let mut c = self.conn()?;
-        c.query_drop("SELECT 1").map_err(db_err)
+        self.conn.query_drop("SELECT 1").map_err(db_err)
     }
 }
 
