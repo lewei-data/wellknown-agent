@@ -1,10 +1,16 @@
 # Built-in Agent Configuration with i18n support
 # Each agent has localized name, description, avatar, and config overrides per language.
 # The "default" locale is used as fallback when the user's language is not found.
+#
+# Every entry below is deliberately complete: no feature is left at an empty
+# value, and capability switches (web search, memory, MCP, skills, image and
+# audio upload, Wiki tools) default to ON so a built-in agent can do everything
+# its mode supports out of the box. Users can still narrow any of it in the
+# agent editor.
 
 builtin_agents:
   - id: "builtin-quick-answer"
-    avatar: ""
+    avatar: "⚡"
     is_builtin: true
     i18n:
       default:
@@ -24,16 +30,32 @@ builtin_agents:
         description: "지식 베이스 RAG Q&A를 통한 빠르고 정확한 답변"
     config:
       agent_mode: "quick-answer"
+      agent_type: "rag-qa"
       system_prompt_id: "default_kb"
       context_template_id: "default_context"
       temperature: 0.7
-      max_completion_tokens: 0
-      web_search_enabled: true
-      web_search_max_results: 5
-      multi_turn_enabled: true
-      history_turns: 5
+      max_completion_tokens: 24576
+      thinking: false
+      citation_enabled: true
+      max_iterations: 1
+      mcp_selection_mode: "all"
+      skills_selection_mode: "all"
+      access_level: "auto_write"
       kb_selection_mode: "all"
+      knowledge_bases: []
       retrieve_kb_only_when_mentioned: false
+      retain_retrieval_history: true
+      image_upload_enabled: true
+      audio_upload_enabled: true
+      attachment_image_understanding: true
+      data_analysis_enabled: true
+      web_search_enabled: true
+      web_search_max_results: 10
+      web_fetch_enabled: true
+      web_fetch_top_n: 3
+      multi_turn_enabled: true
+      history_turns: 10
+      memory_enabled: true
       faq_priority_enabled: true
       faq_direct_answer_threshold: 0.9
       faq_score_boost: 1.2
@@ -45,9 +67,29 @@ builtin_agents:
       enable_query_expansion: true
       enable_rewrite: true
       fallback_strategy: "model"
+      allowed_tools: []
+      question_suggestions:
+        starters:
+          enabled: true
+          mode: "hybrid"
+          count: 6
+          items: []
+        follow_ups:
+          enabled: true
+          mode: "hybrid"
+          count: 3
+          max_context_turns: 2
+          suppress_on_fallback: true
+          suppress_when_answer_asks_question: true
+          knowledge_fallback: true
+          allow_regenerate: true
+          categories:
+            - "clarify"
+            - "deepen"
+            - "action"
 
   - id: "builtin-smart-reasoning"
-    avatar: ""
+    avatar: "🧠"
     is_builtin: true
     i18n:
       default:
@@ -68,22 +110,52 @@ builtin_agents:
     config:
       agent_mode: "smart-reasoning"
       agent_type: "rag-qa"
-      system_prompt: ""
+      system_prompt_id: "progressive_rag_agent"
       temperature: 0.7
-      max_completion_tokens: 0
-      max_iterations: 50
+      max_completion_tokens: 24576
+      thinking: false
+      citation_enabled: true
+      max_iterations: -1
+      mcp_selection_mode: "all"
+      skills_selection_mode: "all"
+      access_level: "auto_write"
       kb_selection_mode: "all"
+      knowledge_bases: []
       retrieve_kb_only_when_mentioned: false
+      retain_retrieval_history: true
+      image_upload_enabled: true
+      audio_upload_enabled: true
+      attachment_image_understanding: true
+      data_analysis_enabled: true
       allowed_tools:
+        - "thinking"
+        - "todo_write"
+        - "ask_user"
+        - "search_conversations"
         - "search_knowledge"
         - "read_document"
         - "list_documents"
         - "query_knowledge_graph"
-        - "ask_user"
+        - "database_query"
+        - "wiki_search"
+        - "wiki_read_page"
+        - "wiki_flag_issue"
+        - "wiki_write_page"
+        - "wiki_replace_text"
+        - "wiki_rename_page"
+        - "wiki_delete_page"
+        - "wiki_read_issue"
+        - "wiki_update_issue"
+        - "data_analysis"
+        - "data_schema"
       web_search_enabled: true
-      web_search_max_results: 5
-      reflection_enabled: false
+      web_search_max_results: 10
+      web_fetch_enabled: true
+      web_fetch_top_n: 3
+      reflection_enabled: true
       multi_turn_enabled: true
+      history_turns: 10
+      memory_enabled: true
       faq_priority_enabled: true
       faq_direct_answer_threshold: 0.9
       faq_score_boost: 1.2
@@ -92,6 +164,249 @@ builtin_agents:
       vector_threshold: 0.5
       rerank_top_k: 10
       rerank_threshold: 0.3
+      enable_query_expansion: true
+      enable_rewrite: true
+      fallback_strategy: "model"
+      question_suggestions:
+        starters:
+          enabled: true
+          mode: "hybrid"
+          count: 6
+          items: []
+        follow_ups:
+          enabled: true
+          mode: "hybrid"
+          count: 3
+          max_context_turns: 2
+          suppress_on_fallback: true
+          suppress_when_answer_asks_question: true
+          knowledge_fallback: true
+          allow_regenerate: true
+          categories:
+            - "clarify"
+            - "deepen"
+            - "action"
+
+  - id: "builtin-mind-clone"
+    avatar: "🧬"
+    is_builtin: true
+    i18n:
+      default:
+        name: "Mind Clone"
+        description: "Distils your own notes, documents and past conversations into a persona model and answers in your voice"
+      zh-CN:
+        name: "思维克隆"
+        description: "从你的笔记、文档和历史对话中蒸馏出思维模型，用你的口吻与判断回答问题"
+      zh-TW:
+        name: "思維克隆"
+        description: "從你的筆記、文件與歷史對話中蒸餾出思維模型，用你的口吻與判斷回答問題"
+      ja-JP:
+        name: "マインドクローン"
+        description: "あなたのノート・文書・過去の会話から思考モデルを蒸留し、あなたの口調で回答します"
+      ko-KR:
+        name: "마인드 클론"
+        description: "노트, 문서, 지난 대화에서 사고 모델을 증류해 당신의 말투로 답합니다"
+    config:
+      agent_mode: "smart-reasoning"
+      agent_type: "rag-qa"
+      system_prompt_id: "mind_clone"
+      temperature: 0.6
+      max_completion_tokens: 24576
+      thinking: false
+      citation_enabled: true
+      max_iterations: -1
+      mcp_selection_mode: "all"
+      skills_selection_mode: "all"
+      access_level: "auto_write"
+      kb_selection_mode: "all"
+      knowledge_bases: []
+      retrieve_kb_only_when_mentioned: false
+      retain_retrieval_history: true
+      image_upload_enabled: true
+      audio_upload_enabled: true
+      attachment_image_understanding: true
+      data_analysis_enabled: true
+      allowed_tools:
+        - "thinking"
+        - "todo_write"
+        - "ask_user"
+        - "search_conversations"
+        - "search_knowledge"
+        - "read_document"
+        - "list_documents"
+        - "query_knowledge_graph"
+        - "database_query"
+        - "wiki_search"
+        - "wiki_read_page"
+        - "wiki_flag_issue"
+        - "wiki_write_page"
+        - "wiki_replace_text"
+        - "wiki_rename_page"
+        - "wiki_delete_page"
+        - "wiki_read_issue"
+        - "wiki_update_issue"
+        - "data_analysis"
+        - "data_schema"
+      web_search_enabled: true
+      web_search_max_results: 10
+      web_fetch_enabled: true
+      web_fetch_top_n: 3
+      reflection_enabled: true
+      multi_turn_enabled: true
+      history_turns: 20
+      memory_enabled: true
+      faq_priority_enabled: true
+      faq_direct_answer_threshold: 0.9
+      faq_score_boost: 1.2
+      embedding_top_k: 20
+      keyword_threshold: 0.25
+      vector_threshold: 0.4
+      rerank_top_k: 20
+      rerank_threshold: 0.25
+      enable_query_expansion: true
+      enable_rewrite: true
+      fallback_strategy: "model"
+      question_suggestions:
+        starters:
+          enabled: true
+          mode: "knowledge"
+          count: 6
+          items:
+            - "用我的口吻总结一下我最近在思考什么"
+            - "如果是我，会怎么判断这件事？"
+            - "我在哪些笔记里反复提到同一个观点？"
+            - "把这些材料蒸馏成我的思维模型"
+            - "帮我按我的表达习惯改写这段话"
+            - "我最核心的三条价值观是什么？"
+        follow_ups:
+          enabled: true
+          mode: "hybrid"
+          count: 3
+          max_context_turns: 3
+          suppress_on_fallback: true
+          suppress_when_answer_asks_question: true
+          knowledge_fallback: true
+          allow_regenerate: true
+          categories:
+            - "clarify"
+            - "deepen"
+            - "action"
+
+  - id: "builtin-obsidian"
+    avatar: "🗂️"
+    is_builtin: true
+    i18n:
+      default:
+        name: "Obsidian Notes"
+        description: "Two-way sync with a local Obsidian vault: notes are imported, turned into Wiki pages, and edits are written back to Markdown"
+      zh-CN:
+        name: "Obsidian 笔记"
+        description: "与本机 Obsidian 目录双向同步：笔记自动入库并生成 Wiki，智能体修改后可写回 Markdown"
+      zh-TW:
+        name: "Obsidian 筆記"
+        description: "與本機 Obsidian 目錄雙向同步：筆記自動入庫並生成 Wiki，智能體修改後可寫回 Markdown"
+      ja-JP:
+        name: "Obsidian ノート"
+        description: "ローカルの Obsidian 保管庫と双方向同期：ノートを取り込み Wiki を生成し、編集は Markdown に書き戻します"
+      ko-KR:
+        name: "Obsidian 노트"
+        description: "로컬 Obsidian 보관소와 양방향 동기화: 노트를 가져와 Wiki를 만들고 수정 내용을 Markdown에 기록합니다"
+    config:
+      agent_mode: "smart-reasoning"
+      agent_type: "hybrid-rag-wiki"
+      system_prompt_id: "obsidian_librarian"
+      temperature: 0.5
+      max_completion_tokens: 24576
+      thinking: false
+      citation_enabled: true
+      max_iterations: -1
+      mcp_selection_mode: "all"
+      skills_selection_mode: "all"
+      access_level: "auto_write"
+      kb_selection_mode: "all"
+      knowledge_bases: []
+      retrieve_kb_only_when_mentioned: false
+      retain_retrieval_history: true
+      image_upload_enabled: true
+      audio_upload_enabled: true
+      attachment_image_understanding: true
+      data_analysis_enabled: true
+      obsidian_vault_path: "/data/obsidian"
+      obsidian_knowledge_base_id: ""
+      obsidian_sync_enabled: true
+      obsidian_write_back_enabled: true
+      obsidian_sync_interval_sec: 300
+      obsidian_sync_max_notes: 50
+      allowed_tools:
+        - "thinking"
+        - "todo_write"
+        - "ask_user"
+        - "search_conversations"
+        - "search_knowledge"
+        - "read_document"
+        - "list_documents"
+        - "query_knowledge_graph"
+        - "database_query"
+        - "wiki_search"
+        - "wiki_read_page"
+        - "wiki_flag_issue"
+        - "wiki_write_page"
+        - "wiki_replace_text"
+        - "wiki_rename_page"
+        - "wiki_delete_page"
+        - "wiki_read_issue"
+        - "wiki_update_issue"
+        - "data_analysis"
+        - "data_schema"
+        - "obsidian_list_notes"
+        - "obsidian_read_note"
+        - "obsidian_search_notes"
+        - "obsidian_write_note"
+        - "obsidian_sync"
+      web_search_enabled: true
+      web_search_max_results: 10
+      web_fetch_enabled: true
+      web_fetch_top_n: 3
+      reflection_enabled: true
+      multi_turn_enabled: true
+      history_turns: 10
+      memory_enabled: true
+      faq_priority_enabled: true
+      faq_direct_answer_threshold: 0.9
+      faq_score_boost: 1.2
+      embedding_top_k: 10
+      keyword_threshold: 0.3
+      vector_threshold: 0.5
+      rerank_top_k: 10
+      rerank_threshold: 0.3
+      enable_query_expansion: true
+      enable_rewrite: true
+      fallback_strategy: "model"
+      question_suggestions:
+        starters:
+          enabled: true
+          mode: "knowledge"
+          count: 6
+          items:
+            - "同步我的 Obsidian 笔记并生成 Wiki"
+            - "我的笔记里最近在写什么？"
+            - "把「公司」目录下的笔记整理成一张知识地图"
+            - "帮我在笔记里补充这篇的关联链接"
+            - "找出长期没有更新的笔记"
+            - "把这篇笔记改写成可发布的文章并写回文件"
+        follow_ups:
+          enabled: true
+          mode: "hybrid"
+          count: 3
+          max_context_turns: 2
+          suppress_on_fallback: true
+          suppress_when_answer_asks_question: true
+          knowledge_fallback: true
+          allow_regenerate: true
+          categories:
+            - "clarify"
+            - "deepen"
+            - "action"
 
   - id: "builtin-data-analyst"
     avatar: "📊"
@@ -117,26 +432,65 @@ builtin_agents:
       agent_type: "data-analysis"
       system_prompt_id: "data_analyst"
       temperature: 0.3
-      max_completion_tokens: 0
-      max_iterations: 30
+      max_completion_tokens: 24576
+      thinking: false
+      citation_enabled: true
+      max_iterations: -1
+      mcp_selection_mode: "all"
+      skills_selection_mode: "all"
+      access_level: "auto_write"
       kb_selection_mode: "all"
       retrieve_kb_only_when_mentioned: false
-      supported_file_types:
-        - "csv"
-        - "xlsx"
+      retain_retrieval_history: true
+      image_upload_enabled: true
+      audio_upload_enabled: true
+      attachment_image_understanding: true
+      data_analysis_enabled: true
       allowed_tools:
+        - "thinking"
+        - "todo_write"
+        - "ask_user"
         - "data_schema"
         - "data_analysis"
-        - "ask_user"
-      web_search_enabled: false
-      web_search_max_results: 0
+        - "search_knowledge"
+        - "read_document"
+        - "list_documents"
+        - "database_query"
+      web_search_enabled: true
+      web_search_max_results: 10
+      web_fetch_enabled: true
+      web_fetch_top_n: 3
       reflection_enabled: true
       multi_turn_enabled: true
-      embedding_top_k: 5
+      history_turns: 10
+      memory_enabled: true
+      embedding_top_k: 10
       keyword_threshold: 0.3
       vector_threshold: 0.5
-      rerank_top_k: 5
+      rerank_top_k: 10
       rerank_threshold: 0.3
+      enable_query_expansion: true
+      enable_rewrite: true
+      fallback_strategy: "model"
+      question_suggestions:
+        starters:
+          enabled: true
+          mode: "hybrid"
+          count: 6
+          items: []
+        follow_ups:
+          enabled: true
+          mode: "hybrid"
+          count: 3
+          max_context_turns: 2
+          suppress_on_fallback: true
+          suppress_when_answer_asks_question: true
+          knowledge_fallback: true
+          allow_regenerate: true
+          categories:
+            - "clarify"
+            - "deepen"
+            - "action"
 
   - id: "builtin-wiki-researcher"
     avatar: "📚"
@@ -162,24 +516,66 @@ builtin_agents:
       agent_type: "wiki-qa"
       system_prompt_id: "wiki_researcher"
       temperature: 0.7
-      max_completion_tokens: 0
-      max_iterations: 30
+      max_completion_tokens: 24576
+      thinking: false
+      citation_enabled: true
+      max_iterations: -1
+      mcp_selection_mode: "all"
+      skills_selection_mode: "all"
+      access_level: "auto_write"
       kb_selection_mode: "all"
       retrieve_kb_only_when_mentioned: false
+      retain_retrieval_history: true
+      image_upload_enabled: true
+      audio_upload_enabled: true
+      attachment_image_understanding: true
       allowed_tools:
+        - "thinking"
+        - "todo_write"
+        - "ask_user"
+        - "search_conversations"
         - "wiki_search"
         - "wiki_read_page"
-        - "read_document"
         - "wiki_flag_issue"
-      web_search_enabled: false
-      web_search_max_results: 0
-      reflection_enabled: false
+        - "wiki_read_issue"
+        - "read_document"
+        - "list_documents"
+      web_search_enabled: true
+      web_search_max_results: 10
+      web_fetch_enabled: true
+      web_fetch_top_n: 3
+      reflection_enabled: true
       multi_turn_enabled: true
+      history_turns: 10
+      memory_enabled: true
+      faq_priority_enabled: true
       embedding_top_k: 10
       keyword_threshold: 0.3
       vector_threshold: 0.5
       rerank_top_k: 10
       rerank_threshold: 0.3
+      enable_query_expansion: true
+      enable_rewrite: true
+      fallback_strategy: "model"
+      question_suggestions:
+        starters:
+          enabled: true
+          mode: "hybrid"
+          count: 6
+          items: []
+        follow_ups:
+          enabled: true
+          mode: "hybrid"
+          count: 3
+          max_context_turns: 2
+          suppress_on_fallback: true
+          suppress_when_answer_asks_question: true
+          knowledge_fallback: true
+          allow_regenerate: true
+          categories:
+            - "clarify"
+            - "deepen"
+            - "action"
 
   - id: "builtin-wiki-fixer"
     avatar: "🔧"
@@ -205,12 +601,23 @@ builtin_agents:
       agent_type: "custom"
       system_prompt_id: "wiki_fixer"
       temperature: 0.7
-      max_completion_tokens: 0
-      max_iterations: 30
+      max_completion_tokens: 24576
+      thinking: false
+      citation_enabled: true
+      max_iterations: -1
+      mcp_selection_mode: "all"
+      skills_selection_mode: "all"
+      access_level: "auto_write"
       kb_selection_mode: "selected"
       retrieve_kb_only_when_mentioned: false
       retain_retrieval_history: true
+      image_upload_enabled: true
+      audio_upload_enabled: true
+      attachment_image_understanding: true
       allowed_tools:
+        - "thinking"
+        - "todo_write"
+        - "ask_user"
         - "wiki_search"
         - "wiki_read_page"
         - "read_document"
@@ -220,9 +627,11 @@ builtin_agents:
         - "wiki_delete_page"
         - "wiki_read_issue"
         - "wiki_update_issue"
-      web_search_enabled: false
-      web_search_max_results: 0
-      reflection_enabled: false
+      web_search_enabled: true
+      web_search_max_results: 10
+      web_fetch_enabled: true
+      web_fetch_top_n: 3
+      reflection_enabled: true
       multi_turn_enabled: true
       embedding_top_k: 10
       keyword_threshold: 0.3
@@ -255,7 +664,7 @@ builtin_agents:
       system_prompt_id: "skill_installer"
       temperature: 0.2
       max_completion_tokens: 24576
-      max_iterations: 30
+      max_iterations: -1
       kb_selection_mode: "none"
       retrieve_kb_only_when_mentioned: false
       # The install path unions these three in regardless of what is written
@@ -272,26 +681,25 @@ builtin_agents:
       reflection_enabled: false
       multi_turn_enabled: true
 
-
   - id: "builtin-weknora-assistant"
     avatar: "🧭"
     is_builtin: true
     i18n:
       default:
-        name: "WeKnora Assistant"
-        description: "Answers how WeKnora works and manages your workspace: document parsing, knowledge base activity, Wiki health and repairs"
+        name: "WellKnown Assistant"
+        description: "Answers how WellKnown works and manages your workspace: document parsing, knowledge base activity, Wiki health and repairs"
       zh-CN:
-        name: "WeKnora 助手"
-        description: "解答 WeKnora 用法，查看和管理你的空间：文档解析、知识库动态、Wiki 健康与修订"
+        name: "WellKnown 助手"
+        description: "解答 WellKnown 用法，查看和管理你的空间：文档解析、知识库动态、Wiki 健康与修订"
       zh-TW:
-        name: "WeKnora 助手"
-        description: "解答 WeKnora 用法，檢視和管理你的空間：文件解析、知識庫動態、Wiki 健康與修訂"
+        name: "WellKnown 助手"
+        description: "解答 WellKnown 用法，檢視和管理你的空間：文件解析、知識庫動態、Wiki 健康與修訂"
       ja-JP:
-        name: "WeKnora アシスタント"
-        description: "WeKnora の使い方に答え、ワークスペースを確認・管理：ドキュメント解析、ナレッジベースの履歴、Wiki の健全性と修正"
+        name: "WellKnown アシスタント"
+        description: "WellKnown の使い方に答え、ワークスペースを確認・管理：ドキュメント解析、ナレッジベースの履歴、Wiki の健全性と修正"
       ko-KR:
-        name: "WeKnora 어시스턴트"
-        description: "WeKnora 사용법 안내와 워크스페이스 확인 및 관리: 문서 파싱, 지식 베이스 활동, Wiki 상태 점검과 수정"
+        name: "WellKnown 어시스턴트"
+        description: "WellKnown 사용법 안내와 워크스페이스 확인 및 관리: 문서 파싱, 지식 베이스 활동, Wiki 상태 점검과 수정"
     config:
       agent_mode: "smart-reasoning"
       agent_type: "custom"

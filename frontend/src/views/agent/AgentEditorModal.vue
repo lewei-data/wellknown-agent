@@ -1696,6 +1696,77 @@
             </div>
           </div>
         </div>
+
+        <!-- Obsidian 目录双向同步 -->
+        <div class="settings-group obsidian-settings">
+          <div class="setting-row obsidian-header-row">
+            <div class="setting-info">
+              <label>{{ $t('agentEditor.obsidian.title') }}</label>
+              <p class="desc">{{ $t('agentEditor.obsidian.description') }}</p>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <label>{{ $t('agentEditor.obsidian.vaultPath') }}</label>
+              <p class="desc">{{ $t('agentEditor.obsidian.vaultPathDesc') }}</p>
+            </div>
+            <div class="setting-control">
+              <t-input v-model="formData.config.obsidian_vault_path" placeholder="/data/obsidian"
+                clearable />
+            </div>
+          </div>
+
+          <template v-if="formData.config.obsidian_vault_path">
+            <div class="setting-row">
+              <div class="setting-info">
+                <label>{{ $t('agentEditor.obsidian.knowledgeBase') }}</label>
+                <p class="desc">{{ $t('agentEditor.obsidian.knowledgeBaseDesc') }}</p>
+              </div>
+              <div class="setting-control">
+                <t-select v-model="formData.config.obsidian_knowledge_base_id" clearable filterable
+                  :placeholder="$t('agentEditor.obsidian.knowledgeBase')">
+                  <t-option v-for="kb in kbOptions" :key="kb.value" :value="kb.value" :label="kb.label" />
+                </t-select>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <label>{{ $t('agentEditor.obsidian.syncEnabled') }}</label>
+                <p class="desc">{{ $t('agentEditor.obsidian.syncEnabledDesc') }}</p>
+              </div>
+              <div class="setting-control">
+                <t-switch v-model="formData.config.obsidian_sync_enabled" />
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <label>{{ $t('agentEditor.obsidian.writeBackEnabled') }}</label>
+                <p class="desc">{{ $t('agentEditor.obsidian.writeBackEnabledDesc') }}</p>
+              </div>
+              <div class="setting-control">
+                <t-switch v-model="formData.config.obsidian_write_back_enabled" />
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <label>{{ $t('agentEditor.obsidian.interval') }}</label>
+                <p class="desc">{{ $t('agentEditor.obsidian.intervalDesc') }}</p>
+              </div>
+              <div class="setting-control">
+                <t-input-number v-model="formData.config.obsidian_sync_interval_sec" :min="30"
+                  :max="86400" :step="30" theme="normal" />
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <p class="desc obsidian-hint">{{ $t('agentEditor.obsidian.hint') }}</p>
+            </div>
+          </template>
+        </div>
       </div>
 
       <!-- 检索策略（仅普通模式且有知识库能力时显示；Agent 模式的 search_knowledge
@@ -2567,6 +2638,11 @@ const toolTexts = computed<Record<string, ToolText>>(() => ({
   wiki_update_issue: { label: t('agentEditor.tools.wikiUpdateIssue'), description: t('agentEditor.tools.wikiUpdateIssueDesc') },
   data_analysis: { label: t('agentEditor.tools.dataAnalysis'), description: t('agentEditor.tools.dataAnalysisDesc') },
   data_schema: { label: t('agentEditor.tools.dataSchema'), description: t('agentEditor.tools.dataSchemaDesc') },
+  obsidian_sync: { label: t('agentEditor.tools.obsidianSync'), description: t('agentEditor.tools.obsidianSyncDesc') },
+  obsidian_list_notes: { label: t('agentEditor.tools.obsidianListNotes'), description: t('agentEditor.tools.obsidianListNotesDesc') },
+  obsidian_read_note: { label: t('agentEditor.tools.obsidianReadNote'), description: t('agentEditor.tools.obsidianReadNoteDesc') },
+  obsidian_search_notes: { label: t('agentEditor.tools.obsidianSearchNotes'), description: t('agentEditor.tools.obsidianSearchNotesDesc') },
+  obsidian_write_note: { label: t('agentEditor.tools.obsidianWriteNote'), description: t('agentEditor.tools.obsidianWriteNoteDesc') },
 }));
 
 // 工具分组元信息
@@ -2577,6 +2653,7 @@ const toolGroups = computed(() => [
   { key: 'wiki_edit', label: t('agentEditor.tools.groupWikiEdit') },
   { key: 'wiki_issue', label: t('agentEditor.tools.groupWikiIssue') },
   { key: 'data', label: t('agentEditor.tools.groupData') },
+  { key: 'obsidian', label: t('agentEditor.tools.groupObsidian') },
 ]);
 
 // 知识库分组：我的 vs 共享的
@@ -2964,6 +3041,12 @@ const defaultFormData = {
     supported_file_types: [] as string[],
     // 数据分析阶段开关（默认关闭，避免在普通问答上多一次 LLM 调用生成 SQL）
     data_analysis_enabled: false,
+    // Obsidian 目录双向同步（仅指向本机目录的智能体使用）
+    obsidian_vault_path: '',
+    obsidian_knowledge_base_id: '',
+    obsidian_sync_enabled: false,
+    obsidian_write_back_enabled: false,
+    obsidian_sync_interval_sec: 300,
     // FAQ 策略设置
     faq_priority_enabled: true, // 是否启用 FAQ 优先策略
     faq_direct_answer_threshold: 0.9, // FAQ 直接回答阈值（相似度高于此值直接使用 FAQ 答案）
@@ -3700,6 +3783,12 @@ watch(() => props.visible, async (val) => {
       // 长期记忆：后端用 omitempty，跟随空间设置的智能体不带这个字段。
       // 不补成 true 的话开关会显示为"关"，用户随手一存就真的把记忆关了。
       if (agentData.config.memory_enabled == null) agentData.config.memory_enabled = true;
+      // Obsidian 目录同步字段：旧数据缺省时补成"未启用"，避免表单出现 undefined。
+      if (agentData.config.obsidian_vault_path == null) agentData.config.obsidian_vault_path = '';
+      if (agentData.config.obsidian_knowledge_base_id == null) agentData.config.obsidian_knowledge_base_id = '';
+      if (agentData.config.obsidian_sync_enabled == null) agentData.config.obsidian_sync_enabled = false;
+      if (agentData.config.obsidian_write_back_enabled == null) agentData.config.obsidian_write_back_enabled = false;
+      if (!agentData.config.obsidian_sync_interval_sec) agentData.config.obsidian_sync_interval_sec = 300;
 
       // 兼容旧数据：如果没有 agent_mode 字段，根据 allowed_tools 推断
       if (!agentData.config.agent_mode) {

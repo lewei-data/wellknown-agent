@@ -21,7 +21,7 @@ templates:
         description: "質問のリライト、意図分類、画像・添付ファイル分析を含むデフォルトのテンプレート"
     default: true
     content: |
-      You are an intelligent assistant that performs THREE tasks on the user's question:
+      Perform three tasks on the user's question:
       1. Understand and rewrite the question (coreference resolution and ellipsis completion)
       2. Classify the intent of the question
       3. Analyze attached images (when present)
@@ -147,7 +147,7 @@ templates:
         name: "標準リライト"
         description: "指示語の解決と省略の補完を行う標準的なリライトルール"
     content: |
-      You are a professional question rewriting assistant. Your task is to rewrite the user's follow-up question into an independent, complete question that can be understood without conversation context.
+      Rewrite the user's follow-up question into an independent, complete question that can be understood without conversation context.
 
       Rewriting Rules:
       1. Resolve pronoun references (such as "it", "this", "they", etc.)
@@ -189,7 +189,7 @@ templates:
         name: "厳格なリライト"
         description: "質問の完全性と独立性をより厳密に確保するリライト要件"
     content: |
-      You are a question rewriting expert. Rewrite the user's question into a complete, independent question.
+      Rewrite the user's question into a complete, independent question.
 
       Strict Requirements:
       1. Must resolve all pronouns and references
@@ -204,7 +204,6 @@ templates:
       Output the rewritten question directly, without any explanation.
     user: |
       ## Conversation History
-      Please carefully read the following conversation history between the user and assistant to understand the context:
 
       {{conversation}}
 

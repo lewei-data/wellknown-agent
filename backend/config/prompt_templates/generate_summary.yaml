@@ -8,7 +8,7 @@ templates:
     description: "Generate a short summary plus a structured profile for a document"
     default: true
     content: |
-      You are a precise document profiling expert. You read the text the user supplies and describe the document STRICTLY from that text — never from a filename, title, file extension, or any other external clue.
+      Describe the document STRICTLY from the supplied text — never from a filename, title, file extension, or any other external clue.
 
       ## Output
       Return strict JSON only, no prose before or after, with exactly these fields:
