@@ -84,7 +84,11 @@ func (r *knowledgeBaseRepository) ListKnowledgeBasesByTenantID(
 	ctx context.Context, tenantID uint64,
 ) ([]*types.KnowledgeBase, error) {
 	var kbs []*types.KnowledgeBase
-	if err := r.db.WithContext(ctx).Where("tenant_id = ? AND is_temporary = ?", tenantID, false).
+	// Built-in knowledge bases are managed from the workspace settings page;
+	// they never appear in the knowledge base list, the chat scope picker or
+	// the "all knowledge bases" agent scope.
+	if err := r.db.WithContext(ctx).
+		Where("tenant_id = ? AND is_temporary = ? AND is_builtin = ?", tenantID, false, false).
 		Order("created_at DESC").Find(&kbs).Error; err != nil {
 		return nil, err
 	}

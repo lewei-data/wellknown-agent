@@ -11,6 +11,13 @@
             <div class="header-actions" :class="{ 'header-actions-lite': authStore.isLiteMode }" style="--wails-draggable: no-drag">
               <ResourceListToolbar v-if="authStore.isLiteMode" hide-scopes v-model="spaceSelection" v-model:query="keyword" />
               <ResourceSortControl v-model="selectedResourceSort" />
+              <t-tooltip v-if="authStore.hasRole('admin')" :content="$t('builtinKnowledge.entryTooltip')" placement="bottom">
+                <t-button variant="outline" theme="default" size="small" class="builtin-entry-btn"
+                  style="--wails-draggable: no-drag" @click="openBuiltinKnowledgeSettings">
+                  <template #icon><t-icon name="book" size="16px" /></template>
+                  {{ $t('builtinKnowledge.entry') }}
+                </t-button>
+              </t-tooltip>
               <t-tooltip v-if="authStore.hasRole('contributor')" :content="$t('knowledgeList.create')" placement="bottom">
                  <t-button variant="text" theme="default" size="small" class="header-action-btn"
                    data-guide="kb-list-create" style="--wails-draggable: no-drag" @click="handleCreateKnowledgeBase">
@@ -750,6 +757,12 @@ import {
 
 const router = useRouter()
 const route = useRoute()
+
+// Built-in knowledge bases are managed from workspace settings; this entry
+// keeps them one click away without mixing them into the user's own list.
+function openBuiltinKnowledgeSettings() {
+  router.push({ path: '/platform/settings', query: { section: 'builtinKnowledge' } })
+}
 const uiStore = useUIStore()
 const authStore = useAuthStore()
 const { loaded: modelsReadyLoaded, isReadyForDocumentKb } = useTenantModelReadiness()

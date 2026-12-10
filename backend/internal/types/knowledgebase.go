@@ -58,6 +58,13 @@ type KnowledgeBase struct {
 	Type string `yaml:"type"                    json:"type"                    gorm:"type:varchar(32);default:'document'" enums:"document,faq,wiki" extensions:"x-agent"`
 	// Whether this knowledge base is temporary (ephemeral) and should be hidden from UI
 	IsTemporary bool `yaml:"is_temporary"            json:"is_temporary"            gorm:"default:false"`
+	// Whether this knowledge base is a built-in one seeded by the platform.
+	// Built-in bases are hidden from the knowledge base list and managed from
+	// the workspace settings page instead.
+	IsBuiltin bool `yaml:"is_builtin"              json:"is_builtin"              gorm:"column:is_builtin;default:false" extensions:"x-agent-response"`
+	// BuiltinSlug is the registry key of a built-in knowledge base. Empty for
+	// user-created bases.
+	BuiltinSlug string `yaml:"builtin_slug"            json:"builtin_slug,omitempty"  gorm:"column:builtin_slug;type:varchar(64)" extensions:"x-agent-response"`
 	// Description of the knowledge base
 	Description string `yaml:"description"             json:"description" extensions:"x-agent"`
 	// Workspace ID

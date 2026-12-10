@@ -988,6 +988,12 @@ func (s *knowledgeBaseService) DeleteKnowledgeBase(ctx context.Context, id strin
 		storageProviderSnapshot  string
 	)
 	if kb != nil {
+		// Built-in knowledge bases are part of the platform, not user data:
+		// deleting one would silently break the workspace scope and cannot be
+		// undone from the UI.
+		if kb.IsBuiltin {
+			return errors.New("built-in knowledge bases cannot be deleted; turn the entry off in settings instead")
+		}
 		vectorStoreIDSnapshot = kb.VectorStoreID
 		storageBackendIDSnapshot = kb.StorageBackendID
 		storageProviderSnapshot = kb.GetStorageProvider()

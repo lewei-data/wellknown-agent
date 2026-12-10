@@ -441,6 +441,43 @@ func (s *sessionService) resolveKnowledgeBasesFromAgent(
 	}
 }
 
+// withBuiltinKnowledgeBaseIDs appends the workspace's enabled built-in
+// knowledge bases to the requested scope, keeping the order stable and
+// de-duplicating by ID.
+func (s *sessionService) withBuiltinKnowledgeBaseIDs(
+	ctx context.Context, tenantID uint64, ids []string,
+) []string {
+	if s.builtinKnowledge == nil || tenantID == 0 {
+		return ids
+	}
+	scopeCtx := types.WithExecutionTenant(ctx, tenantID)
+	enabled, err := s.builtinKnowledge.EnabledKnowledgeBaseIDs(scopeCtx, tenantID)
+	if err != nil {
+		logger.Warnf(ctx, "Failed to load built-in knowledge bases: %v", err)
+		return ids
+	}
+	if len(enabled) == 0 {
+		return ids
+	}
+	seen := make(map[string]bool, len(ids)+len(enabled))
+	out := make([]string, 0, len(ids)+len(enabled))
+	for _, id := range ids {
+		if id == "" || seen[id] {
+			continue
+		}
+		seen[id] = true
+		out = append(out, id)
+	}
+	for _, id := range enabled {
+		if id == "" || seen[id] {
+			continue
+		}
+		seen[id] = true
+		out = append(out, id)
+	}
+	return out
+}
+
 // buildSearchTargets computes the unified search targets from knowledgeBaseIDs and knowledgeIDs.
 // tenantID is the retrieval scope: session.TenantID or effective tenant from shared agent (set by handler).
 // This is called once at the request entry point to avoid repeated queries later in the pipeline.
@@ -457,6 +494,10 @@ func (s *sessionService) buildSearchTargets(
 	caller := types.CallerFromContext(ctx)
 	var targets types.SearchTargets
 	tagIDsByKB := mergeTagScopesByKB(tagScopes)
+	// Built-in knowledge bases the workspace enabled join every retrieval
+	// scope: they stay invisible in the knowledge base list, but chat and
+	// every sub-agent tool can search them.
+	knowledgeBaseIDs = s.withBuiltinKnowledgeBaseIDs(ctx, tenantID, knowledgeBaseIDs)
 
 	// Build a map from KB ID to TenantID for all KBs we need to process
 	kbTenantMap := make(map[string]uint64)

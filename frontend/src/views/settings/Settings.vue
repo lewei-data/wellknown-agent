@@ -111,6 +111,11 @@
           <DefaultSettings />
         </div>
 
+        <!-- 内置知识库（平台预置，空间级开关） -->
+        <div v-if="currentSection === 'builtinKnowledge'" class="section">
+          <BuiltinKnowledgeSettings />
+        </div>
+
         <!-- 长期记忆（空间级开关） -->
         <div v-if="currentSection === 'memory'" class="section">
           <MemoryWorkspaceSettings />
@@ -229,6 +234,7 @@ import ModelCatalog from '../system/ModelCatalog.vue'
 import OllamaSettings from './OllamaSettings.vue'
 import WebSearchSettings from './WebSearchSettings.vue'
 import ChatHistorySettings from './ChatHistorySettings.vue'
+import BuiltinKnowledgeSettings from './BuiltinKnowledgeSettings.vue'
 import MemorySettings from './MemorySettings.vue'
 import EnvVarSettings from './EnvVarSettings.vue'
 import CredentialVaultSettings from './CredentialVaultSettings.vue'
@@ -379,6 +385,7 @@ const navItems = computed(() => {
     { key: 'websearch', icon: 'search', label: t('settings.webSearchConfig') },
     { key: 'chathistory', icon: 'chat', label: t('chatHistorySettings.title') },
     { key: 'defaults', icon: 'setting-1', label: t('defaultSettings.title') },
+    { key: 'builtinKnowledge', icon: 'book', label: t('builtinKnowledge.title') },
     { key: 'memory', icon: 'bulletpoint', label: t('memoryWorkspaceSettings.title') },
     { key: 'vectorstore', icon: 'data-base', label: t('settings.vectorStoreEngine') },
     { key: 'parser', icon: 'file-search', label: t('settings.parserEngine') },
@@ -424,7 +431,7 @@ const navGroups = computed<NavGroup[]>(() => {
     {
       key: 'workspace',
       label: t('settings.navGroups.workspace'),
-      items: pickItems(['tenant', 'members', 'defaults', 'chathistory', 'memory']),
+      items: pickItems(['tenant', 'members', 'defaults', 'builtinKnowledge', 'chathistory', 'memory']),
     },
     {
       key: 'models_runtime',
