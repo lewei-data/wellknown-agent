@@ -136,6 +136,8 @@ func tenantHasProviderConfig(sec *types.StorageEngineConfig, provider string) bo
 	switch strings.ToLower(strings.TrimSpace(provider)) {
 	case "local":
 		return sec.Local != nil
+	case "sefs":
+		return sec.SEFS != nil
 	case "minio":
 		return sec.MinIO != nil
 	case "cos":

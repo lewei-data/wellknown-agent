@@ -161,11 +161,16 @@ func (s *resourceCatalog) ResolveStorageBinding(
 
 func resourceMatchesBackend(physical string, backend *types.StorageBackend) bool {
 	u, err := url.Parse(physical)
-	if err != nil || u.Scheme != backend.Provider || u.RawQuery != "" || u.Fragment != "" {
+	scheme := backend.Provider
+	if scheme == "sefs" {
+		// SEFS reuses the local file driver, so its physical paths carry local://.
+		scheme = "local"
+	}
+	if err != nil || u.Scheme != scheme || u.RawQuery != "" || u.Fragment != "" {
 		return false
 	}
-	if backend.Provider == "local" {
-		// local:// paths omit the root/prefix, so different local roots are ambiguous.
+	if backend.Provider == "local" || backend.Provider == "sefs" {
+		// local:// paths omit the root/prefix, so different roots are ambiguous.
 		return true
 	}
 	if u.Host != backend.Config.BucketName &&
@@ -182,7 +187,7 @@ func resourceMatchesBackend(physical string, backend *types.StorageBackend) bool
 
 func resourceBackendLocation(backend *types.StorageBackend) string {
 	c := backend.Config
-	if backend.Provider != "local" {
+	if backend.Provider != "local" && backend.Provider != "sefs" {
 		// Object paths already include the key prefix; it does not affect reads.
 		c.PathPrefix = ""
 	}

@@ -518,8 +518,9 @@ func (c *ParserEngineConfig) Scan(value interface{}) error {
 // StorageEngineConfig holds tenant-level storage engine parameters for Local, MinIO, COS, TOS, S3, OSS, KS3, and OBS.
 // Knowledge bases select which provider to use; parameters are read from here.
 type StorageEngineConfig struct {
-	DefaultProvider string             `json:"default_provider"` // "local", "minio", "cos", "tos", "s3", "oss", "ks3", "obs"
+	DefaultProvider string             `json:"default_provider"` // "local", "sefs", "minio", "cos", "tos", "s3", "oss", "ks3", "obs"
 	Local           *LocalEngineConfig `json:"local,omitempty"`
+	SEFS            *SEFSEngineConfig  `json:"sefs,omitempty"`
 	MinIO           *MinIOEngineConfig `json:"minio,omitempty"`
 	COS             *COSEngineConfig   `json:"cos,omitempty"`
 	TOS             *TOSEngineConfig   `json:"tos,omitempty"`
@@ -531,6 +532,14 @@ type StorageEngineConfig struct {
 
 // LocalEngineConfig is for local file system storage (single-machine deployment only).
 type LocalEngineConfig struct {
+	PathPrefix string `json:"path_prefix"`
+}
+
+// SEFSEngineConfig is for the SEFS shared file system: a POSIX mount that is
+// visible to both the app and the crawler/index jobs. Root must be an absolute
+// mount point (e.g. /mnt/sefs/wellknown); all files live under root/path_prefix.
+type SEFSEngineConfig struct {
+	Root       string `json:"root"`
 	PathPrefix string `json:"path_prefix"`
 }
 

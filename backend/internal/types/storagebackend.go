@@ -99,6 +99,7 @@ type StorageBackendConfig struct {
 	SecretAccessKey string `json:"secret_access_key,omitempty"`
 	BucketName      string `json:"bucket_name,omitempty"`
 	PathPrefix      string `json:"path_prefix,omitempty"`
+	Root            string `json:"root,omitempty"`
 	AppID           string `json:"app_id,omitempty"`
 	UseSSL          bool   `json:"use_ssl,omitempty"`
 	ForcePathStyle  bool   `json:"force_path_style,omitempty"`
@@ -179,6 +180,18 @@ func (c StorageBackendConfig) ValidateForProvider(provider string) error {
 	switch provider {
 	case "local":
 		return nil
+	case "sefs":
+		root := strings.TrimSpace(c.Root)
+		if root == "" {
+			return errors.NewValidationError("root is required")
+		}
+		if !path.IsAbs(root) {
+			return errors.NewValidationError("root must be an absolute mount path")
+		}
+		if path.Clean(root) == ".." || strings.Contains(path.Clean(root), "/../") {
+			return errors.NewValidationError("root must not contain parent traversal")
+		}
+		return nil
 	case "minio":
 		if c.Mode == "" {
 			c.Mode = "remote"
@@ -215,7 +228,7 @@ func (c StorageBackendConfig) LocationKey(provider string) string {
 	if provider == "minio" && mode == "" {
 		mode = "remote"
 	}
-	return strings.Join([]string{provider, mode, strings.TrimSpace(c.Endpoint), strings.TrimSpace(c.Region), strings.TrimSpace(c.BucketName), strings.Trim(strings.TrimSpace(c.PathPrefix), "/")}, "|")
+	return strings.Join([]string{provider, mode, strings.TrimSpace(c.Endpoint), strings.TrimSpace(c.Region), strings.TrimSpace(c.BucketName), strings.Trim(strings.TrimSpace(c.PathPrefix), "/"), strings.Trim(strings.TrimSpace(c.Root), "/")}, "|")
 }
 
 // ToStorageEngineConfig adapts the instance model to the existing provider
@@ -226,6 +239,8 @@ func (b StorageBackend) ToStorageEngineConfig() *StorageEngineConfig {
 	switch b.Provider {
 	case "local":
 		result.Local = &LocalEngineConfig{PathPrefix: c.PathPrefix}
+	case "sefs":
+		result.SEFS = &SEFSEngineConfig{Root: c.Root, PathPrefix: c.PathPrefix}
 	case "minio":
 		mode := c.Mode
 		if mode == "" {

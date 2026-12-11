@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -213,10 +214,27 @@ func (s *StorageBackendService) Test(ctx context.Context, backend *types.Storage
 			return fmt.Errorf("create local storage directory: %w", err)
 		}
 	}
+	if backend.Provider == "sefs" {
+		root := strings.TrimSpace(backend.Config.Root)
+		if !filepath.IsAbs(root) {
+			return fmt.Errorf("sefs root must be an absolute mount path")
+		}
+		safeDir, err := secutils.SafeJoinUnderBase(root, backend.Config.PathPrefix)
+		if err != nil {
+			return err
+		}
+		info, err := os.Stat(root)
+		if err != nil || !info.IsDir() {
+			return fmt.Errorf("sefs root %s is not a mounted directory", root)
+		}
+		if err := os.MkdirAll(safeDir, 0o755); err != nil {
+			return fmt.Errorf("create sefs storage directory: %w", err)
+		}
+	}
 	c := backend.Config
 	switch backend.Provider {
-	case "local":
-		fileService, _, err := filesvc.NewFileServiceFromStorageConfig("local", backend.ToStorageEngineConfig(), "")
+	case "local", "sefs":
+		fileService, _, err := filesvc.NewFileServiceFromStorageConfig(backend.Provider, backend.ToStorageEngineConfig(), "")
 		if err != nil {
 			return err
 		}
@@ -360,7 +378,7 @@ func (s *StorageBackendService) ResolveFileService(ctx context.Context, tenant *
 }
 
 func validateStorageBackendEndpoint(backend *types.StorageBackend) error {
-	if backend.Provider == "local" || (backend.Provider == "minio" && backend.Config.Mode == "docker") {
+	if backend.Provider == "local" || backend.Provider == "sefs" || (backend.Provider == "minio" && backend.Config.Mode == "docker") {
 		return nil
 	}
 	endpoint := strings.TrimSpace(backend.Config.Endpoint)

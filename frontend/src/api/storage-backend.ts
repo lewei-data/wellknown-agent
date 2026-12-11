@@ -8,6 +8,8 @@ export interface StorageBackendConfig {
   secret_access_key?: string
   bucket_name?: string
   path_prefix?: string
+  /** SEFS 共享文件系统挂载根目录（绝对路径），仅 provider=sefs 使用。 */
+  root?: string
   app_id?: string
   use_ssl?: boolean
   force_path_style?: boolean

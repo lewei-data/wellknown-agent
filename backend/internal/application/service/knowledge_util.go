@@ -223,7 +223,7 @@ func (s *knowledgeService) buildStorageConfig(ctx context.Context, kb *types.Kno
 		hasKBFull = sc.SecretID != "" && sc.BucketName != ""
 	case "minio":
 		hasKBFull = sc.BucketName != ""
-	case "local", "tos", "s3", "oss", "ks3", "obs":
+	case "local", "sefs", "tos", "s3", "oss", "ks3", "obs":
 		hasKBFull = false
 	}
 
@@ -259,6 +259,10 @@ func (s *knowledgeService) buildStorageConfig(ctx context.Context, kb *types.Kno
 		case "local":
 			if sec.Local != nil {
 				out.PathPrefix = sec.Local.PathPrefix
+			}
+		case "sefs":
+			if sec.SEFS != nil {
+				out.PathPrefix = sec.SEFS.PathPrefix
 			}
 		case "minio":
 			if sec.MinIO != nil {

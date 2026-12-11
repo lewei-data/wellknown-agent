@@ -157,6 +157,11 @@
 
         <section class="setting-drawer__section">
           <h4 class="setting-drawer__section-title">{{ t('settings.storageBackend.connectionSection') }}</h4>
+          <div v-if="form.provider === 'sefs'" class="form-item">
+            <label class="form-label required">{{ t('settings.storageBackend.sefsRootLabel') }}</label>
+            <t-input v-model="form.config.root" :disabled="!!editing" placeholder="/mnt/sefs/wellknown" clearable />
+            <p class="form-desc">{{ t('settings.storageBackend.sefsRootHint') }}</p>
+          </div>
           <div v-if="needsEndpoint" class="form-item">
             <label class="form-label required">Endpoint</label>
             <t-input
@@ -184,7 +189,7 @@
               </t-input>
             </div>
           </template>
-          <div v-if="form.provider !== 'local'" class="form-item">
+          <div v-if="form.provider !== 'local' && form.provider !== 'sefs'" class="form-item">
             <label class="form-label required">Bucket</label>
             <t-input v-model="form.config.bucket_name" :disabled="!!editing" clearable />
           </div>
@@ -264,11 +269,11 @@ const loading = ref(false), saving = ref(false), testing = ref(false), visible =
 const backends = ref<StorageBackend[]>([]), providers = ref<string[]>([]), defaultID = ref('')
 const editing = ref<StorageBackend | null>(null)
 const rawTestResult = ref<'ok' | 'error' | null>(null)
-const blankConfig = (): StorageBackendConfig => ({ mode: 'remote', endpoint: '', region: '', access_key_id: '', secret_access_key: '', bucket_name: '', path_prefix: '', use_ssl: true })
+const blankConfig = (): StorageBackendConfig => ({ mode: 'remote', endpoint: '', region: '', access_key_id: '', secret_access_key: '', bucket_name: '', path_prefix: '', root: '', use_ssl: true })
 const form = reactive<{ name: string; provider: string; config: StorageBackendConfig }>({ name: '', provider: 'local', config: blankConfig() })
-const needsEndpoint = computed(() => !['local', 'cos'].includes(form.provider) && !(form.provider === 'minio' && form.config.mode === 'docker'))
-const needsRegion = computed(() => !['local', 'minio'].includes(form.provider))
-const needsCredentials = computed(() => form.provider !== 'local' && !(form.provider === 'minio' && form.config.mode === 'docker'))
+const needsEndpoint = computed(() => !['local', 'sefs', 'cos'].includes(form.provider) && !(form.provider === 'minio' && form.config.mode === 'docker'))
+const needsRegion = computed(() => !['local', 'sefs', 'minio'].includes(form.provider))
+const needsCredentials = computed(() => !['local', 'sefs'].includes(form.provider) && !(form.provider === 'minio' && form.config.mode === 'docker'))
 
 const resolveLogo = (provider: string) => providerLogo('storage', provider)
 const providerInitial = (provider: string) => (provider || '?').trim().charAt(0).toUpperCase() || '?'
@@ -293,7 +298,7 @@ const monoLogoStyle = computed((): Record<string, string> => {
 })
 
 function backendMeta(backend: StorageBackend): string {
-  return backend.config.endpoint || backend.config.bucket_name || backend.config.path_prefix || t('settings.storageBackend.localStorage')
+  return backend.config.root || backend.config.endpoint || backend.config.bucket_name || backend.config.path_prefix || t('settings.storageBackend.localStorage')
 }
 
 const canEdit = (backend: StorageBackend) => authStore.hasRole('admin') && backend.source !== 'env'
@@ -347,6 +352,9 @@ async function testRaw() {
 async function testSaved(backend: StorageBackend) { const r: any = await testStorageBackendByID(backend.id); r.success ? MessagePlugin.success(t('settings.storageBackend.testSuccess')) : MessagePlugin.error(r.error || t('settings.storageBackend.testFailed')) }
 async function save() {
   if (!form.name.trim()) { MessagePlugin.warning(t('settings.storageBackend.nameRequired')); return }
+  if (form.provider === 'sefs' && !String(form.config.root || '').trim()) {
+    MessagePlugin.warning(t('settings.storageBackend.sefsRootRequired')); return
+  }
   saving.value = true
   try {
     const payload = { name: form.name.trim(), provider: form.provider, config: { ...form.config } }
@@ -440,6 +448,9 @@ onMounted(load)
 
 .backend-card--local .backend-card__badge {
   .provider-card-badge-color(#464646);
+}
+.backend-card--sefs .backend-card__badge {
+  .provider-card-badge-color(#0f766e);
 }
 .backend-card--minio .backend-card__badge {
   .provider-card-badge-color(#c0382b);
@@ -678,6 +689,7 @@ onMounted(load)
 }
 
 .storage-backend-drawer--local .setting-drawer__header-icon { background: rgba(70, 70, 70, 0.1); color: #464646; }
+.storage-backend-drawer--sefs .setting-drawer__header-icon { background: rgba(15, 118, 110, 0.12); color: #0F766E; }
 .storage-backend-drawer--minio .setting-drawer__header-icon { background: rgba(225, 38, 38, 0.12); color: #C0382B; }
 .storage-backend-drawer--cos .setting-drawer__header-icon { background: rgba(0, 82, 217, 0.1); color: #0052D9; }
 .storage-backend-drawer--tos .setting-drawer__header-icon { background: rgba(0, 137, 255, 0.12); color: #0089FF; }

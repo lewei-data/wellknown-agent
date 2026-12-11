@@ -3,6 +3,7 @@ package file
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/sefs/metahub/internal/types"
@@ -40,6 +41,25 @@ func NewFileServiceFromStorageConfig(
 			if safeBaseDir, err := secutils.SafeJoinUnderBase(baseDir, sec.Local.PathPrefix); err == nil {
 				baseDir = safeBaseDir
 			}
+		}
+		externalURL := strings.TrimSpace(os.Getenv("APP_EXTERNAL_URL"))
+		return NewLocalFileService(baseDir, externalURL), p, nil
+
+	case "sefs":
+		if sec == nil || sec.SEFS == nil || strings.TrimSpace(sec.SEFS.Root) == "" {
+			return nil, p, fmt.Errorf("missing sefs root")
+		}
+		root := strings.TrimSpace(sec.SEFS.Root)
+		if !filepath.IsAbs(root) {
+			return nil, p, fmt.Errorf("sefs root must be an absolute mount path")
+		}
+		baseDir := root
+		if prefix := strings.TrimSpace(sec.SEFS.PathPrefix); prefix != "" {
+			safeDir, err := secutils.SafeJoinUnderBase(root, prefix)
+			if err != nil {
+				return nil, p, err
+			}
+			baseDir = safeDir
 		}
 		externalURL := strings.TrimSpace(os.Getenv("APP_EXTERNAL_URL"))
 		return NewLocalFileService(baseDir, externalURL), p, nil
