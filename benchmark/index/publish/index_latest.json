@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-11",
+  "base_date": "2026-12-11",
+  "coverage": {
+    "sites": 3211,
+    "ok": 26212,
+    "failed": 1628,
+    "probes": 27840
+  },
+  "index": {
+    "AVI": 100.0,
+    "ACI": 100.0,
+    "ATI": 100.0
+  },
+  "layers": {
+    "AVI": "ADO",
+    "ACI": "APO",
+    "ATI": "ATO"
+  },
+  "breadth": {
+    "llms": 69.14,
+    "card": 17.16,
+    "schema": 67.11,
+    "offer": 8.35,
+    "price_text": 29.43,
+    "robots_blocked": 1.59,
+    "pay": 4.95,
+    "paradox": 0.78
+  },
+  "rule_version": "0.1.0"
+}

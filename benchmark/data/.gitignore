@@ -1,0 +1,5 @@
+# 抓取的原始页面（约 21MB，可用 fetch 子命令重建）
+raw/
+# 探测中间结果，可用 probe 子命令重建
+probe_results.jsonl
+probe_run.log

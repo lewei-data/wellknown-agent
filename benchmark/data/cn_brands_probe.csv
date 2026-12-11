@@ -1,0 +1,212 @@
+﻿brand,brand_en,industry,host,dns_ok,home_status,title,title_match,llms_status,llms_ok,llms_kind,card_status,card_ok,checked
+华为,HUAWEI,消费电子,huawei.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:32
+小米,Xiaomi,消费电子,mi.com,1,200,,0,200,0,html-app-shell,403,0,2026-12-11T05:53:32
+OPPO,OPPO,消费电子,oppo.com,1,200,,0,200,0,text,404,0,2026-12-11T05:53:32
+vivo,vivo,消费电子,vivo.com,1,200,vivo智能手机官方网站 - X500系列 直出电影感,1,404,0,,404,0,2026-12-11T05:53:32
+荣耀,HONOR,消费电子,honor.com,1,200,荣耀AI终端-荣耀手机-荣耀700系列 | 荣耀官网,1,200,1,markdown,403,0,2026-12-11T05:53:32
+一加,OnePlus,消费电子,oneplus.com,1,200,一加(OnePlus)手机官网 | 一加 Turbo 7 Pro 披甲上阵 性能超神,1,200,0,html-app-shell,200,0,2026-12-11T05:53:32
+联想,Lenovo,消费电子,lenovo.com.cn,1,403,,,403,0,,403,0,2026-12-11T05:53:32
+中兴,ZTE,消费电子,zte.com.cn,1,200,ZTE - 中兴通讯官网 | 全球领先的ICT解决方案提供商,1,200,0,html-app-shell,403,0,2026-12-11T05:53:32
+realme,realme,消费电子,realme.com,1,200,真我手机官方网站,0,404,0,,404,0,2026-12-11T05:53:32
+魅族,MEIZU,消费电子,meizu.com,1,200,魅族官网商城-提供魅族品牌手机、数码生活周边及子品牌产品的预约和购买,1,200,0,html-app-shell,200,0,2026-12-11T05:53:32
+大疆,DJI,消费电子,dji.com,1,200,DJI 大疆创新 - 官方网站,1,404,0,,404,0,2026-12-11T05:53:32
+科沃斯,ECOVACS,消费电子,ecovacs.com,1,200,科沃斯机器人官网,1,200,0,html-app-shell,404,0,2026-12-11T05:53:32
+石头科技,Roborock,消费电子,roborock.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:32
+追觅,Dreame,消费电子,dreame.tech,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:32
+海康威视,Hikvision,消费电子,hikvision.com,1,200,海康威视引领智能物联新未来,1,200,0,html-app-shell,200,0,2026-12-11T05:53:32
+大华股份,Dahua,消费电子,dahuatech.com,1,ConnectionResetError,,,ConnectionResetError,0,,404,0,2026-12-11T05:53:32
+科大讯飞,iFLYTEK,消费电子,iflytek.com,1,200,科大讯飞 - 用人工智能建设美好世界,1,200,0,html-app-shell,200,0,2026-12-11T05:53:32
+京东方,BOE,消费电子,boe.com,1,200,京东方科技集团股份有限公司,1,404,0,,404,0,2026-12-11T05:53:32
+传音,Transsion,消费电子,transsion.com,1,200,深圳传音控股股份有限公司 Together we can,1,404,0,,404,0,2026-12-11T05:53:32
+全志科技,Allwinner,消费电子,allwinnertech.com,1,200,,0,200,0,html-app-shell,200,0,2026-12-11T05:53:32
+海尔,Haier,家电,haier.com,1,302,,,200,1,markdown,404,0,2026-12-11T05:53:32
+美的,Midea,家电,midea.com.cn,1,200,美的首页,1,404,0,,404,0,2026-12-11T05:53:32
+格力,Gree,家电,gree.com,1,200,珠海格力电器股份有限公司网站,1,404,0,,404,0,2026-12-11T05:53:32
+海信,Hisense,家电,hisense.com,1,200,海信官网_Hisense海信集团官方网站-全品类智能家电,1,404,0,,404,0,2026-12-11T05:53:32
+TCL,TCL,家电,tcl.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:32
+创维,Skyworth,家电,skyworth.com,1,200,SKYWORTH Group,1,200,1,markdown,500,0,2026-12-11T05:53:32
+长虹,Changhong,家电,changhong.com,1,200,四川长虹官网|长虹电视-家用电器-智能家居,1,200,1,markdown,403,0,2026-12-11T05:53:32
+康佳,KONKA,家电,konka.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:32
+方太,Fotile,家电,fotile.com,1,200,方太官网 智慧厨房专家,1,200,0,html-app-shell,200,0,2026-12-11T05:53:32
+老板电器,ROBAM,家电,robam.com,1,200,老板电器官网 你的AI烹饪伙伴,1,404,0,,404,0,2026-12-11T05:53:32
+九阳,Joyoung,家电,joyoung.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:32
+苏泊尔,SUPOR,家电,supor.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:32
+格兰仕,Galanz,家电,galanz.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:32
+奥克斯,AUX,家电,auxgroup.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:32
+万和,Vanward,家电,vanward.com,1,200,热水器_燃气热水器_厨房电器品牌-广东万和新电气股份有限公司,1,404,0,,404,0,2026-12-11T05:53:32
+华帝,VATTI,家电,vatti.com.cn,1,200,华帝官网-时尚科学厨电-高端厨电品牌-Vatti,1,200,0,html-app-shell,404,0,2026-12-11T05:53:32
+比亚迪,BYD,汽车,byd.com,1,200,比亚迪汽车官方网站首页 - 新能源汽车世界冠军,1,404,0,,404,0,2026-12-11T05:53:32
+吉利,Geely,汽车,geely.com,1,200,GEELY吉利汽车-造每个人的智能精品车 -吉利汽车官方网站,1,200,0,html-app-shell,200,0,2026-12-11T05:53:32
+长城汽车,GWM,汽车,gwm.com.cn,1,200,长城汽车官方网站,1,200,1,markdown,403,0,2026-12-11T05:53:33
+长安汽车,Changan,汽车,changan.com.cn,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:33
+奇瑞,Chery,汽车,chery.cn,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:33
+上汽集团,SAIC,汽车,saicmotor.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:33
+广汽集团,GAC,汽车,gac.com.cn,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:33
+一汽集团,FAW,汽车,faw.com.cn,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:33
+东风汽车,Dongfeng,汽车,dongfeng.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:33
+蔚来,NIO,汽车,nio.com,1,200,NIO蔚来汽车官方网站,1,200,0,html-app-shell,200,0,2026-12-11T05:53:33
+小鹏,XPeng,汽车,xiaopeng.com,1,200,小鹏汽车丨未来出行探索者,1,200,0,text,404,0,2026-12-11T05:53:33
+理想,Li Auto,汽车,lixiang.com,1,200,理想汽车 移动的家,1,200,0,html-app-shell,200,0,2026-12-11T05:53:33
+零跑,Leapmotor,汽车,leapmotor.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:33
+极氪,ZEEKR,汽车,zeekrlife.com,1,200,极氪官网,1,200,0,html-app-shell,200,0,2026-12-11T05:53:33
+领克,Lynk & Co,汽车,lynkco.com,1,200,领克官网,1,200,0,html-app-shell,404,0,2026-12-11T05:53:33
+五菱,Wuling,汽车,wuling.com,1,200,上汽通用五菱SGMW官网 - 人民需要什么，五菱就造什么！,1,404,0,,404,0,2026-12-11T05:53:33
+阿维塔,AVATR,汽车,avatr.com,1,200,阿维塔_阿维塔汽车官网,1,404,0,,404,0,2026-12-11T05:53:33
+岚图,Voyah,汽车,voyah.com.cn,1,504,,,504,0,,504,0,2026-12-11T05:53:33
+腾势,DENZA,汽车,denza.com,1,200,品牌世界,1,404,0,,404,0,2026-12-11T05:53:33
+宁德时代,CATL,新能源,catl.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:33
+隆基绿能,LONGi,新能源,longi.com,1,200,成为全球最具价值的太阳能科技公司 - 隆基绿能,1,404,0,,404,0,2026-12-11T05:53:33
+阳光电源,Sungrow,新能源,sungrowpower.com,1,200,SUNGROW - 阳光电源 - 让人人享用清洁电力,1,200,1,markdown,404,0,2026-12-11T05:53:33
+天合光能,Trina Solar,新能源,trinasolar.com,1,200,,0,404,0,,404,0,2026-12-11T05:53:33
+晶科能源,JinkoSolar,新能源,jinkosolar.com,1,200,首页,1,200,1,markdown,403,0,2026-12-11T05:53:33
+通威,Tongwei,新能源,tongwei.com,1,200,通威 为了生活更美好-通威集团,1,200,0,html-app-shell,404,0,2026-12-11T05:53:33
+国轩高科,Gotion,新能源,gotion.com,1,200,Gotion &#8211; A Global Approach to Vehicle Electrification,1,404,0,,404,0,2026-12-11T05:53:33
+欣旺达,Sunwoda,新能源,sunwoda.com,1,RemoteDisconnected,,,RemoteDisconnected,0,,RemoteDisconnected,0,2026-12-11T05:53:34
+海辰储能,HiTHIUM,新能源,hithium.com,1,200,HiTHIUM-海辰储能-长时储能引领智慧未来,1,200,1,markdown,404,0,2026-12-11T05:53:34
+阿特斯,Canadian Solar,新能源,csisolar.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:34
+晶澳科技,JA Solar,新能源,ja-solar.com,1,TimeoutError,,,TimeoutError,0,,TimeoutError,0,2026-12-11T05:53:34
+东方日升,Risen,新能源,risenenergy.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:34
+锦浪科技,Ginlong,新能源,ginlong.com,1,200,锦浪 - 储能系统解决方案专家,1,404,0,,404,0,2026-12-11T05:53:34
+正泰,CHINT,新能源,chint.com,1,200,正泰集团股份有限公司,1,200,0,html-app-shell,200,0,2026-12-11T05:53:34
+特变电工,TBEA,新能源,tbea.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:34
+协鑫,GCL,新能源,gcl.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:34
+思源电气,Sieyuan,新能源,sieyuan.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:34
+茅台,MOUTAI,食品饮料,moutai.com.cn,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:34
+五粮液,WULIANGYE,食品饮料,wuliangye.com.cn,1,200,五粮液集团,1,200,1,markdown,404,0,2026-12-11T05:53:34
+伊利,Yili,食品饮料,yili.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:34
+蒙牛,Mengniu,食品饮料,mengniu.com,1,200,http://www.mengniu.com.cn,1,404,0,,404,0,2026-12-11T05:53:34
+农夫山泉,Nongfu Spring,食品饮料,nongfuspring.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:34
+康师傅,Master Kong,食品饮料,masterkong.com.cn,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:34
+娃哈哈,Wahaha,食品饮料,wahaha.com.cn,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:34
+青岛啤酒,Tsingtao,食品饮料,tsingtao.com.cn,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:34
+洋河,Yanghe,食品饮料,yanghe.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:34
+泸州老窖,Luzhou Laojiao,食品饮料,luzhoulaojiao.com.cn,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:34
+汾酒,Fenjiu,食品饮料,fenjiu.com.cn,1,403,,,403,0,,403,0,2026-12-11T05:53:34
+双汇,Shuanghui,食品饮料,shuanghui.net,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:34
+三只松鼠,Three Squirrels,食品饮料,3songshu.com,1,200,三只松鼠,1,404,0,,404,0,2026-12-11T05:53:34
+良品铺子,BESTORE,食品饮料,lppz.com,1,TimeoutError,,,TimeoutError,0,,TimeoutError,0,2026-12-11T05:53:34
+洽洽,Qiaqia,食品饮料,qiaqiafood.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:34
+旺旺,Want Want,食品饮料,want-want.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:34
+光明乳业,Bright Dairy,食品饮料,brightdairy.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:34
+君乐宝,Junlebao,食品饮料,junlebao.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:34
+元气森林,Genki Forest,食品饮料,yuanqisenlin.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:34
+海天味业,Haitian,食品饮料,haitian-food.com,1,200,海天味业官方网站-400年正宗中国味_中华老字号 - 海天味业官方网站,1,404,0,,404,0,2026-12-11T05:53:34
+汤臣倍健,By-health,食品饮料,by-health.com,1,200,汤臣倍健官网 - 用科学 营养生命 | BYHEALTH,1,200,1,markdown,RemoteDisconnected,0,2026-12-11T05:53:34
+珀莱雅,PROYA,美妆日化,proya.com,1,200,,0,301,0,,301,0,2026-12-11T05:53:35
+薇诺娜,Winona,美妆日化,winona.cn,1,200,薇诺娜官网首页 - 薇诺娜官网,1,200,1,markdown,404,0,2026-12-11T05:53:35
+上海家化,Jahwa,美妆日化,jahwa.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:35
+百雀羚,Pechoin,美妆日化,pechoin.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:35
+云南白药,Yunnan Baiyao,美妆日化,yunnanbaiyao.com.cn,1,403,,,200,0,text,403,0,2026-12-11T05:53:35
+片仔癀,Pien Tze Huang,美妆日化,pzh.com.cn,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:35
+完美日记,Perfect Diary,美妆日化,perfectdiary.com,1,402,,,200,1,markdown,402,0,2026-12-11T05:53:35
+花西子,Florasis,美妆日化,huaxizi.com,1,200,花西子官网,1,200,1,markdown,200,0,2026-12-11T05:53:35
+毛戈平,MAOGEPING,美妆日化,maogeping.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:36
+自然堂,CHANDO,美妆日化,chando.com,1,200,香度,0,404,0,,404,0,2026-12-11T05:53:36
+韩束,KANS,美妆日化,kans.cn,1,200,韩束官方网站,1,200,0,html-app-shell,200,0,2026-12-11T05:53:36
+贝泰妮,Botanee,美妆日化,botanee.com,1,200,贝泰妮集团｜以科研实力，为人们带来健康和美丽,1,200,1,markdown,404,0,2026-12-11T05:53:36
+安踏,ANTA,服装,anta.com,1,200,【安踏官方商城】-永不止步Keep Moving,1,404,0,,404,0,2026-12-11T05:53:36
+李宁,LI-NING,服装,lining.com,1,200,李宁官网,1,200,0,html-app-shell,200,0,2026-12-11T05:53:36
+特步,Xtep,服装,xtep.com,1,200,特步-屡获全球跑鞋大奖,1,404,0,,403,0,2026-12-11T05:53:36
+361度,361°,服装,361sport.com,1,200,"361® Official Store | Basketball &amp; Running Shoes, Top Sport Brand &ndash; 361sport",0,200,1,markdown,404,0,2026-12-11T05:53:36
+波司登,Bosideng,服装,bosideng.com,1,200,波司登官网,1,404,0,,404,0,2026-12-11T05:53:37
+海澜之家,HLA,服装,hla.com,1,404,,,404,0,,404,0,2026-12-11T05:53:37
+太平鸟,Peacebird,服装,peacebird.com,1,200,PEACEBIRD,1,200,0,html-app-shell,404,0,2026-12-11T05:53:37
+森马,Semir,服装,semir.com,1,200,森马 · 再造新常服 - 森马集团,1,200,0,html-app-shell,200,0,2026-12-11T05:53:37
+雅戈尔,Youngor,服装,youngor.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:37
+红豆,Hodo,服装,hodo.cn,1,200,红豆舒适男装-始于1957,1,404,0,,404,0,2026-12-11T05:53:37
+鄂尔多斯,Erdos,服装,erdos.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:37
+罗莱生活,LUOLAI,服装,luolai.com,1,200,LUOLAI｜Deep Sleep™ Bedding,1,200,1,markdown,404,0,2026-12-11T05:53:37
+水星家纺,Mercury,服装,shuixing.com,1,200,水星家纺官网,1,200,1,markdown,200,0,2026-12-11T05:53:38
+富安娜,Fuanna,服装,fuanna.com,1,200,404 Not Found,0,404,0,,404,0,2026-12-11T05:53:38
+劲霸男装,K-BOXING,服装,k-boxing.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:38
+七匹狼,Septwolves,服装,septwolves.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:38
+美特斯邦威,Metersbonwe,服装,metersbonwe.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:38
+腾讯,Tencent,互联网,tencent.com,1,200,Home - Tencent,1,404,0,,404,0,2026-12-11T05:53:38
+阿里巴巴,Alibaba,互联网,alibaba.com,1,200,Alibaba.com：来自全球最大在线 B2B 市场的制造商、供应商、出口商和进口商,1,200,0,html-app-shell,200,0,2026-12-11T05:53:38
+百度,Baidu,互联网,baidu.com,1,200,百度一下，你就知道,1,404,0,,404,0,2026-12-11T05:53:39
+京东,JD.com,互联网,jd.com,1,200,京东(JD.COM)-正品低价、品质保障、配送及时、轻松购物！,1,200,0,html-app-shell,200,0,2026-12-11T05:53:39
+拼多多,Pinduoduo,互联网,pinduoduo.com,1,200,拼多多 新电商开创者,1,200,0,html-app-shell,200,0,2026-12-11T05:53:39
+美团,Meituan,互联网,meituan.com,1,200,美团 - 帮大家吃得更好，生活更好,1,200,0,html-app-shell,200,0,2026-12-11T05:53:39
+字节跳动,ByteDance,互联网,bytedance.com,1,200,字节跳动 - 激发创造，丰富生活,1,404,0,,404,0,2026-12-11T05:53:39
+网易,NetEase,互联网,163.com,1,200,网易,1,200,0,html-app-shell,200,0,2026-12-11T05:53:39
+新浪,Sina,互联网,sina.com.cn,1,200,新浪网,1,404,0,,404,0,2026-12-11T05:53:40
+搜狐,Sohu,互联网,sohu.com,1,200,搜狐,1,200,0,html-app-shell,502,0,2026-12-11T05:53:40
+携程,Ctrip,互联网,ctrip.com,1,200,携程旅行验证,1,200,1,markdown,200,0,2026-12-11T05:53:40
+去哪儿,Qunar,互联网,qunar.com,1,200,【去哪儿网】机票查询预订，酒店预订，旅游团购，度假搜索，门票预订-去哪儿网Qunar.com,1,404,0,,404,0,2026-12-11T05:53:40
+同程旅行,Tongcheng,互联网,ly.com,1,200,同程旅行_旅游_旅游线路_旅行_出国旅游_自驾游_周边游_旅游网站,1,200,0,html-app-shell,200,0,2026-12-11T05:53:40
+滴滴,Didi,互联网,didiglobal.com,1,200,首页-滴滴官网,1,200,0,html-app-shell,200,0,2026-12-11T05:53:40
+快手,Kuaishou,互联网,kuaishou.com,1,200,快手,1,200,0,html-app-shell,200,0,2026-12-11T05:53:40
+哔哩哔哩,Bilibili,互联网,bilibili.com,1,200,哔哩哔哩 (゜-゜)つロ 干杯~-bilibili,1,200,0,text,404,0,2026-12-11T05:53:41
+小红书,Xiaohongshu,互联网,xiaohongshu.com,1,200,小红书 - 你的生活兴趣社区,1,200,0,html-app-shell,200,0,2026-12-11T05:53:41
+知乎,Zhihu,互联网,zhihu.com,1,200,知乎 - 有问题，就会有答案,1,200,0,html-app-shell,200,0,2026-12-11T05:53:41
+微博,Weibo,互联网,weibo.com,1,200,Sina Visitor System,1,200,0,html-app-shell,200,0,2026-12-11T05:53:41
+58同城,58.com,互联网,58.com,1,200,【58同城 58.com】北京分类信息 - 本地 免费 高效,1,200,0,html-app-shell,200,0,2026-12-11T05:53:41
+贝壳,Beike,互联网,ke.com,1,200,北京房产网_北京二手房|租房|新房|房地产信息网【北京贝壳找房】,1,404,0,,404,0,2026-12-11T05:53:41
+链家,Lianjia,互联网,lianjia.com,1,200,北京二手房_北京租房_北京房产网(北京链家网),1,404,0,,404,0,2026-12-11T05:53:41
+爱奇艺,iQIYI,互联网,iqiyi.com,1,200,爱奇艺 iQIYI-热门独播剧集在线观看,1,404,0,,404,0,2026-12-11T05:53:42
+豆瓣,Douban,互联网,douban.com,1,200,豆瓣,1,404,0,,404,0,2026-12-11T05:53:42
+大众点评,Dianping,互联网,dianping.com,1,200,验证中心,1,200,0,html-app-shell,200,0,2026-12-11T05:53:42
+支付宝,Alipay,互联网,alipay.com,1,200,支付宝,1,404,0,,404,0,2026-12-11T05:53:42
+蚂蚁集团,Ant Group,互联网,antgroup.com,1,200,,1,404,0,,404,0,2026-12-11T05:53:42
+抖音,Douyin,互联网,douyin.com,1,200,,0,404,0,,404,0,2026-12-11T05:53:42
+今日头条,Toutiao,互联网,toutiao.com,1,200,今日头条,1,404,0,,404,0,2026-12-11T05:53:42
+工商银行,ICBC,金融,icbc.com.cn,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:43
+建设银行,CCB,金融,ccb.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:43
+农业银行,ABC,金融,abchina.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:43
+中国银行,BOC,金融,boc.cn,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:43
+交通银行,BOCOM,金融,bankcomm.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:43
+招商银行,CMB,金融,cmbchina.com,1,200,一网通主页 -- 招商银行官方网站,1,200,0,html-app-shell,200,0,2026-12-11T05:53:43
+平安,pingan,金融,pingan.com,1,200,中国平安保险集团官网_平安保险·平安车险·平安健康险·平安信用卡·投资理财一站式服务,1,200,1,markdown,404,0,2026-12-11T05:53:43
+中国人寿,China Life,金融,chinalife.com.cn,1,200,中国人寿官网-保险·投资·银行-中国人寿,1,200,0,html-app-shell,200,0,2026-12-11T05:53:43
+中信集团,CITIC,金融,citic.com,1,521,,,521,0,,521,0,2026-12-11T05:53:43
+兴业银行,CIB,金融,cib.com.cn,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:43
+浦发银行,SPDB,金融,spdb.com.cn,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:43
+民生银行,CMBC,金融,cmbc.com.cn,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:43
+邮储银行,PSBC,金融,psbc.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:43
+万科,Vanke,地产,vanke.com,1,200,,0,404,0,,404,0,2026-12-11T05:53:43
+碧桂园,Country Garden,地产,countrygarden.com.cn,1,200,碧桂园,1,404,0,,404,0,2026-12-11T05:53:43
+保利发展,Poly,地产,poly.com.cn,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:44
+恒大,Evergrande,地产,evergrande.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:44
+融创,Sunac,地产,sunac.com.cn,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:44
+龙湖,Longfor,地产,longfor.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:44
+华润置地,CR Land,地产,crland.com.hk,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:44
+雅居乐,Agile,地产,agile.com.cn,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:44
+复星,Fosun,医药,fosun.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:44
+石药集团,CSPC,医药,cspc.com.cn,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:44
+同仁堂,Tongrentang,医药,tongrentang.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:44
+迈瑞医疗,Mindray,医药,mindray.com,1,200,生命科技如此亲近 - 迈瑞医疗,1,200,0,html-app-shell,200,0,2026-12-11T05:53:44
+药明康德,WuXi AppTec,医药,wuxiapptec.com,1,200,WuXi AppTec | Leading Global CRDMO,1,200,0,html-app-shell,200,0,2026-12-11T05:53:44
+恒瑞医药,Hengrui,医药,hengrui.com,1,RemoteDisconnected,,,RemoteDisconnected,0,,RemoteDisconnected,0,2026-12-11T05:53:44
+齐鲁制药,Qilu Pharma,医药,qilu-pharma.com,1,200,齐鲁制药 | 用科技表达我们的爱,1,200,1,markdown,403,0,2026-12-11T05:53:45
+扬子江药业,Yangzijiang,医药,yangzijiang.com,1,200,扬子江药业集团,1,404,0,,404,0,2026-12-11T05:53:45
+九洲药业,Jiuzhou Pharma,医药,jiuzhoupharma.com,1,200,浙江九洲药业股份有限公司 - 全球创新药CDMO服务提供商,1,200,1,markdown,403,0,2026-12-11T05:53:45
+国药集团,Sinopharm,医药,sinopharm.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:45
+顺丰,SF Express,物流,sf-express.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:45
+中通,ZTO,物流,zto.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:45
+圆通,YTO,物流,yto.net.cn,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:45
+申通,STO,物流,sto.cn,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:45
+韵达,Yunda,物流,yundaex.com,1,200,韵达速递,1,404,0,,404,0,2026-12-11T05:53:45
+京东物流,JD Logistics,物流,jdl.com,1,200,"京东物流 省心高效|技术驱动_快递物流双服务,助力千万家企业降本增效",1,404,0,,404,0,2026-12-11T05:53:45
+德邦,Deppon,物流,deppon.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:45
+中国邮政EMS,EMS,物流,ems.com.cn,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:45
+苏宁,Suning,零售,suning.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:46
+国美,GOME,零售,gome.com.cn,1,404,,,404,0,,404,0,2026-12-11T05:53:46
+永辉超市,Yonghui,零售,yonghui.com.cn,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:46
+大润发,RT-Mart,零售,rt-mart.com.cn,1,200,【大润发官网】生活必需品购物大润发_大润发官网,1,404,0,,404,0,2026-12-11T05:53:46
+物美,Wumart,零售,wumart.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:46
+百联,Bailian,零售,bailian.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:46
+家家悦,Jiajiayue,零售,jiajiayue.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:46
+三一重工,SANY,制造,sanygroup.com,1,200,SANY Group | 三一集团-品质改变世界,1,200,1,markdown,404,0,2026-12-11T05:53:48
+徐工,XCMG,制造,xcmg.com,1,200,"徐工集团工程机械股份有限公司,徐工机械,起重机,挖掘机,装载机,压路机,旋挖钻,混凝土机械,重卡-徐工官网",1,URLError,0,,URLError,0,2026-12-11T05:53:49
+中联重科,Zoomlion,制造,zoomlion.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:49
+潍柴动力,Weichai,制造,weichai.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:49
+中国中车,CRRC,制造,crrcgc.cc,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:52
+立讯精密,Luxshare,制造,luxshare-ict.com,1,403,,,403,0,,404,0,2026-12-11T05:53:57
+蓝思科技,Lens Technology,制造,lens-technology.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:59
+歌尔股份,Goertek,制造,goertek.com,1,200,歌尔股份 - We make it together,1,404,0,,404,0,2026-12-11T05:53:59
+舜宇光学,Sunny Optical,制造,sunnyoptical.com,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:53:59
+汇川技术,Inovance,制造,inovance.com,1,200,,0,200,0,html-app-shell,200,0,2026-12-11T05:54:04
+公牛,Gongniu,制造,gongniu.cn,1,URLError,,,URLError,0,,URLError,0,2026-12-11T05:54:04
+德力西,Delixi,制造,delixi-electric.com,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:54:04
+欧普照明,OPPLE,制造,opple.com,1,200,欧普家居照明-商用照明-吸顶灯-浴霸推荐-风扇灯-欧普照明官网,1,404,0,,403,0,2026-12-11T05:54:04
+飞亚达,FIYTA,消费,fiyta.com.cn,0,URLError,,,URLError,0,,URLError,0,2026-12-11T05:54:04
