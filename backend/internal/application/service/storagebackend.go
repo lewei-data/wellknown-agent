@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -11,6 +12,7 @@ import (
 
 	filesvc "github.com/sefs/metahub/internal/application/service/file"
 	apperrors "github.com/sefs/metahub/internal/errors"
+	"github.com/sefs/metahub/internal/logger"
 	"github.com/sefs/metahub/internal/types"
 	"github.com/sefs/metahub/internal/types/interfaces"
 	secutils "github.com/sefs/metahub/internal/utils"
@@ -58,7 +60,7 @@ func (s *StorageBackendService) Create(ctx context.Context, backend *types.Stora
 		return err
 	}
 	if err := s.Test(ctx, backend); err != nil {
-		return apperrors.NewBadRequestError("storage connection test failed").WithDetails(secutils.SanitizeStorageConnectivityError(err))
+		return wrapStorageTestError(ctx, err)
 	}
 	backend.CreatedAt, backend.UpdatedAt = time.Now(), time.Now()
 	if err := s.repo.Create(ctx, backend); err != nil {
@@ -122,7 +124,7 @@ func (s *StorageBackendService) Update(ctx context.Context, incoming *types.Stor
 		return err
 	}
 	if err := s.Test(ctx, incoming); err != nil {
-		return apperrors.NewBadRequestError("storage connection test failed").WithDetails(secutils.SanitizeStorageConnectivityError(err))
+		return wrapStorageTestError(ctx, err)
 	}
 	incoming.UpdatedAt = time.Now()
 	return s.repo.Update(ctx, incoming)
@@ -211,25 +213,52 @@ func (s *StorageBackendService) Test(ctx context.Context, backend *types.Storage
 			return err
 		}
 		if err := os.MkdirAll(safeDir, 0o755); err != nil {
+			logger.Warnf(ctx, "[storage] local storage dir create failed: dir=%s uid=%d err=%v", safeDir, os.Getuid(), err)
+			if errors.Is(err, fs.ErrPermission) {
+				return apperrors.NewBadRequestError(
+					fmt.Sprintf("本地存储目录不可写：%s（运行用户 uid=%d 无写权限）", safeDir, os.Getuid())).
+					WithDetails(err.Error())
+			}
 			return fmt.Errorf("create local storage directory: %w", err)
 		}
 	}
 	if backend.Provider == "sefs" {
 		root := strings.TrimSpace(backend.Config.Root)
 		if !filepath.IsAbs(root) {
-			return fmt.Errorf("sefs root must be an absolute mount path")
+			return apperrors.NewBadRequestError("SEFS 挂载根目录必须是绝对路径")
+		}
+		info, err := os.Stat(root)
+		if err != nil || !info.IsDir() {
+			logger.Warnf(ctx, "[storage] sefs root unavailable: root=%s err=%v", root, err)
+			return apperrors.NewBadRequestError(fmt.Sprintf("SEFS 挂载根目录不存在或不可访问：%s", root)).
+				WithDetails(fmt.Sprintf("stat: %v", err))
 		}
 		safeDir, err := secutils.SafeJoinUnderBase(root, backend.Config.PathPrefix)
 		if err != nil {
 			return err
 		}
-		info, err := os.Stat(root)
-		if err != nil || !info.IsDir() {
-			return fmt.Errorf("sefs root %s is not a mounted directory", root)
-		}
 		if err := os.MkdirAll(safeDir, 0o755); err != nil {
-			return fmt.Errorf("create sefs storage directory: %w", err)
+			logger.Warnf(ctx, "[storage] sefs prefix dir create failed: dir=%s uid=%d err=%v", safeDir, os.Getuid(), err)
+			if errors.Is(err, fs.ErrPermission) {
+				return apperrors.NewBadRequestError(
+					fmt.Sprintf("SEFS 目录不可写：%s（运行用户 uid=%d 无写权限），请把挂载目录属主调整为该用户后重试", root, os.Getuid())).
+					WithDetails(err.Error())
+			}
+			return apperrors.NewBadRequestError(fmt.Sprintf("SEFS 目录创建失败：%s", safeDir)).WithDetails(err.Error())
 		}
+		probe, err := os.CreateTemp(safeDir, ".sefs-probe-*")
+		if err != nil {
+			logger.Warnf(ctx, "[storage] sefs write probe failed: dir=%s uid=%d err=%v", safeDir, os.Getuid(), err)
+			if errors.Is(err, fs.ErrPermission) {
+				return apperrors.NewBadRequestError(
+					fmt.Sprintf("SEFS 目录不可写：%s（运行用户 uid=%d 无写权限），请把挂载目录属主调整为该用户后重试", root, os.Getuid())).
+					WithDetails(err.Error())
+			}
+			return apperrors.NewBadRequestError(fmt.Sprintf("SEFS 目录写入失败：%s", safeDir)).WithDetails(err.Error())
+		}
+		probeName := probe.Name()
+		_ = probe.Close()
+		_ = os.Remove(probeName)
 	}
 	c := backend.Config
 	switch backend.Provider {
@@ -375,6 +404,21 @@ func (s *StorageBackendService) ResolveFileService(ctx context.Context, tenant *
 		return nil, resolvedProvider, err
 	}
 	return filesvc.NewResourceCatalogFileService(inner, s.resourceCatalog), resolvedProvider, nil
+}
+
+// wrapStorageTestError keeps actionable diagnostics visible to the caller and
+// raw driver errors out of API responses. Failures this service diagnoses
+// itself (missing mount, directory not writable) are returned as-is so the UI
+// can tell the operator what to fix; everything else falls back to the generic
+// message with a sanitized detail, while the raw error is logged server-side.
+func wrapStorageTestError(ctx context.Context, err error) error {
+	var appErr *apperrors.AppError
+	if errors.As(err, &appErr) {
+		return appErr
+	}
+	logger.Warnf(ctx, "[storage] connectivity test failed: %v", err)
+	return apperrors.NewBadRequestError("storage connection test failed").
+		WithDetails(secutils.SanitizeStorageConnectivityError(err))
 }
 
 func validateStorageBackendEndpoint(backend *types.StorageBackend) error {
