@@ -47,6 +47,7 @@ builtin_agents:
       retain_retrieval_history: true
       image_upload_enabled: true
       audio_upload_enabled: true
+      asr_model_id: "local-whisper-asr"
       attachment_image_understanding: true
       data_analysis_enabled: true
       web_search_enabled: true
@@ -125,6 +126,7 @@ builtin_agents:
       retain_retrieval_history: true
       image_upload_enabled: true
       audio_upload_enabled: true
+      asr_model_id: "local-whisper-asr"
       attachment_image_understanding: true
       data_analysis_enabled: true
       allowed_tools:
@@ -224,6 +226,7 @@ builtin_agents:
       retain_retrieval_history: true
       image_upload_enabled: true
       audio_upload_enabled: true
+      asr_model_id: "local-whisper-asr"
       attachment_image_understanding: true
       data_analysis_enabled: true
       allowed_tools:
@@ -329,6 +332,7 @@ builtin_agents:
       retain_retrieval_history: true
       image_upload_enabled: true
       audio_upload_enabled: true
+      asr_model_id: "local-whisper-asr"
       attachment_image_understanding: true
       data_analysis_enabled: true
       obsidian_vault_path: "/data/obsidian"
@@ -444,6 +448,7 @@ builtin_agents:
       retain_retrieval_history: true
       image_upload_enabled: true
       audio_upload_enabled: true
+      asr_model_id: "local-whisper-asr"
       attachment_image_understanding: true
       data_analysis_enabled: true
       allowed_tools:
@@ -528,6 +533,7 @@ builtin_agents:
       retain_retrieval_history: true
       image_upload_enabled: true
       audio_upload_enabled: true
+      asr_model_id: "local-whisper-asr"
       attachment_image_understanding: true
       allowed_tools:
         - "thinking"
@@ -613,6 +619,7 @@ builtin_agents:
       retain_retrieval_history: true
       image_upload_enabled: true
       audio_upload_enabled: true
+      asr_model_id: "local-whisper-asr"
       attachment_image_understanding: true
       allowed_tools:
         - "thinking"
