@@ -23,3 +23,6 @@ gateway/target/
 
 # wkjobs 运行时数据（SQLite、日志、种子文件）
 ops/wkjobs/var/
+
+# wkbot 构建产物
+wkbot/target/

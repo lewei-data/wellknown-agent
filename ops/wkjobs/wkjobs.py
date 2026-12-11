@@ -649,7 +649,7 @@ def execute(job: dict, run: dict) -> None:
     fields = {"last_run_at": finished, "last_status": status}
     nxt = None
     try:
-        nxt = iso(next_run(job["cron"], job["timezone"])) if job["cron"] else None
+        nxt = iso(next_run(job["cron"], job["timezone"])) if job["cron"] and job["enabled"] else None
     except ValueError:
         nxt = None
     fields["next_run_at"] = nxt
