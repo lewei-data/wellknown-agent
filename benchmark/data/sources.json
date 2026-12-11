@@ -1,0 +1,15 @@
+{
+  "generated": "2026-12-11",
+  "seed": 20261211,
+  "target": 3000,
+  "sources": {
+    "llmstxt.cloud": "https://directory.llmstxt.cloud/directory",
+    "a2aregistry.org": "https://a2aregistry.org/"
+  },
+  "pool_size": 4903,
+  "main_size": 3000,
+  "by_source": {
+    "llmstxt.cloud": 4020,
+    "a2aregistry.org": 885
+  }
+}

@@ -1,0 +1,212 @@
+brand,brand_en,industry,host
+华为,HUAWEI,消费电子,huawei.com
+小米,Xiaomi,消费电子,mi.com
+OPPO,OPPO,消费电子,oppo.com
+vivo,vivo,消费电子,vivo.com
+荣耀,HONOR,消费电子,honor.com
+一加,OnePlus,消费电子,oneplus.com
+联想,Lenovo,消费电子,lenovo.com.cn
+中兴,ZTE,消费电子,zte.com.cn
+realme,realme,消费电子,realme.com
+魅族,MEIZU,消费电子,meizu.com
+大疆,DJI,消费电子,dji.com
+科沃斯,ECOVACS,消费电子,ecovacs.com
+石头科技,Roborock,消费电子,roborock.com
+追觅,Dreame,消费电子,dreame.tech
+海康威视,Hikvision,消费电子,hikvision.com
+大华股份,Dahua,消费电子,dahuatech.com
+科大讯飞,iFLYTEK,消费电子,iflytek.com
+京东方,BOE,消费电子,boe.com
+传音,Transsion,消费电子,transsion.com
+全志科技,Allwinner,消费电子,allwinnertech.com
+海尔,Haier,家电,haier.com
+美的,Midea,家电,midea.com.cn
+格力,Gree,家电,gree.com
+海信,Hisense,家电,hisense.com
+TCL,TCL,家电,tcl.com
+创维,Skyworth,家电,skyworth.com
+长虹,Changhong,家电,changhong.com
+康佳,KONKA,家电,konka.com
+方太,Fotile,家电,fotile.com
+老板电器,ROBAM,家电,robam.com
+九阳,Joyoung,家电,joyoung.com
+苏泊尔,SUPOR,家电,supor.com
+格兰仕,Galanz,家电,galanz.com
+奥克斯,AUX,家电,auxgroup.com
+万和,Vanward,家电,vanward.com
+华帝,VATTI,家电,vatti.com.cn
+比亚迪,BYD,汽车,byd.com
+吉利,Geely,汽车,geely.com
+长城汽车,GWM,汽车,gwm.com.cn
+长安汽车,Changan,汽车,changan.com.cn
+奇瑞,Chery,汽车,chery.cn
+上汽集团,SAIC,汽车,saicmotor.com
+广汽集团,GAC,汽车,gac.com.cn
+一汽集团,FAW,汽车,faw.com.cn
+东风汽车,Dongfeng,汽车,dongfeng.com
+蔚来,NIO,汽车,nio.com
+小鹏,XPeng,汽车,xiaopeng.com
+理想,Li Auto,汽车,lixiang.com
+零跑,Leapmotor,汽车,leapmotor.com
+极氪,ZEEKR,汽车,zeekrlife.com
+领克,Lynk & Co,汽车,lynkco.com
+五菱,Wuling,汽车,wuling.com
+阿维塔,AVATR,汽车,avatr.com
+岚图,Voyah,汽车,voyah.com.cn
+腾势,DENZA,汽车,denza.com
+宁德时代,CATL,新能源,catl.com
+隆基绿能,LONGi,新能源,longi.com
+阳光电源,Sungrow,新能源,sungrowpower.com
+天合光能,Trina Solar,新能源,trinasolar.com
+晶科能源,JinkoSolar,新能源,jinkosolar.com
+通威,Tongwei,新能源,tongwei.com
+国轩高科,Gotion,新能源,gotion.com
+欣旺达,Sunwoda,新能源,sunwoda.com
+海辰储能,HiTHIUM,新能源,hithium.com
+阿特斯,Canadian Solar,新能源,csisolar.com
+晶澳科技,JA Solar,新能源,ja-solar.com
+东方日升,Risen,新能源,risenenergy.com
+锦浪科技,Ginlong,新能源,ginlong.com
+正泰,CHINT,新能源,chint.com
+特变电工,TBEA,新能源,tbea.com
+协鑫,GCL,新能源,gcl.com
+思源电气,Sieyuan,新能源,sieyuan.com
+茅台,MOUTAI,食品饮料,moutai.com.cn
+五粮液,WULIANGYE,食品饮料,wuliangye.com.cn
+伊利,Yili,食品饮料,yili.com
+蒙牛,Mengniu,食品饮料,mengniu.com
+农夫山泉,Nongfu Spring,食品饮料,nongfuspring.com
+康师傅,Master Kong,食品饮料,masterkong.com.cn
+娃哈哈,Wahaha,食品饮料,wahaha.com.cn
+青岛啤酒,Tsingtao,食品饮料,tsingtao.com.cn
+洋河,Yanghe,食品饮料,yanghe.com
+泸州老窖,Luzhou Laojiao,食品饮料,luzhoulaojiao.com.cn
+汾酒,Fenjiu,食品饮料,fenjiu.com.cn
+双汇,Shuanghui,食品饮料,shuanghui.net
+三只松鼠,Three Squirrels,食品饮料,3songshu.com
+良品铺子,BESTORE,食品饮料,lppz.com
+洽洽,Qiaqia,食品饮料,qiaqiafood.com
+旺旺,Want Want,食品饮料,want-want.com
+光明乳业,Bright Dairy,食品饮料,brightdairy.com
+君乐宝,Junlebao,食品饮料,junlebao.com
+元气森林,Genki Forest,食品饮料,yuanqisenlin.com
+海天味业,Haitian,食品饮料,haitian-food.com
+汤臣倍健,By-health,食品饮料,by-health.com
+珀莱雅,PROYA,美妆日化,proya.com
+薇诺娜,Winona,美妆日化,winona.cn
+上海家化,Jahwa,美妆日化,jahwa.com
+百雀羚,Pechoin,美妆日化,pechoin.com
+云南白药,Yunnan Baiyao,美妆日化,yunnanbaiyao.com.cn
+片仔癀,Pien Tze Huang,美妆日化,pzh.com.cn
+完美日记,Perfect Diary,美妆日化,perfectdiary.com
+花西子,Florasis,美妆日化,huaxizi.com
+毛戈平,MAOGEPING,美妆日化,maogeping.com
+自然堂,CHANDO,美妆日化,chando.com
+韩束,KANS,美妆日化,kans.cn
+贝泰妮,Botanee,美妆日化,botanee.com
+安踏,ANTA,服装,anta.com
+李宁,LI-NING,服装,lining.com
+特步,Xtep,服装,xtep.com
+361度,361°,服装,361sport.com
+波司登,Bosideng,服装,bosideng.com
+海澜之家,HLA,服装,hla.com
+太平鸟,Peacebird,服装,peacebird.com
+森马,Semir,服装,semir.com
+雅戈尔,Youngor,服装,youngor.com
+红豆,Hodo,服装,hodo.cn
+鄂尔多斯,Erdos,服装,erdos.com
+罗莱生活,LUOLAI,服装,luolai.com
+水星家纺,Mercury,服装,shuixing.com
+富安娜,Fuanna,服装,fuanna.com
+劲霸男装,K-BOXING,服装,k-boxing.com
+七匹狼,Septwolves,服装,septwolves.com
+美特斯邦威,Metersbonwe,服装,metersbonwe.com
+腾讯,Tencent,互联网,tencent.com
+阿里巴巴,Alibaba,互联网,alibaba.com
+百度,Baidu,互联网,baidu.com
+京东,JD.com,互联网,jd.com
+拼多多,Pinduoduo,互联网,pinduoduo.com
+美团,Meituan,互联网,meituan.com
+字节跳动,ByteDance,互联网,bytedance.com
+网易,NetEase,互联网,163.com
+新浪,Sina,互联网,sina.com.cn
+搜狐,Sohu,互联网,sohu.com
+携程,Ctrip,互联网,ctrip.com
+去哪儿,Qunar,互联网,qunar.com
+同程旅行,Tongcheng,互联网,ly.com
+滴滴,Didi,互联网,didiglobal.com
+快手,Kuaishou,互联网,kuaishou.com
+哔哩哔哩,Bilibili,互联网,bilibili.com
+小红书,Xiaohongshu,互联网,xiaohongshu.com
+知乎,Zhihu,互联网,zhihu.com
+微博,Weibo,互联网,weibo.com
+58同城,58.com,互联网,58.com
+贝壳,Beike,互联网,ke.com
+链家,Lianjia,互联网,lianjia.com
+爱奇艺,iQIYI,互联网,iqiyi.com
+豆瓣,Douban,互联网,douban.com
+大众点评,Dianping,互联网,dianping.com
+支付宝,Alipay,互联网,alipay.com
+蚂蚁集团,Ant Group,互联网,antgroup.com
+抖音,Douyin,互联网,douyin.com
+今日头条,Toutiao,互联网,toutiao.com
+工商银行,ICBC,金融,icbc.com.cn
+建设银行,CCB,金融,ccb.com
+农业银行,ABC,金融,abchina.com
+中国银行,BOC,金融,boc.cn
+交通银行,BOCOM,金融,bankcomm.com
+招商银行,CMB,金融,cmbchina.com
+平安,pingan,金融,pingan.com
+中国人寿,China Life,金融,chinalife.com.cn
+中信集团,CITIC,金融,citic.com
+兴业银行,CIB,金融,cib.com.cn
+浦发银行,SPDB,金融,spdb.com.cn
+民生银行,CMBC,金融,cmbc.com.cn
+邮储银行,PSBC,金融,psbc.com
+万科,Vanke,地产,vanke.com
+碧桂园,Country Garden,地产,countrygarden.com.cn
+保利发展,Poly,地产,poly.com.cn
+恒大,Evergrande,地产,evergrande.com
+融创,Sunac,地产,sunac.com.cn
+龙湖,Longfor,地产,longfor.com
+华润置地,CR Land,地产,crland.com.hk
+雅居乐,Agile,地产,agile.com.cn
+复星,Fosun,医药,fosun.com
+石药集团,CSPC,医药,cspc.com.cn
+同仁堂,Tongrentang,医药,tongrentang.com
+迈瑞医疗,Mindray,医药,mindray.com
+药明康德,WuXi AppTec,医药,wuxiapptec.com
+恒瑞医药,Hengrui,医药,hengrui.com
+齐鲁制药,Qilu Pharma,医药,qilu-pharma.com
+扬子江药业,Yangzijiang,医药,yangzijiang.com
+九洲药业,Jiuzhou Pharma,医药,jiuzhoupharma.com
+国药集团,Sinopharm,医药,sinopharm.com
+顺丰,SF Express,物流,sf-express.com
+中通,ZTO,物流,zto.com
+圆通,YTO,物流,yto.net.cn
+申通,STO,物流,sto.cn
+韵达,Yunda,物流,yundaex.com
+京东物流,JD Logistics,物流,jdl.com
+德邦,Deppon,物流,deppon.com
+中国邮政EMS,EMS,物流,ems.com.cn
+苏宁,Suning,零售,suning.com
+国美,GOME,零售,gome.com.cn
+永辉超市,Yonghui,零售,yonghui.com.cn
+大润发,RT-Mart,零售,rt-mart.com.cn
+物美,Wumart,零售,wumart.com
+百联,Bailian,零售,bailian.com
+家家悦,Jiajiayue,零售,jiajiayue.com
+三一重工,SANY,制造,sanygroup.com
+徐工,XCMG,制造,xcmg.com
+中联重科,Zoomlion,制造,zoomlion.com
+潍柴动力,Weichai,制造,weichai.com
+中国中车,CRRC,制造,crrcgc.cc
+立讯精密,Luxshare,制造,luxshare-ict.com
+蓝思科技,Lens Technology,制造,lens-technology.com
+歌尔股份,Goertek,制造,goertek.com
+舜宇光学,Sunny Optical,制造,sunnyoptical.com
+汇川技术,Inovance,制造,inovance.com
+公牛,Gongniu,制造,gongniu.cn
+德力西,Delixi,制造,delixi-electric.com
+欧普照明,OPPLE,制造,opple.com
+飞亚达,FIYTA,消费,fiyta.com.cn

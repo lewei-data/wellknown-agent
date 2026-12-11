@@ -1,0 +1,16 @@
+[Unit]
+Description=wkindex daily scan and AI channel index
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/wellknown-agent/benchmark/index
+Environment=WKINDEX_DB=/var/lib/wkindex/wkindex.db
+ExecStart=/usr/bin/python3 -m wkindex pipeline --cohort all --workers 32 --timeout 6
+TimeoutStartSec=4h
+Nice=10
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target
