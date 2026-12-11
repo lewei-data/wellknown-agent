@@ -1,0 +1,20 @@
+[Unit]
+Description=wkjobs - 同心元智能体宿主机数据任务执行器（抓取 / 三层指数 / 发布）
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=boray
+Group=boray
+WorkingDirectory=/opt/sefs/wellknown-agent
+EnvironmentFile=/etc/wkjobs/wkjobs.env
+ExecStart=/usr/bin/python3 /opt/sefs/wellknown-agent/ops/wkjobs/wkjobs.py
+Restart=always
+RestartSec=5
+StandardOutput=append:/opt/sefs/wellknown-agent/ops/wkjobs/var/wkjobs.log
+StandardError=append:/opt/sefs/wellknown-agent/ops/wkjobs/var/wkjobs.log
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

@@ -25,6 +25,7 @@
     </div>
 
     <section v-else class="automation-page__main">
+      <SystemJobsSection />
       <div v-if="automations.length > 0 && filtered.length === 0" class="empty-state">
         <t-empty :description="t('common.noResult')" />
         <t-button variant="outline" @click="query = ''">{{ t('common.clear') }}</t-button>
@@ -117,6 +118,7 @@ import { useAssistantDataChange } from '@/utils/assistantDataChange'
 import AutomationEditor from './AutomationEditor.vue'
 import AutomationDetail from './AutomationDetail.vue'
 import AutomationStatusTag from './AutomationStatusTag.vue'
+import SystemJobsSection from './SystemJobsSection.vue'
 import ChatActionIcon from '@/components/ChatActionIcon.vue'
 import ResourceIcon from '@/components/icons/ResourceIcon.vue'
 import AssistantCreateDialog from '@/components/assistant/AssistantCreateDialog.vue'
