@@ -79,7 +79,7 @@ check_mount() {
 
 cmd_install() {
     need_root
-    local bin_src="$ROOT_DIR/../target/release/wkbot"
+    local bin_src="$ROOT_DIR/target/release/wkbot"
     if [ -x "$bin_src" ]; then
         install -m 0755 "$bin_src" /usr/local/bin/wkbot
         note "installed /usr/local/bin/wkbot"
@@ -89,7 +89,7 @@ cmd_install() {
         die "no wkbot binary; run 'cargo build --release' first"
     fi
 
-    local bench_src="$ROOT_DIR/../target/release/wkbench"
+    local bench_src="$ROOT_DIR/target/release/wkbench"
     [ -x "$bench_src" ] && install -m 0755 "$bench_src" /usr/local/bin/wkbench \
         && note "installed /usr/local/bin/wkbench"
 

@@ -40,7 +40,11 @@ LOG_DIR = Path(os.environ.get("WKJOBS_LOGS", str(VAR_DIR / "logs")))
 SEED_DIR = VAR_DIR / "seeds"
 WORK_DIR = VAR_DIR / "work"
 
-WKBOT_BIN = os.environ.get("WKJOBS_WKBOT_BIN", str(REPO_DIR / "wkbot" / "target" / "release" / "wkbot"))
+WKBOT_BIN = (
+    os.environ.get("WKJOBS_WKBOT_BIN")
+    or shutil.which("wkbot")
+    or str(REPO_DIR / "wkbot" / "target" / "release" / "wkbot")
+)
 WKBOT_DSN = os.environ.get("WKBOT_DSN", "")
 WKBOT_DATA_ROOT = os.environ.get("WKBOT_DATA_ROOT", "/mnt/sefs/wkbot")
 WKBOT_PROXY = os.environ.get("WKBOT_PROXY", "")
@@ -602,6 +606,11 @@ def execute(job: dict, run: dict) -> None:
                 if job["kind"].startswith("wkbot"):
                     if not Path(WKBOT_BIN).exists():
                         raise RuntimeError(f"wkbot 二进制不存在：{WKBOT_BIN}")
+                    if not (str(job["config"].get("dsn") or "").strip() or WKBOT_DSN.strip()):
+                        raise RuntimeError(
+                            "未配置 RPDSQL 连接串：请填写任务配置的 dsn，"
+                            "或设置 WKJOBS 的 WKBOT_DSN"
+                        )
                     seeds = write_seeds(job) if job["kind"] == "wkbot_crawl" else None
                     commands = [build_wkbot_args(job, seeds)]
                     cwd = str(REPO_DIR)
@@ -656,21 +665,53 @@ def execute(job: dict, run: dict) -> None:
     update_job_row(job["id"], **fields)
 
 
+def _last_json_object(text: str) -> dict | None:
+    """取输出末尾的完整 JSON 对象。
+
+    wkbot 用 pretty JSON 打印统计，且 stderr 日志先于 stdout 到达；按行判断
+    会永远匹配不到。这里从前往后找“一直消费到结尾”的对象，避免误取
+    `"db": {...}` 这类内层对象。
+    """
+    tail = text.rstrip()
+    if len(tail) > 65536:
+        tail = tail[-65536:]
+    decoder = json.JSONDecoder()
+    for index, char in enumerate(tail):
+        if char != "{":
+            continue
+        try:
+            value, end = decoder.raw_decode(tail, index)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(value, dict) and not tail[end:].strip():
+            return value
+    return None
+
+
 def summarize_output(job: dict, output: str) -> str:
     text = (output or "").strip()
     if not text:
         return "（无输出）"
-    for line in reversed(text.splitlines()):
-        line = line.strip()
-        if line.startswith("{") and line.endswith("}"):
-            try:
-                data = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            if job["kind"].startswith("wkbot"):
-                keys = ("fetched", "failed", "robots_skipped", "segments", "pages")
-                return "  ".join(f"{k}={data[k]}" for k in keys if k in data) or line[:400]
-            return "  ".join(f"{k}={v}" for k, v in list(data.items())[:8])[:400]
+    data = _last_json_object(text)
+    if data is not None:
+        if job["kind"] == "wkbot_check":
+            db = data.get("db") or {}
+            sefs = data.get("sefs") or {}
+            parts = []
+            if "writable" in sefs:
+                parts.append(f"SEFS writable={sefs.get('writable')}")
+            if "write_ms" in sefs:
+                parts.append(f"write={sefs.get('write_ms')}ms")
+            if db:
+                parts.append(f"RPDSQL={db.get('backend')}")
+                parts.append(f"connected={db.get('connected')}")
+            if "ok" in data:
+                parts.append(f"ok={data.get('ok')}")
+            return "  ".join(parts) or text[-400:]
+        if job["kind"].startswith("wkbot"):
+            keys = ("fetched", "failed", "robots_skipped", "segments", "pages")
+            return "  ".join(f"{k}={data[k]}" for k in keys if k in data) or text[-400:]
+        return "  ".join(f"{k}={v}" for k, v in list(data.items())[:8])[:400]
     return text[-400:]
 
 

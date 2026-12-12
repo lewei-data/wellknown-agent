@@ -37,7 +37,14 @@ fn run() -> Result<(), String> {
     let mut db = make_db(args.dsn.as_deref())?;
 
     if args.check {
-        return run_check(&layout, db.as_mut(), args.dsn.as_deref().is_some());
+        // systemd passes an empty WKBOT_DSN word, which must not be reported as
+        // "rpdsql" after make_db() already fell back to the memory backend.
+        let has_dsn = args
+            .dsn
+            .as_deref()
+            .map(|s| !s.trim().is_empty())
+            .unwrap_or(false);
+        return run_check(&layout, db.as_mut(), has_dsn);
     }
 
     let fetch_cfg = FetchConfig {

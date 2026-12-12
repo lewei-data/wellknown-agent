@@ -2,6 +2,7 @@
 Description=wkjobs - 同心元智能体宿主机数据任务执行器（抓取 / 三层指数 / 发布）
 After=network-online.target
 Wants=network-online.target
+RequiresMountsFor=/mnt/sefs
 
 [Service]
 Type=simple

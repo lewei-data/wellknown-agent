@@ -196,7 +196,12 @@ impl MetaDb for MysqlDb {
     }
 
     fn ping(&mut self) -> Result<()> {
-        self.conn.query_drop("SELECT 1").map_err(db_err)
+        // `SELECT 1` only proves the handshake; it passes even when the account
+        // has USAGE but no table grants. Read the schema marker so --check also
+        // proves the DDL is visible and SELECT is actually allowed.
+        self.conn
+            .query_drop("SELECT v FROM wkb_meta WHERE k = 'schema_version'")
+            .map_err(db_err)
     }
 }
 
