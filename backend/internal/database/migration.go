@@ -8,11 +8,12 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/sefs/metahub/internal/logger"
 	"github.com/golang-migrate/migrate/v4"
+	_ "github.com/golang-migrate/migrate/v4/database/mysql"
 	_ "github.com/golang-migrate/migrate/v4/database/postgres"
 	sqlite3migrate "github.com/golang-migrate/migrate/v4/database/sqlite3"
 	_ "github.com/golang-migrate/migrate/v4/source/file"
+	"github.com/sefs/metahub/internal/logger"
 )
 
 var (
@@ -95,6 +96,12 @@ type MigrationOptions struct {
 	// parsing a URL-based DSN, which avoids breakage when the path contains
 	// spaces (e.g. macOS "Application Support").
 	SQLiteDBPath string
+
+	// MySQLDSN is the go-sql-driver/mysql DSN (not the mysql:// URL form).
+	// When set, migrations run through the built-in MySQL runner instead of
+	// golang-migrate: RPDSQL's COM_PING reply carries a non-compliant sequence
+	// number, and golang-migrate's mysql driver Pings on connect.
+	MySQLDSN string
 }
 
 // RunMigrationsWithOptions executes all pending database migrations with custom options
@@ -106,6 +113,14 @@ func RunMigrationsWithOptions(dsn string, opts MigrationOptions) error {
 	migrationsPath := "file://migrations/versioned"
 	if strings.HasPrefix(dsn, "sqlite3://") {
 		migrationsPath = "file://migrations/sqlite"
+	}
+	// RPDSQL / MySQL 共用 migrations/mysql（方言差异见该目录 README）。
+	if strings.HasPrefix(dsn, "mysql://") {
+		migrationsPath = "file://migrations/mysql"
+	}
+
+	if opts.MySQLDSN != "" {
+		return runMySQLMigrations(ctx, opts.MySQLDSN, strings.TrimPrefix(migrationsPath, "file://"))
 	}
 
 	var m *migrate.Migrate

@@ -24,7 +24,7 @@ import (
 	_ "github.com/duckdb/duckdb-go/v2"
 	esv7 "github.com/elastic/go-elasticsearch/v7"
 	"github.com/elastic/go-elasticsearch/v8"
-	_ "github.com/go-sql-driver/mysql" // 给 Doris (database/sql) 注册 MySQL 协议驱动
+	mysqlDriver "github.com/go-sql-driver/mysql" // 给 Doris (database/sql) 与 RPDSQL 主库注册 MySQL 协议驱动
 	"github.com/milvus-io/milvus/client/v2/milvusclient"
 	"github.com/neo4j/neo4j-go-driver/v6/neo4j"
 	"github.com/panjf2000/ants/v2"
@@ -32,6 +32,7 @@ import (
 	"github.com/redis/go-redis/v9"
 	"go.uber.org/dig"
 	"google.golang.org/grpc"
+	mysqlgorm "gorm.io/driver/mysql"
 	"gorm.io/driver/postgres"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
@@ -1013,7 +1014,7 @@ func initRedisClient() (*redis.Client, error) {
 
 // initDatabase initializes database connection
 // Creates and configures database connection based on environment configuration
-// Supports multiple database backends (PostgreSQL)
+// Supports multiple database backends (PostgreSQL, SQLite, MySQL/RPDSQL)
 // Parameters:
 //   - cfg: Application configuration
 //
@@ -1024,6 +1025,7 @@ func initDatabase(cfg *config.Config) (*gorm.DB, error) {
 	var dialector gorm.Dialector
 	var migrateDSN string
 	var sqliteDBPath string
+	var mySQLDriverDSN string
 	switch os.Getenv("DB_DRIVER") {
 	case "postgres":
 		// DSN for GORM (key-value format)
@@ -1084,15 +1086,60 @@ func initDatabase(cfg *config.Config) (*gorm.DB, error) {
 		sqliteDBPath = dbPath
 		migrateDSN = "sqlite3://" + dbPath
 		logger.Infof(context.Background(), "DB Config: driver=sqlite path=%s", dbPath)
+	case "mysql", "rpdsql":
+		// RPDSQL 走 MySQL 协议，与 mysql 共用同一套 wire 行为：
+		// `rpdsql` 只是便于运维识别主库类型的别名，dialector 名称仍是 "mysql"。
+		host := strings.TrimSpace(os.Getenv("DB_HOST"))
+		if host == "" {
+			host = "127.0.0.1"
+		}
+		port := strings.TrimSpace(os.Getenv("DB_PORT"))
+		if port == "" {
+			port = "3306"
+		}
+		connCfg := mysqlDriver.NewConfig()
+		connCfg.User = os.Getenv("DB_USER")
+		connCfg.Passwd = os.Getenv("DB_PASSWORD")
+		connCfg.Net = "tcp"
+		connCfg.Addr = net.JoinHostPort(host, port)
+		connCfg.DBName = os.Getenv("DB_NAME")
+		connCfg.ParseTime = true
+		connCfg.Loc = time.UTC
+		connCfg.Collation = "utf8mb4_general_ci"
+		connCfg.Params = map[string]string{"charset": "utf8mb4"}
+		connCfg.AllowNativePasswords = true
+		dialector = mysqlgorm.Open(connCfg.FormatDSN())
+		// RPDSQL 的 COM_PING 回包序号不符合协议，golang-migrate 的 mysql 驱动
+		// 在建立连接时会 Ping，必然失败；因此 MySQL 方言改用自己的迁移执行器，
+		// 这里把 go-sql-driver 格式的 DSN 透传过去。
+		mySQLDriverDSN = connCfg.FormatDSN()
+
+		// DSN for golang-migrate (URL format). golang-migrate 的 mysql 驱动会先去掉
+		// "mysql://" 前缀再交给 mysql.ParseDSN，并自行打开 multiStatements。
+		migrateDSN = fmt.Sprintf(
+			"mysql://%s:%s@tcp(%s)/%s?charset=utf8mb4&parseTime=true&loc=UTC&multiStatements=true",
+			url.QueryEscape(connCfg.User),
+			url.QueryEscape(connCfg.Passwd),
+			connCfg.Addr,
+			connCfg.DBName,
+		)
+		logger.Infof(context.Background(), "DB Config: driver=%s host=%s port=%s dbname=%s",
+			os.Getenv("DB_DRIVER"), host, port, connCfg.DBName)
 	default:
 		return nil, fmt.Errorf("unsupported database driver: %s", os.Getenv("DB_DRIVER"))
 	}
-	db, err := gorm.Open(dialector, &gorm.Config{
+	gormCfg := &gorm.Config{
 		NowFunc: func() time.Time {
 			return time.Now().UTC()
 		},
 		Logger: newGormLogger(os.Stdout),
-	})
+	}
+	// RPDSQL 对 COM_PING 的回复序号不符合协议（期望 1 收到 0），go-sql-driver
+	// 会报 "commands out of sync"，而 gorm.Open 默认会 Ping 一次，必须关掉。
+	if mySQLDriverDSN != "" {
+		gormCfg.DisableAutomaticPing = true
+	}
+	db, err := gorm.Open(dialector, gormCfg)
 	if err != nil {
 		return nil, err
 	}
@@ -1103,9 +1150,9 @@ func initDatabase(cfg *config.Config) (*gorm.DB, error) {
 	// different name (e.g., a wrapper dialect for managed PG) would silently
 	// fall back to the SQLite path, dropping the row-level X-lock. Catching
 	// the mismatch at startup is loud and inexpensive.
-	if name := db.Dialector.Name(); name != "postgres" && name != "sqlite" {
+	if name := db.Dialector.Name(); name != "postgres" && name != "sqlite" && name != "mysql" {
 		return nil, fmt.Errorf(
-			"unsupported gorm dialector %q; expected postgres or sqlite "+
+			"unsupported gorm dialector %q; expected postgres, sqlite or mysql "+
 				"(see vectorStoreService.isPostgres for impact)", name)
 	}
 
@@ -1129,6 +1176,7 @@ func initDatabase(cfg *config.Config) (*gorm.DB, error) {
 		migrationOpts := database.MigrationOptions{
 			AutoRecoverDirty: autoRecover,
 			SQLiteDBPath:     sqliteDBPath,
+			MySQLDSN:         mySQLDriverDSN,
 		}
 
 		// Run base migrations (all versioned migrations including embeddings)
@@ -1190,9 +1238,17 @@ func resolveStorageProviderPending(db *gorm.DB) {
 	}
 	storageType = strings.ToLower(storageType)
 
+	providerExpr := "storage_provider_config->>'provider'"
+	switch db.Dialector.Name() {
+	case "mysql":
+		providerExpr = "JSON_UNQUOTE(JSON_EXTRACT(storage_provider_config, '$.provider'))"
+	case "sqlite":
+		providerExpr = "json_extract(storage_provider_config, '$.provider')"
+	}
+
 	result := db.Exec(
 		"UPDATE knowledge_bases SET storage_provider_config = ? WHERE "+
-			"storage_provider_config IS NOT NULL AND storage_provider_config->>'provider' = "+
+			"storage_provider_config IS NOT NULL AND "+providerExpr+" = "+
 			"'__pending_env__'",
 		fmt.Sprintf(`{"provider":"%s"}`, storageType),
 	)

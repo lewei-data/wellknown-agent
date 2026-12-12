@@ -95,7 +95,10 @@ require (
 	gorm.io/gorm v1.31.1
 )
 
-require github.com/metakeule/fmtdate v1.1.2 // indirect
+require (
+	github.com/metakeule/fmtdate v1.1.2 // indirect
+	gorm.io/driver/mysql v1.6.0 // indirect
+)
 
 require (
 	cloud.google.com/go/auth v0.20.0 // indirect

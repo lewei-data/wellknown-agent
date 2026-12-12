@@ -4,15 +4,16 @@ WeKnora 使用版本化迁移维护数据库结构，PostgreSQL 与 SQLite 分�
 
 ## 支持的数据库 {#_1-支持的数据库}
 
-主应用通过 GORM 连接数据库，驱动由环境变量 `DB_DRIVER` 决定。`internal/container/container.go` 的 `initDatabase()` 中的 switch **只接受两个值**：
+主应用通过 GORM 连接数据库，驱动由环境变量 `DB_DRIVER` 决定。`internal/container/container.go` 的 `initDatabase()` 中的 switch 接受以下取值：
 
 | `DB_DRIVER` | 说明 |
 | --- | --- |
 | `postgres` | 标准模式。既支持原生 PostgreSQL（+pgvector），也支持 **ParadeDB**（PostgreSQL 分支，内置 `pg_search`/BM25，官方 compose 默认镜像 `paradedb/paradedb:v0.25.11-pg17`）。GORM DSN 由 `DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/DB_NAME` 拼装，强制 `sslmode=disable`、`TimeZone=UTC` |
 | `sqlite` | Lite 模式。路径取 `DB_PATH`（默认 `./data/weknora.db`），DSN 附加 `_journal_mode=WAL&_busy_timeout=5000&_foreign_keys=on`，并加载 `sqlite-vec` 扩展（`sqlite_vec.Auto()`）做向量检索 |
+| `mysql` / `rpdsql` | MySQL 协议主库（`rpdsql` 是 RPDSQL 的别名，dialector 名称同为 `mysql`）。DSN 由 `DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/DB_NAME` 拼装（`charset=utf8mb4`、`parseTime=true`、`loc=UTC`），迁移走 `migrations/mysql`。**阶段性支持**：迁移、内置模型加载、存储后端回填已按方言分支处理，业务查询中的 Postgres 专有写法尚未全部适配，详见 `migrations/mysql/README.md` |
 | 其他值 | 直接报错 `unsupported database driver` |
 
-**MySQL 不是主库选项**：`go.mod` 里的 `go-sql-driver/mysql` 是给 Doris 检索引擎（MySQL 协议、`database/sql`）注册协议驱动用的（见 `container.go` import 注释）。`migrations/mysql/00-init-db.sql` 是一份仅含 10 张核心表（tenants/models/knowledge_bases/knowledges/sessions/messages/message_suggestion_sets/message_suggestion_events/chunks/chunk_revisions）的一次性 MySQL 建表脚本，**没有任何 Go 代码或脚本引用它**，未接入应用启动流程，可视为遗留/外部初始化用途。
+`go.mod` 里的 `go-sql-driver/mysql` 同时服务于 Doris 检索引擎（MySQL 协议、`database/sql`）与上述 MySQL/RPDSQL 主库。`migrations/mysql/000000_init` 是整库基线（89 张表），由 `scripts/gen_mysql_baseline.py` 从 Postgres 现有 schema 机械转译生成。
 
 检索引擎（向量/关键词索引的存储）与主库解耦，由 `RETRIEVE_DRIVER` 控制（postgres / elasticsearch / qdrant / milvus / sqlite 等，详见《扩展点指南》）。当 `RETRIEVE_DRIVER` 不含 `postgres` 时，迁移 DSN 会带上 `options=-c app.skip_embedding=true`，`embeddings` 表相关迁移通过该 GUC 条件跳过。
 
@@ -23,7 +24,7 @@ migrations/
 ├── versioned/     # PostgreSQL/ParadeDB 版本化迁移：000000-000137 共 138 版（276 个 .up/.down.sql 文件）
 ├── sqlite/        # SQLite 迁移：000000_init（压平的全量 schema）+ 000001-000053 增量版本
 ├── paradedb/      # ParadeDB 附加脚本：00-init-db.sql、01-migrate-to-paradedb.sql（存量库切换）
-└── mysql/         # 00-init-db.sql，遗留的一次性 MySQL 建表脚本（未接入代码）
+└── mysql/         # MySQL/RPDSQL 迁移：000000_init（由 Postgres schema 转译的整库基线），见该目录 README
 ```
 
 - PostgreSQL 的 `versioned/` 从 `000000_init` 到 `000137_im_session_mode_indexes`；

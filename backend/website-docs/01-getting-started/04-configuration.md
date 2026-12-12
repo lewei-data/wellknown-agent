@@ -169,8 +169,8 @@ flowchart LR
 
 | 名称 | 默认值 | 说明 |
 | --- | --- | --- |
-| `DB_DRIVER` | postgres | `postgres` / `sqlite`（Lite） |
-| `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASSWORD` / `DB_NAME` | postgres / 5432 / 空 / 空 / 空 | PostgreSQL 连接（必填） |
+| `DB_DRIVER` | postgres | `postgres` / `sqlite`（Lite）/ `mysql` / `rpdsql`（MySQL 协议，阶段性支持，见 `migrations/mysql/README.md`） |
+| `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASSWORD` / `DB_NAME` | postgres / 5432 / 空 / 空 / 空 | 数据库连接（必填；`mysql`/`rpdsql` 时端口默认 3306） |
 | `DB_PATH` | — | `DB_DRIVER=sqlite` 时的数据库文件路径 |
 | `DB_MAX_OPEN_CONNS` | 空（不限制） | PostgreSQL 连接池最大连接数，应小于数据库 `max_connections`（默认 100）；超出的请求排队等待，而不是报 `too many clients already` |
 | `STREAM_MANAGER_TYPE` | 空（compose 实际走 redis） | `redis` / `memory` |
