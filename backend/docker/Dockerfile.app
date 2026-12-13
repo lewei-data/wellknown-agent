@@ -1,5 +1,8 @@
 # Build extension and daemon from the same pinned source on the runtime architecture.
-FROM --platform=$TARGETPLATFORM node:24-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e AS browserskill
+# The digest pin is the default; offline builds behind a registry mirror can
+# override it with --build-arg NODE_BASE_IMAGE=<mirror>/library/node:24-bookworm-slim.
+ARG NODE_BASE_IMAGE="node:24-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e"
+FROM --platform=$TARGETPLATFORM ${NODE_BASE_IMAGE} AS browserskill
 WORKDIR /build
 # Use the same optional Debian mirror as the Go builder and runtime stages.
 ARG APK_MIRROR_ARG
