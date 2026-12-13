@@ -62,6 +62,9 @@ FROM nginx:1.30.3-alpine@sha256:0d3b80406a13a767339fbe2f41406d6c7da727ab89cf8fae
 
 COPY --from=builder /frontend/dist /usr/share/nginx/html
 
+# /kb 子路径站点（同心元内部知识库与 GEO），由 nginx 的 location /kb/ 直接托管。
+COPY dist-kb /usr/share/nginx/html/kb
+
 COPY nginx.conf /etc/nginx/templates/default.conf.template
 
 # Copied outside templates/ on purpose: envsubst would eat $host and the other
