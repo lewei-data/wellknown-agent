@@ -95,7 +95,7 @@ func TestProcessSyncOversizedFilesKeepSchedule(t *testing.T) {
 						"error": "temporary API error", "error_reason_code": "dingtalk_document_failed",
 					}
 				case "mixed-permanent":
-					healthy.FileName = "unsupported.mp4"
+					healthy.FileName = "unsupported.wmv"
 					c.items = append(c.items, healthy)
 				case "oversized-and-ingest-failed":
 					c.items = append(c.items, healthy)

@@ -94,6 +94,8 @@ RUN if [ -n "$APT_MIRROR" ]; then \
 WORKDIR /app
 
 # 安装运行时依赖（已移除 OCR/PaddleOCR 相关依赖）
+# ffmpeg/ffprobe: video keyframe extraction and embedded-subtitle demuxing.
+# OpenCV stays as the fallback decoder, but it cannot read subtitle tracks.
 RUN apt-get update && apt-get install -y \
     libjpeg62-turbo \
     wget \
@@ -104,6 +106,7 @@ RUN apt-get update && apt-get install -y \
     antiword \
     tar \
     dpkg \
+    ffmpeg \
     libxinerama1 \
     libfontconfig1 \
     libdbus-glib-1-2 \

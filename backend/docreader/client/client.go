@@ -20,7 +20,7 @@ func getMaxFileSize() int {
 			return size * 1024 * 1024
 		}
 	}
-	return 50 * 1024 * 1024
+	return 500 * 1024 * 1024
 }
 
 var Logger = log.New(os.Stdout, "[DocReader] ", log.LstdFlags|log.Lmicroseconds)

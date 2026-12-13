@@ -1,7 +1,5 @@
 import { kbFileTypeVerification } from '@/utils'
 
-export const UPLOAD_VIDEO_EXTENSIONS = ['mp4', 'mov', 'avi', 'mkv', 'webm', 'wmv', 'flv']
-
 export function getUploadFileExt(file: File): string {
   const dot = file.name.lastIndexOf('.')
   if (dot < 0) return ''
@@ -22,7 +20,6 @@ export interface FilterUploadFilesOptions {
 export interface FilterUploadFilesResult {
   validFiles: File[]
   skippedCount: number
-  videoFilteredCount: number
   hiddenFileCount: number
 }
 
@@ -43,7 +40,6 @@ export function filterUploadFiles(
 
   const validFiles: File[] = []
   let skippedCount = 0
-  let videoFilteredCount = 0
   let hiddenFileCount = 0
   const multiFile = options.multiFile ?? list.length > 1
 
@@ -56,12 +52,9 @@ export function filterUploadFiles(
       }
     }
 
-    const fileExt = getUploadFileExt(file)
-    if (UPLOAD_VIDEO_EXTENSIONS.includes(fileExt)) {
-      videoFilteredCount++
-      continue
-    }
-
+    // Video containers are parsed into keyframe timelines, so they pass the
+    // same engine-driven verification as documents. An engine that cannot
+    // read the format will reject the type explicitly.
     if (kbFileTypeVerification(file, multiFile, dynamicTypes)) {
       skippedCount++
       continue
@@ -70,5 +63,5 @@ export function filterUploadFiles(
     validFiles.push(file)
   }
 
-  return { validFiles, skippedCount, videoFilteredCount, hiddenFileCount }
+  return { validFiles, skippedCount, hiddenFileCount }
 }

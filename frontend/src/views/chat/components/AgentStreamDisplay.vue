@@ -971,8 +971,8 @@ const TOOL_NAME_KEYS: Record<string, string> = {
   read_page: 'agentStream.tools.readPage',
   select_tab: 'agentStream.tools.selectTab',
   fill_page: 'agentStream.tools.fillPage',
-  search_weknora_docs: 'agentStream.tools.searchMetaHubDocs',
-  read_weknora_doc: 'agentStream.tools.readMetaHubDoc',
+  search_weknora_docs: 'agentStream.tools.searchWellKnownDocs',
+  read_weknora_doc: 'agentStream.tools.readWellKnownDoc',
 };
 
 const getLocalizedToolName = (toolName?: string | null): string => {

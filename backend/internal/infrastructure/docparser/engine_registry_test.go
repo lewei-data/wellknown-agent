@@ -1,6 +1,7 @@
 package docparser
 
 import (
+	"context"
 	"testing"
 
 	"github.com/sefs/metahub/internal/infrastructure/docparser/anydoc"
@@ -37,7 +38,7 @@ func TestListAllEnginesBuiltinIncludesDocumentFormats(t *testing.T) {
 		for _, fileType := range engine.FileTypes {
 			fileTypes[fileType] = true
 		}
-		for _, want := range []string{"html", "htm", "xmind", "ppt", "pptx", "wps", "et", "dps"} {
+		for _, want := range []string{"html", "htm", "xmind", "ppt", "pptx", "wps", "et", "dps", "mp4", "mov", "mkv"} {
 			if !fileTypes[want] {
 				t.Errorf("builtin engine file types do not include %q: %v", want, engine.FileTypes)
 			}
@@ -46,6 +47,49 @@ func TestListAllEnginesBuiltinIncludesDocumentFormats(t *testing.T) {
 	}
 
 	t.Fatal("builtin engine not found")
+}
+
+// DocReader has no audio parser: audio is read by the Go simple reader so the
+// ASR step can see the bytes. Advertising audio here used to put an engine in
+// the parser settings that failed for every audio file.
+func TestBuiltinEngineDoesNotAdvertiseAudio(t *testing.T) {
+	for _, engine := range ListAllEngines(true, nil, nil) {
+		if engine.Name != "builtin" {
+			continue
+		}
+		for _, ext := range []string{"mp3", "wav", "m4a", "aac", "flac", "ogg"} {
+			for _, advertised := range engine.FileTypes {
+				if advertised == ext {
+					t.Errorf("builtin engine advertises audio type %q but DocReader cannot parse it", ext)
+				}
+			}
+		}
+		return
+	}
+	t.Fatal("builtin engine not found")
+}
+
+// Audio must never be sent to DocReader: the Go reader owns it so ASR can read
+// the bytes. Old parser rules may still pin "builtin", so the guard is on the
+// routing path, not only in the advertised file types.
+func TestExplicitBuiltinRoutesAudioToSimpleReader(t *testing.T) {
+	reader, err := NewReader(context.Background(), BuiltinEngineName, ".MP3", false, ReaderDeps{})
+	if err != nil {
+		t.Fatalf("explicit builtin for audio returned error: %v", err)
+	}
+	if _, ok := reader.(*SimpleFormatReader); !ok {
+		t.Fatalf("explicit builtin for audio returned %T, want *SimpleFormatReader", reader)
+	}
+}
+
+// Video has no Go decoder, so an unpinned video must reach the docreader
+// (represented here by the not-connected error, since deps.Remote is nil).
+func TestVideoRoutesToDocReader(t *testing.T) {
+	for _, fileType := range []string{"mp4", ".MOV", "mkv"} {
+		if _, err := NewReader(context.Background(), "", fileType, false, ReaderDeps{}); err == nil {
+			t.Errorf("NewReader(%q) succeeded without a docreader; video must use it", fileType)
+		}
+	}
 }
 
 func TestDefaultParserEnginePrefersAnydocWhenLinked(t *testing.T) {

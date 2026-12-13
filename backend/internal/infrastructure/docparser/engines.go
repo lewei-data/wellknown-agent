@@ -73,13 +73,19 @@ func (e *builtinEngine) Name() string { return BuiltinEngineName }
 
 func (e *builtinEngine) Description() string { return "DocReader built-in parser engine" }
 
+// FileTypes lists what the DocReader parser suite implements. Audio is
+// deliberately absent: the Go simple reader owns speech formats so the ASR
+// step can run on the bytes, and DocReader has no audio parser. Advertising
+// audio here offered a selectable engine that always failed at parse time.
+// Video is present because the DocReader video parser turns a file into a
+// keyframe timeline; that work needs the Python media stack, not the Go reader.
 func (e *builtinEngine) FileTypes(_ bool) []string {
 	return []string{
 		"docx", "doc", "wps", "pdf", "md", "markdown", "xlsx", "xls", "et",
 		"pptx", "ppt", "dps", "epub",
 		"html", "htm", "mhtml", "xmind",
 		"jpg", "jpeg", "png", "gif", "bmp", "tiff", "webp",
-		"mp3", "wav", "m4a", "flac", "ogg",
+		"mp4", "mov", "m4v", "mkv", "webm", "avi",
 	}
 }
 
@@ -114,7 +120,7 @@ func (e *simpleEngine) FileTypes(_ bool) []string {
 	return []string{
 		"md", "markdown", "txt", "csv", "json",
 		"jpg", "jpeg", "png", "gif", "bmp", "tiff", "webp",
-		"mp3", "wav", "m4a", "flac", "ogg",
+		"mp3", "wav", "m4a", "flac", "ogg", "aac",
 	}
 }
 

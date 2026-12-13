@@ -28,6 +28,9 @@
           <div class="ext-tags">
             <span v-for="ext in group.extensions" :key="ext" class="ext-tag">.{{ ext }}</span>
           </div>
+          <p v-if="group.key === 'video'" class="desc video-hint">
+            {{ $t('kbSettings.parser.videoHint') }}
+          </p>
         </div>
         <div class="setting-control">
           <div class="parser-control-stack">
@@ -147,7 +150,8 @@ const fileTypeGroups = computed(() => {
   const txtExts = ['txt'].filter(e => ft.has(e))
   const jsonExts = ['json'].filter(e => ft.has(e))
   const imageExts = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'tiff', 'webp'].filter(e => ft.has(e))
-  const audioExts = ['mp3', 'wav', 'm4a', 'flac', 'ogg'].filter(e => ft.has(e))
+  const videoExts = ['mp4', 'mov', 'm4v', 'mkv', 'webm', 'avi'].filter(e => ft.has(e))
+  const audioExts = ['mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac'].filter(e => ft.has(e))
   const audiovisualExts = [...audioExts]
 
   if (pdfExts.length) groups.push({ key: 'pdf', label: t('kbSettings.parser.fileTypePdf'), icon: 'file-pdf', extensions: pdfExts })
@@ -161,6 +165,9 @@ const fileTypeGroups = computed(() => {
   if (txtExts.length) groups.push({ key: 'text', label: t('kbSettings.parser.fileTypeText'), icon: 'file', extensions: txtExts })
   if (jsonExts.length) groups.push({ key: 'json', label: t('kbSettings.parser.fileTypeJson'), icon: 'file-code', extensions: jsonExts })
   if (imageExts.length) groups.push({ key: 'image', label: t('kbSettings.parser.fileTypeImage'), icon: 'image', extensions: imageExts })
+  // Video is its own family because the engine analyses it rather than
+  // extracting its text: the result is a keyframe timeline.
+  if (videoExts.length) groups.push({ key: 'video', label: t('kbSettings.parser.fileTypeVideo'), icon: 'video', extensions: videoExts })
   if (audiovisualExts.length) {
     groups.push({
       key: 'audiovisual',
@@ -219,7 +226,7 @@ function getEngineOptions(extensions: string[]): EngineOption[] {
 const simpleFileTypes = new Set([
   'md', 'markdown', 'txt', 'text', 'csv', 'json',
   'jpg', 'jpeg', 'png', 'gif', 'bmp', 'tiff', 'webp',
-  'mp3', 'wav', 'm4a', 'flac', 'ogg',
+  'mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac',
 ])
 
 // anydoc has no document model for PDF, so the backend never defaults to it.
@@ -486,6 +493,10 @@ watch(() => props.parserEngineRules, (v) => {
     color: var(--td-text-color-secondary);
     margin: 0;
     line-height: 1.5;
+  }
+
+  .video-hint {
+    margin-top: 6px;
   }
 }
 

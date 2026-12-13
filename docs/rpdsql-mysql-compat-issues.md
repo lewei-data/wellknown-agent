@@ -1,11 +1,11 @@
 # RPDSQL MySQL 兼容性待修复清单
 
-面向 RPDSQL 研发侧的问题汇总。用于评估「well known agent（MetaHub）以 RPDSQL 作为主库」的可行性。
+面向 RPDSQL 研发侧的问题汇总。用于评估「well known agent（WellKnown）以 RPDSQL 作为主库」的可行性。
 
 - 版本：`5.0.2-RPDSQL`
 - 实例：`192.168.31.207:13316`，验证库 `wkagent`（89 张表基线 schema）
 - 验证时间：2026-12-11
-- 验证方式：`go-sql-driver/mysql` + `gorm.io/driver/mysql` 直连，逐条 SQL 复现；应用侧为 MetaHub 后端（GORM，`DB_DRIVER=rpdsql`）
+- 验证方式：`go-sql-driver/mysql` + `gorm.io/driver/mysql` 直连，逐条 SQL 复现；应用侧为 WellKnown 后端（GORM，`DB_DRIVER=rpdsql`）
 - 结论：**P0 问题未修复前，本应用无法以 RPDSQL 作为主库运行**；迁移 DDL 本身可以跑通（372 条语句全部成功）
 
 ---

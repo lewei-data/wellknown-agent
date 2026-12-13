@@ -25,6 +25,14 @@ const DEFAULT_VALID_TYPES = new Set([
   "m4a",
   "flac",
   "ogg",
+  "aac",
+  // Video containers are parsed into keyframe timelines by the video engine.
+  "mp4",
+  "mov",
+  "m4v",
+  "mkv",
+  "webm",
+  "avi",
 ]);
 
 export function shouldRejectKnowledgeFileType(

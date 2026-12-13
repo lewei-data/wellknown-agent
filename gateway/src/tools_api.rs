@@ -1075,7 +1075,7 @@ fn json_response(value: Value) -> Response {
         .into_response()
 }
 
-/// OpenAI 兼容错误结构，便于 MetaHub 与其他客户端直接透传。
+/// OpenAI 兼容错误结构，便于 WellKnown 与其他客户端直接透传。
 fn api_error(status: StatusCode, message: impl Into<String>) -> Response {
     let kind = match status {
         StatusCode::BAD_REQUEST => "invalid_request_error",

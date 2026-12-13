@@ -47,7 +47,7 @@ func TestIsSupportedImportExtension(t *testing.T) {
 		{name: "xmind", ext: "xmind", want: true},
 		{name: "uppercase xmind", ext: "XMIND", want: true},
 		{name: "unsupported", ext: "exe", want: false},
-		{name: "video", ext: "mp4", want: false},
+		{name: "video", ext: "mp4", want: true},
 		{name: "empty", ext: "", want: false},
 		{name: "unknown sentinel", ext: unknownFileType, want: false},
 	}
@@ -66,9 +66,10 @@ func TestIsSupportedImportExtension(t *testing.T) {
 // The set is pinned so moving it to internal/utils cannot silently change it.
 func TestImportExtensionSetIsSharedAcrossPaths(t *testing.T) {
 	want := []string{
-		"bmp", "csv", "doc", "docm", "docx", "dps", "epub", "et", "flac", "gif", "htm", "html", "jpeg", "jpg",
-		"json", "m4a", "markdown", "md", "mhtml", "mp3", "odp", "ods", "odt", "ogg", "pdf", "png", "ppt",
-		"pptm", "pptx", "rtf", "tiff", "txt", "wav", "webp", "wps", "xls", "xlsm", "xlsx", "xmind",
+		"aac", "avi", "bmp", "csv", "doc", "docm", "docx", "dps", "epub", "et", "flac", "gif", "htm", "html", "jpeg",
+		"jpg", "json", "m4a", "m4v", "markdown", "md", "mhtml", "mkv", "mov", "mp3", "mp4", "odp", "ods", "odt",
+		"ogg", "pdf", "png", "ppt", "pptm", "pptx", "rtf", "tiff", "txt", "wav", "webm", "webp", "wps", "xls",
+		"xlsm", "xlsx", "xmind",
 	}
 	exts := secutils.SupportedImportExtensions()
 	if !slices.Equal(exts, want) {
@@ -144,6 +145,7 @@ func TestFileTypePredicatesAreCaseInsensitive(t *testing.T) {
 				"m4a": true, "M4A": true,
 				"flac": true, "FLAC": true,
 				"ogg": true, "OGG": true,
+				"aac": true, "AAC": true,
 				"jpg": false, "mp4": false, "": false,
 			},
 		},
@@ -152,6 +154,7 @@ func TestFileTypePredicatesAreCaseInsensitive(t *testing.T) {
 			pred: IsVideoType,
 			cases: map[string]bool{
 				"mp4": true, "MP4": true,
+				"m4v": true, "M4V": true,
 				"mov": true, "MOV": true,
 				"avi": true, "AVI": true,
 				"mkv": true, "MKV": true,

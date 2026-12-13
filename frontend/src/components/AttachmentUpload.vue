@@ -60,6 +60,8 @@ const supportedTypes = ref([
 	'.jpg', '.jpeg', '.png', '.gif', '.bmp', '.tiff', '.webp',
   // Audio
   '.mp3', '.wav', '.m4a', '.flac', '.ogg', '.aac',
+  // Video (parsed into a keyframe timeline)
+  '.mp4', '.mov', '.m4v', '.mkv', '.webm', '.avi',
 ]);
 
 onMounted(async () => {

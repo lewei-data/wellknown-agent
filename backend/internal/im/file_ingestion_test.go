@@ -65,7 +65,8 @@ func TestProcessDownloadedFileToKnowledgeBaseFileTypes(t *testing.T) {
 		{"recording.mp3", 1},
 		{"program.exe", 0},
 		{"report.pdf.exe", 0},
-		{"video.mp4", 0},
+		{"video.mp4", 1},
+		{"clip.wmv", 0},
 		{"no-extension", 0},
 	}
 	for _, tt := range tests {

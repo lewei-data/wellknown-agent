@@ -1324,8 +1324,8 @@ export default {
       wait_agent: 'Ожидать агента',
       openPage: 'Открыть страницу',
       viewPage: 'Просмотр страницы',
-      searchMetaHubDocs: 'Поиск в документации',
-      readMetaHubDoc: 'Чтение документации',
+      searchWellKnownDocs: 'Поиск в документации',
+      readWellKnownDoc: 'Чтение документации',
       readPage: 'Просмотр страницы',
       selectTab: 'Выбор вкладки',
       fillPage: 'Заполнение страницы'

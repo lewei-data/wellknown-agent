@@ -69,6 +69,13 @@ func lookupEngine(name string) (EngineRegistration, bool) {
 func NewReader(
 	ctx context.Context, engine, fileType string, isURL bool, deps ReaderDeps,
 ) (interfaces.DocReader, error) {
+	// Builtin used to advertise audio before DocReader gained a media story.
+	// Audio belongs to the Go reader because ASR needs the raw bytes, so any
+	// saved rule that still pins builtin for an audio type keeps working
+	// instead of failing on an engine that has no audio parser.
+	if engine == BuiltinEngineName && !isURL && IsAudioFormat(fileType) {
+		return &SimpleFormatReader{}, nil
+	}
 	if registration, ok := lookupEngine(engine); ok {
 		return registration.NewReader(ctx, deps)
 	}

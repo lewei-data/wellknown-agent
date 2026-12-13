@@ -1,4 +1,4 @@
-/** True when nginx's skill-upload location (256MB) applies, not the knowledge 50MB cap. */
+/** True when nginx's skill-upload location applies, which has its own (usually larger) cap. */
 export function isSkillBundleUploadUrl(url: string | undefined): boolean {
   if (!url) return false
   const path = url.split('?')[0].replace(/\/+$/, '')

@@ -4,8 +4,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"os"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -14,6 +12,7 @@ import (
 	"github.com/sefs/metahub/docreader/proto"
 	"github.com/sefs/metahub/internal/logger"
 	"github.com/sefs/metahub/internal/types"
+	secutils "github.com/sefs/metahub/internal/utils"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -28,12 +27,10 @@ func getMaxMessageSize() int {
 }
 
 func getMaxFileSize() int {
-	if sizeStr := os.Getenv("MAX_FILE_SIZE_MB"); sizeStr != "" {
-		if size, err := strconv.Atoi(sizeStr); err == nil && size > 0 {
-			return size * 1024 * 1024
-		}
-	}
-	return 50 * 1024 * 1024
+	// Keep the gRPC wire limit on the same source of truth as HTTP uploads and
+	// the frontend/nginx caps. Raising MAX_FILE_SIZE_MB must move all four
+	// layers together, otherwise a legal file dies at ResourceExhausted.
+	return int(secutils.GetMaxFileSize())
 }
 
 // GRPCDocumentReader implements DocumentReader over gRPC.

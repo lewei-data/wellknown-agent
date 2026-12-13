@@ -183,7 +183,6 @@ export default {
     tagLabel: 'タグ',
     tagPlaceholder: 'タグを選択',
     noTags: 'タグなし',
-    videosFilteredNoVLM: '{count}件の動画ファイルをスキップしました（動画のアップロードには対応していません）',
     unsupportedTypesHint: '一部のドキュメント形式（{types}）は利用できる解析エンジンがないため、アップロードしても解析できません',
     goToParserSettings: '設定を開く',
     importURL: 'URLからインポート',
@@ -1561,7 +1560,7 @@ export default {
     },
     asr: {
       title: '音声認識',
-      description: 'ASR（音声からテキストへの変換）を設定します。有効にすると、音声ファイル（mp3、wav、m4a、flac、oggなど）をアップロードしてテキストに書き起こせます。動画のアップロードには対応していません。',
+      description: 'ASR（音声からテキストへの変換）を設定します。有効にすると、音声ファイル（mp3、wav、m4a、flac、oggなど）をアップロードしてテキストに書き起こせます。動画ファイルはキーフレームで索引化され、音声トラックはここでは書き起こしません。',
       label: '音声認識を有効化',
       desc: '有効にすると、ナレッジベースに音声をアップロードでき、音声はテキストに書き起こされて解析と検索に利用されます。',
       modelLabel: 'ASRモデル',
@@ -1690,6 +1689,9 @@ export default {
       fileTypeText: 'プレーンテキスト',
       fileTypeJson: 'JSONファイル',
       fileTypeImage: '画像',
+      fileTypeVideo: '動画',
+      videoHint:
+        'シーン切替でキーフレームのタイムラインを抽出します。視覚モデルを設定するとフレームの説明が検索対象になり、音声トラックは文字起こししません。',
       fileTypeAudiovisual: '音声',
       engines: {
         builtin: {

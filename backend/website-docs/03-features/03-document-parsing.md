@@ -10,7 +10,8 @@
 | 文本 | txt、Markdown、CSV、JSON |
 | 网页 | 在线 URL 抓取、本地 HTML / MHTML 归档 |
 | 图片 | jpg、png、gif、bmp、tiff、webp（需配置视觉模型才能理解内容） |
-| 音频 | mp3、wav、m4a、flac、ogg（需配置语音识别模型） |
+| 音频 | mp3、wav、m4a、flac、ogg、aac（需配置语音识别模型） |
+| 视频 | mp4、mov、m4v、mkv、webm、avi（按场景切换提取关键帧时间轴，并抽取内嵌字幕；音轨不做语音转写。配置视觉模型后，关键帧描述参与检索） |
 
 解析结果不理想时可以调整：
 
@@ -361,7 +362,7 @@ gRPC 响应中不再返回 chunks（`ReadResponse` 没有 chunk 字段）；`Exc
 | 环境变量（别名） | 默认值 | 说明 |
 | --- | --- | --- |
 | `DOCREADER_GRPC_MAX_WORKERS`（`GRPC_MAX_WORKERS`） | 4 | gRPC 线程池并发数 |
-| `DOCREADER_GRPC_MAX_FILE_SIZE_MB`（`MAX_FILE_SIZE_MB`） | 50（MB） | gRPC 收发消息上限（换算为字节） |
+| `DOCREADER_GRPC_MAX_FILE_SIZE_MB`（`MAX_FILE_SIZE_MB`） | 500（MB） | gRPC 收发消息上限（换算为字节） |
 | `DOCREADER_GRPC_PORT`（`PORT`） | 50051 | gRPC 监听端口 |
 | `DOCREADER_DOCX_MAX_PAGES` | 0（不限） | DOCX 最大处理页数 |
 | `DOCREADER_MARKITDOWN_MAX_WORKERS` | 1 | MarkItDown 并发限流（≤0 关闭限流） |
@@ -534,7 +535,8 @@ MinerU Cloud 与自建 V1 共用结果 ZIP 的解压图片预算，默认每个�
 ### 附：关键事实速查
 
 - **对外接口**：仅 gRPC，端口 `50051`（`DOCREADER_GRPC_PORT`/`PORT`），RPC：`Read` / `ReadStream` / `ListEngines` + 标准 Health 服务。
-- **docreader 直接支持的文件格式全集**：`pdf`、`docx`、`doc`、`xlsx`、`xls`、`pptx`、`ppt`、`xmind`（markitdown 引擎额外含 `csv`）、`md`/`markdown`、`epub`、`html`/`htm`、`mhtml`、图片 `jpg/jpeg/png/gif/bmp/tiff/webp`，以及 URL 网页抓取；`txt`/`csv`/`json`/图片/音频在主链路中由 Go 侧 `SimpleFormatReader` 原生处理，不经过本服务。
+- **docreader 直接支持的文件格式全集**：`pdf`、`docx`、`doc`、`xlsx`、`xls`、`pptx`、`ppt`、`xmind`（markitdown 引擎额外含 `csv`）、`md`/`markdown`、`epub`、`html`/`htm`、`mhtml`、图片 `jpg/jpeg/png/gif/bmp/tiff/webp`、视频 `mp4/mov/m4v/mkv/webm/avi`，以及 URL 网页抓取；`txt`/`csv`/`json`/图片/音频在主链路中由 Go 侧 `SimpleFormatReader` 原生处理，不经过本服务。
+- **视频解析**：不读取音轨做转写；把视频转成「元数据表 + 关键帧时间轴（含时间戳与场景切换标记）+ 内嵌字幕」的 Markdown，关键帧作为普通图片进入存储、VLM 描述与检索链路。
 - **OCR / VLM**：docreader 内部零 OCR、零 VLM；扫描页与插图作为图片回传，OCR（PaddleOCR-VL）与 caption 由 Go App 完成。
 - **图片回传**：inline bytes（`ImageRef.image_data`），持久化到 local/minio/cos/tos 由 Go 负责。
 - **分块**：生产路径在 Go 侧 chunker；Python `TextSplitter`（512/80）仅为 sidecar 保留并与 Go 对齐。
@@ -565,7 +567,7 @@ Docker app 镜像包含 qpdf。独立部署和桌面应用必须在运行后端�
 
 ### 文件大小与 gRPC 消息预算
 
-App 的 `MAX_FILE_SIZE_MB` 与 DocReader 的 `DOCREADER_GRPC_MAX_FILE_SIZE_MB`（未设置时使用 `MAX_FILE_SIZE_MB`，默认 50 MiB）仍限制原始文件字节数。App／Go SDK 客户端与 DocReader 服务端的 gRPC 消息预算额外保留 1 MiB，用于 protobuf 字段、文件名、解析器参数和响应封装；否则恰好达到文件上限的合法文件也会触发 `ResourceExhausted`。
+App 的 `MAX_FILE_SIZE_MB` 与 DocReader 的 `DOCREADER_GRPC_MAX_FILE_SIZE_MB`（未设置时使用 `MAX_FILE_SIZE_MB`，默认 500 MiB）仍限制原始文件字节数。App／Go SDK 客户端与 DocReader 服务端的 gRPC 消息预算额外保留 1 MiB，用于 protobuf 字段、文件名、解析器参数和响应封装；否则恰好达到文件上限的合法文件也会触发 `ResourceExhausted`。
 
 超出原始文件上限仍会在 App／Go SDK 发送前或 DocReader 解析前失败；超出消息预算的元数据和单个响应帧仍由 gRPC 拒绝。此边界行为需要配套升级 App 和 DocReader，并保持两端文件上限配置一致。流式结果与旧版 unary 回退均使用该预算。
 

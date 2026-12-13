@@ -42,7 +42,10 @@ func TestIsSupportedImportExtension(t *testing.T) {
 		{"tiff", true},
 		{"webp", true},
 		{"exe", false},
-		{"mp4", false},
+		{"mp4", true},
+		{"aac", true},
+		{" .MOV ", true},
+		{"wmv", false},
 		{"unknown", false},
 		{"", false},
 	}

@@ -1,4 +1,4 @@
-# 后端（MetaHub Go 服务，迁移版）
+# 后端（WellKnown Go 服务，迁移版）
 
 从 `/opt/sefs/MetaHub`（v0.9.1）完整迁移的 Go 后端，包含服务入口、业务代码、数据库迁移、docreader 与 Docker 构建文件。
 

@@ -37,6 +37,32 @@ def _get_bool(keys: Iterable[str], default: bool) -> bool:
     return str(v).strip().lower() in {"1", "true", "yes", "y", "on"}
 
 
+def _get_float(keys: Iterable[str], default: float) -> float:
+    v, _ = _get_first_env(keys)
+    if v is None or str(v).strip() == "":
+        return default
+    try:
+        return float(str(v).strip())
+    except Exception:
+        return default
+
+
+def _clamped_int(key: str, default: int, minimum: int, maximum: int) -> int:
+    value = _get_int([key], default)
+    if value < minimum or value > maximum:
+        logger.warning("%s must be between %d and %d; using %d", key, minimum, maximum, default)
+        return default
+    return value
+
+
+def _clamped_float(key: str, default: float, minimum: float, maximum: float) -> float:
+    value = _get_float([key], default)
+    if value < minimum or value > maximum:
+        logger.warning("%s must be between %s and %s; using %s", key, minimum, maximum, default)
+        return default
+    return value
+
+
 def _positive_int(key: str, default: int) -> int:
     value = _get_int([key], default)
     if value <= 0:
@@ -76,6 +102,19 @@ class DocReaderConfig:
     pdf_jpeg_quality: int
     pdf_render_max_edge: int
 
+    # Video keyframe extraction. A video becomes text only through its
+    # keyframe timeline, so these bounds decide how much of it is indexed.
+    video_max_frames: int
+    video_sample_interval_seconds: float
+    video_scene_threshold: float
+    video_dedupe_threshold: float
+    video_max_candidates: int
+    video_max_edge: int
+    video_jpeg_quality: int
+    video_max_duration_seconds: int
+    video_extract_subtitles: bool
+    video_ffmpeg_timeout_seconds: int
+
     # Optional image preprocessing, isolated from the parser workers.
     preprocess_max_workers: int
     preprocess_timeout_seconds: int
@@ -104,7 +143,7 @@ def load_config() -> DocReaderConfig:
 
     grpc_max_workers = _get_int(["DOCREADER_GRPC_MAX_WORKERS", "GRPC_MAX_WORKERS"], 4)
     grpc_max_file_size_mb = (
-        _get_int(["DOCREADER_GRPC_MAX_FILE_SIZE_MB", "MAX_FILE_SIZE_MB"], 50)
+        _get_int(["DOCREADER_GRPC_MAX_FILE_SIZE_MB", "MAX_FILE_SIZE_MB"], 500)
         * 1024
         * 1024
     )
@@ -147,6 +186,32 @@ def load_config() -> DocReaderConfig:
     # dense CJK text legible for OCR while keeping page images well under ~1MB.
     pdf_render_max_edge = _get_int(["DOCREADER_PDF_RENDER_MAX_EDGE"], 2000)
 
+    # Video defaults target "index a meeting recording / product clip" rather
+    # than frame-dump it: at most 12 representative frames, sampled every two
+    # seconds (coarsened automatically for long videos), scene cuts scored on a
+    # 32x32 grayscale fingerprint.
+    video_max_frames = _clamped_int("DOCREADER_VIDEO_MAX_FRAMES", 12, 1, 48)
+    video_sample_interval_seconds = _clamped_float(
+        "DOCREADER_VIDEO_SAMPLE_INTERVAL_SECONDS", 2.0, 1.0, 120.0
+    )
+    video_scene_threshold = _clamped_float(
+        "DOCREADER_VIDEO_SCENE_THRESHOLD", 25.0, 1.0, 255.0
+    )
+    video_dedupe_threshold = _clamped_float(
+        "DOCREADER_VIDEO_DEDUPE_THRESHOLD", 4.0, 0.0, 255.0
+    )
+    video_max_candidates = _clamped_int("DOCREADER_VIDEO_MAX_CANDIDATES", 240, 12, 2000)
+    video_max_edge = _clamped_int("DOCREADER_VIDEO_MAX_EDGE", 1280, 320, 3840)
+    video_jpeg_quality = _clamped_int("DOCREADER_VIDEO_JPEG_QUALITY", 85, 40, 100)
+    video_max_duration_seconds = _get_int(["DOCREADER_VIDEO_MAX_DURATION_SECONDS"], 0)
+    if video_max_duration_seconds < 0:
+        logger.warning("DOCREADER_VIDEO_MAX_DURATION_SECONDS must be >= 0; using 0")
+        video_max_duration_seconds = 0
+    video_extract_subtitles = _get_bool(["DOCREADER_VIDEO_EXTRACT_SUBTITLES"], True)
+    video_ffmpeg_timeout_seconds = _clamped_int(
+        "DOCREADER_VIDEO_FFMPEG_TIMEOUT_SECONDS", 600, 30, 7200
+    )
+
     external_http_proxy = _get_str(
         ["DOCREADER_EXTERNAL_HTTP_PROXY", "EXTERNAL_HTTP_PROXY"], ""
     )
@@ -176,6 +241,16 @@ def load_config() -> DocReaderConfig:
         pdf_render_dpi=pdf_render_dpi,
         pdf_jpeg_quality=pdf_jpeg_quality,
         pdf_render_max_edge=pdf_render_max_edge,
+        video_max_frames=video_max_frames,
+        video_sample_interval_seconds=video_sample_interval_seconds,
+        video_scene_threshold=video_scene_threshold,
+        video_dedupe_threshold=video_dedupe_threshold,
+        video_max_candidates=video_max_candidates,
+        video_max_edge=video_max_edge,
+        video_jpeg_quality=video_jpeg_quality,
+        video_max_duration_seconds=video_max_duration_seconds,
+        video_extract_subtitles=video_extract_subtitles,
+        video_ffmpeg_timeout_seconds=video_ffmpeg_timeout_seconds,
         preprocess_max_workers=_positive_int("DOCREADER_PREPROCESS_MAX_WORKERS", 1),
         preprocess_timeout_seconds=_positive_int("DOCREADER_PREPROCESS_TIMEOUT_SECONDS", 30),
         preprocess_threads=_positive_int("DOCREADER_PREPROCESS_THREADS", 2),
@@ -212,6 +287,16 @@ def dump_config(mask_secrets: bool = True) -> Dict[str, Any]:
         "DOCREADER_PDF_RENDER_DPI": cfg.pdf_render_dpi,
         "DOCREADER_PDF_JPEG_QUALITY": cfg.pdf_jpeg_quality,
         "DOCREADER_PDF_RENDER_MAX_EDGE": cfg.pdf_render_max_edge,
+        "DOCREADER_VIDEO_MAX_FRAMES": cfg.video_max_frames,
+        "DOCREADER_VIDEO_SAMPLE_INTERVAL_SECONDS": cfg.video_sample_interval_seconds,
+        "DOCREADER_VIDEO_SCENE_THRESHOLD": cfg.video_scene_threshold,
+        "DOCREADER_VIDEO_DEDUPE_THRESHOLD": cfg.video_dedupe_threshold,
+        "DOCREADER_VIDEO_MAX_CANDIDATES": cfg.video_max_candidates,
+        "DOCREADER_VIDEO_MAX_EDGE": cfg.video_max_edge,
+        "DOCREADER_VIDEO_JPEG_QUALITY": cfg.video_jpeg_quality,
+        "DOCREADER_VIDEO_MAX_DURATION_SECONDS": cfg.video_max_duration_seconds,
+        "DOCREADER_VIDEO_EXTRACT_SUBTITLES": cfg.video_extract_subtitles,
+        "DOCREADER_VIDEO_FFMPEG_TIMEOUT_SECONDS": cfg.video_ffmpeg_timeout_seconds,
         "DOCREADER_PREPROCESS_MAX_WORKERS": cfg.preprocess_max_workers,
         "DOCREADER_PREPROCESS_TIMEOUT_SECONDS": cfg.preprocess_timeout_seconds,
         "DOCREADER_PREPROCESS_THREADS": cfg.preprocess_threads,

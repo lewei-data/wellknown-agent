@@ -1300,8 +1300,8 @@ export default {
       wait_agent: 'エージェントを待機',
       openPage: 'ページを開く',
       viewPage: 'ページを確認',
-      searchMetaHubDocs: '製品ドキュメントを検索',
-      readMetaHubDoc: '製品ドキュメントを読む',
+      searchWellKnownDocs: '製品ドキュメントを検索',
+      readWellKnownDoc: '製品ドキュメントを読む',
       readPage: 'ページを確認',
       selectTab: 'タブを選択',
       fillPage: 'ページに入力'

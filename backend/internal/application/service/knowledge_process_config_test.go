@@ -548,7 +548,7 @@ func TestResolveFileImportProcessConfig_RejectsUnsupportedAndUndeterminable(t *t
 	t.Parallel()
 
 	kb := &types.KnowledgeBase{}
-	for _, ext := range []string{"exe", "mp4", "", unknownFileType} {
+	for _, ext := range []string{"exe", "wmv", "", unknownFileType} {
 		_, err := resolveFileImportProcessConfig(context.Background(), kb, ext, nil, nil)
 		require.Errorf(t, err, "ext=%s should be rejected", ext)
 	}

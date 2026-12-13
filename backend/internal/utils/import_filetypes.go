@@ -21,7 +21,11 @@ var supportedImportFileExtensions = map[string]struct{}{
 	"bmp": {}, "tiff": {}, "webp": {},
 	"csv": {}, "xlsx": {}, "xls": {}, "et": {}, "pptx": {}, "ppt": {}, "dps": {}, "json": {},
 	"xlsm": {}, "ods": {}, "pptm": {}, "odp": {},
-	"mp3": {}, "wav": {}, "m4a": {}, "flac": {}, "ogg": {},
+	"mp3": {}, "wav": {}, "m4a": {}, "flac": {}, "ogg": {}, "aac": {},
+	// Video containers the DocReader video parser decodes into a keyframe
+	// timeline. Kept to formats the parser registers, so an accepted upload
+	// always has an engine that can read it.
+	"mp4": {}, "mov": {}, "m4v": {}, "mkv": {}, "webm": {}, "avi": {},
 }
 
 // NormalizeImportExtension lowercases an extension and strips surrounding

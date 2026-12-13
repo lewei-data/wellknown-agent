@@ -96,6 +96,9 @@ export default {
       fileTypeText: '일반 텍스트',
       fileTypeJson: 'JSON 파일',
       fileTypeImage: '이미지',
+      fileTypeVideo: '동영상',
+      videoHint:
+        '장면 전환 기준으로 키프레임 타임라인을 추출합니다. 비전 모델을 설정하면 프레임 설명이 검색에 포함되며, 오디오 트랙은 전사하지 않습니다.',
       fileTypeAudiovisual: '오디오',
       engines: {
         opendataloader: {
@@ -244,7 +247,7 @@ export default {
     },
     asr: {
       title: '오디오 음성 인식',
-      description: 'ASR(음성-텍스트)을 설정합니다. 활성화 시 오디오 파일을 업로드해 텍스트로 전사할 수 있습니다(mp3, wav, m4a, flac, ogg 등). 동영상 업로드는 지원하지 않습니다.',
+      description: 'ASR(음성-텍스트)을 설정합니다. 활성화 시 오디오 파일을 업로드해 텍스트로 전사할 수 있습니다(mp3, wav, m4a, flac, ogg 등). 동영상 파일은 키프레임으로 색인되며, 오디오 트랙은 여기에서 전사하지 않습니다.',
       label: '오디오 음성 인식 사용',
       desc: '활성화하면 오디오를 지식베이스에 업로드할 수 있으며, 음성이 텍스트로 전사되어 파싱·검색에 사용됩니다',
       modelLabel: 'ASR 모델',
@@ -1491,7 +1494,6 @@ export default {
     tagLabel: '태그',
     tagPlaceholder: '태그를 선택하세요',
     noTags: '태그 없음',
-    videosFilteredNoVLM: '{count}개의 동영상 파일을 건너됨 (동영상 업로드 미지원)',
     unsupportedTypesHint: '일부 문서 유형({types})에 사용 가능한 파서 엔진이 없어 처리할 수 없습니다',
     goToParserSettings: '설정으로 이동',
     importURL: '웹페이지 가져오기',

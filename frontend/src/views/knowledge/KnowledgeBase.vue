@@ -729,6 +729,12 @@ const fileTypeOptions = computed(() => [
   { label: 'M4A', value: 'm4a' },
   { label: 'FLAC', value: 'flac' },
   { label: 'OGG', value: 'ogg' },
+  { label: 'MP4', value: 'mp4' },
+  { label: 'MOV', value: 'mov' },
+  { label: 'M4V', value: 'm4v' },
+  { label: 'MKV', value: 'mkv' },
+  { label: 'WEBM', value: 'webm' },
+  { label: 'AVI', value: 'avi' },
 ]);
 const selectedParseStatus = ref('');
 const parseStatusOptions = computed(() => [

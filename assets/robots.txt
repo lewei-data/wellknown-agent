@@ -1,4 +1,4 @@
-# wellknown-agent · MetaHub agent 发现文件（骨架）
+# wellknown-agent · WellKnown agent 发现文件（骨架）
 # 发现文件用于被 agent 与检索系统读取，全部允许抓取。
 User-agent: *
 Allow: /

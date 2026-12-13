@@ -49,7 +49,7 @@
 ## 文件格式与限制 {#formats-and-limits}
 
 - 导入格式与知识库上传一致。图片和音频需要相应的知识库模型。扩展名过滤配置为 `config.settings.include_extensions` 和 `exclude_extensions`，API 也接受字符串数组。
-- 单文件默认最大 50 MiB，由 `MAX_FILE_SIZE_MB` 控制。提高限制时同步核对解析服务的 `DOCREADER_GRPC_MAX_FILE_SIZE_MB`。
+- 单文件默认最大 500 MiB，由 `MAX_FILE_SIZE_MB` 控制。提高限制时同步核对解析服务的 `DOCREADER_GRPC_MAX_FILE_SIZE_MB`。
 - 单次目录响应最多 32 MiB、10 万项，单轮遍历最多 100 万项、深度 256。超过限制可缩小所选目录。连接器使用 Depth 0 或 1 的 PROPFIND，依赖完整、有效的 WebDAV 响应。
 - 常见错误包括权限不足、文件消失、超出大小、空文件、下载时文件变化或网络策略拦截。具体状态见数据源的同步记录。
 

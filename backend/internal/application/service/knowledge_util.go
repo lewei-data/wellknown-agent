@@ -57,13 +57,13 @@ func isDataTableFileType(ext string) bool {
 
 // validateImportFileType applies the extension constraints shared by every
 // file import path and reports a user-facing reason when one is violated.
+// Video containers are accepted like any other document: the DocReader video
+// parser converts them into a keyframe timeline, so they are gated by the
+// shared extension set rather than rejected outright.
 func validateImportFileType(fileType string) error {
 	fileType = normalizeFileExtension(fileType)
 	if fileType == "" || fileType == unknownFileType {
 		return werrors.NewBadRequestError("无法确定文件类型")
-	}
-	if IsVideoType(fileType) {
-		return werrors.NewBadRequestError("暂不支持上传视频文件")
 	}
 	if !isSupportedImportExtension(fileType) {
 		return werrors.NewBadRequestError(fmt.Sprintf("不支持的文件类型: %s", fileType))
@@ -699,7 +699,7 @@ func IsImageType(fileType string) bool {
 // IsAudioType checks if a file type is an audio format
 func IsAudioType(fileType string) bool {
 	switch strings.ToLower(fileType) {
-	case "mp3", "wav", "m4a", "flac", "ogg":
+	case "mp3", "wav", "m4a", "flac", "ogg", "aac":
 		return true
 	default:
 		return false
@@ -709,7 +709,7 @@ func IsAudioType(fileType string) bool {
 // IsVideoType checks if a file type is a video format
 func IsVideoType(fileType string) bool {
 	switch strings.ToLower(fileType) {
-	case "mp4", "mov", "avi", "mkv", "webm", "wmv", "flv":
+	case "mp4", "m4v", "mov", "avi", "mkv", "webm", "wmv", "flv":
 		return true
 	default:
 		return false

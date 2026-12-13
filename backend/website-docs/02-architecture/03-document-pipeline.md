@@ -83,12 +83,14 @@ kb.POST("/manual", g.OwnedKBOrAdmin(), g.KBAccessWrite("id"), handler.CreateManu
 `internal/application/service/knowledge_util.go` 里的 `supportedImportFileExtensions` 是**所有导入路径的唯一事实来源**——直接上传、文件 URL 下载、以及 worker 下载完成后的复检都查同一张表：
 
 ```
-pdf txt docx doc epub html htm mhtml md markdown xmind
-png jpg jpeg gif csv xlsx xls pptx ppt json
-mp3 wav m4a flac ogg
+pdf txt docx doc docm wps odt rtf html htm mhtml md markdown xmind
+png jpg jpeg gif bmp tiff webp
+csv xlsx xls et json pptx ppt dps xlsm ods pptm odp
+mp3 wav m4a flac ogg aac
+mp4 mov m4v mkv webm avi
 ```
 
-此前 URL 导入维护着一份更短的独立白名单，导致「直接上传 xlsx 可以、URL 导入 xlsx 被拒」这类不一致（#2447）；现在统一由 `isSupportedImportExtension()` / `validateImportFileType()` 判定，视频类型会给出「暂不支持上传视频文件」的明确提示。
+此前 URL 导入维护着一份更短的独立白名单，导致「直接上传 xlsx 可以、URL 导入 xlsx 被拒」这类不一致（#2447）；现在统一由 `isSupportedImportExtension()` / `validateImportFileType()` 判定。视频不再被整体拒绝：`mp4`/`mov`/`m4v`/`mkv`/`webm`/`avi` 与文档走同一条闸门，由 docreader 视频解析器转成关键帧时间轴；不在表内的 `wmv`/`flv` 仍返回「不支持的文件类型」。
 
 表格类扩展名（`csv` / `xlsx` / `xls`，`dataTableFileExtensions`）在文档处理任务之后额外挂一个表摘要任务（`enqueueDataTableSummaryIfNeeded`）。
 

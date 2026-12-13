@@ -51,6 +51,9 @@ func (s *fakeFAQUpsertService) UpsertFAQEntries(
 // only runs after ShouldBindJSON has materialized the whole array, so without a
 // reader cap one request can make the process hold an arbitrarily large body.
 func TestUpsertFAQsRejectsAnOversizedBody(t *testing.T) {
+	// Keep the probe fast: the cap follows MAX_FILE_SIZE_MB, so a 1 MiB budget
+	// exercises the same read-limit path without allocating the product default.
+	t.Setenv("MAX_FILE_SIZE_MB", "1")
 	oversize := int(faqJSONMaxBytes()) + 1
 	body := `{"entries":[{"standard_question":"` + strings.Repeat("a", oversize) + `"}]}`
 

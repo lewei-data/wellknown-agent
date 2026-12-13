@@ -6,7 +6,7 @@ import (
 )
 
 const (
-	defaultMaxFileSizeMB        = 50
+	defaultMaxFileSizeMB        = 500
 	defaultMaxFileURLSizeMB     = 10
 	defaultMaxSkillBundleSizeMB = 256
 	// maxSkillBundleSizeMBCeiling matches the install-time uncompressed
@@ -15,7 +15,7 @@ const (
 )
 
 // GetMaxFileSize returns the maximum file upload size in bytes.
-// Default is 50MB, can be configured via MAX_FILE_SIZE_MB environment variable.
+// Default is 500MB, can be configured via MAX_FILE_SIZE_MB environment variable.
 //
 // MAX_FILE_SIZE_MB is intentionally a deploy-time-only knob (NOT a
 // runtime system_setting). The effective upload limit is gated by
@@ -41,11 +41,11 @@ func GetMaxFileSizeMB() int64 {
 }
 
 // GetMaxSkillBundleSize is the compressed zip / source-download cap for
-// skills. Knowledge uploads stay on GetMaxFileSize: packages such as
-// ppt-master exceed 50MB, but raising the document limit would also
-// inflate docreader gRPC messages. A GitHub zipball is the whole
-// repository archive, not the SKILL.md subtree, so a huge monorepo can
-// still be refused here even when the skill itself is small.
+// skills. Knowledge uploads stay on GetMaxFileSize: package archives such as
+// ppt-master can be large, while a video-heavy document limit should not be
+// conflated with an archive-processing budget. A GitHub zipball is the whole
+// repository archive, not the SKILL.md subtree, so a huge monorepo can still
+// be refused here even when the skill itself is small.
 func GetMaxSkillBundleSize() int64 {
 	return GetMaxSkillBundleSizeMB() * 1024 * 1024
 }

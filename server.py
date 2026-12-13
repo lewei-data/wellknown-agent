@@ -89,7 +89,7 @@ INDEX = {
 
 
 def normalize_locale(raw: str) -> str | None:
-    """把外部语言参数归一化为 MetaHub 支持的 locale；不认识则返回 None。"""
+    """把外部语言参数归一化为 WellKnown 支持的 locale；不认识则返回 None。"""
     value = raw.strip().replace("_", "-")
     if not value:
         return None

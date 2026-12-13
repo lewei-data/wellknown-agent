@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { DOC_PAGES, docsUrl } from './docsUrl'
 
-const WEBSITE_DOCS = resolve(dirname(fileURLToPath(import.meta.url)), '../../../website-docs')
+const WEBSITE_DOCS = resolve(dirname(fileURLToPath(import.meta.url)), '../../../backend/website-docs')
 
 // VitePress default slugify for the headings we link to: explicit `{#id}`
 // wins, otherwise lowercase with whitespace and punctuation collapsed to `-`.

@@ -1,6 +1,6 @@
 # agent-gateway（Rust 上下文网关）
 
-位于 MetaHub 与 LLM / 搜索上游之间的薄网关，补齐三层能力：LLM 前缀缓存路由（L1）、范围化搜索与快照（L2）、会话归档与导出（L3）。MetaHub 继续负责知识库、RAG、Agent、Wiki、MCP 等业务。
+位于 WellKnown 与 LLM / 搜索上游之间的薄网关，补齐三层能力：LLM 前缀缓存路由（L1）、范围化搜索与快照（L2）、会话归档与导出（L3）。WellKnown 继续负责知识库、RAG、Agent、Wiki、MCP 等业务。
 
 ## 路由
 
@@ -69,7 +69,7 @@ curl -s "http://127.0.0.1:9150/s/<scope_token>/search?q=boraydata&format=json"
 - `request_json` 保留首轮 messages，`POST /v1/sessions/<id>/warm` 可直接复用；
 - 预热默认关闭，需在配置里设 `session.warm_enabled=true`。
 
-## 接入 MetaHub
+## 接入 WellKnown
 
 - 模型：`base_url = http://<网关主机>:9150/g/<llm_token>/v1`，Key 用上游 Key（`auth: passthrough`）。
 - 搜索：新建 `searxng` provider，`base_url = http://<网关主机>:9150/s/<scope_token>`。
@@ -78,7 +78,7 @@ curl -s "http://127.0.0.1:9150/s/<scope_token>/search?q=boraydata&format=json"
 - 联网搜索（Search + Fetch）：新建 `deepseek` provider，把 `base_url` 配成
   `http://192.168.31.206:9150`（设置页「Base URL」），API key 填对应 scope token。
   Search 与 Fetch 都会走网关的 `/v1/tools/*`，不再直连 `api.deepseek.com`。
-- 需要把网关主机加入 MetaHub 的 SSRF 白名单（数据库 `system_settings` 的 `ssrf.whitelist`，或环境变量 `SSRF_WHITELIST`）。
+- 需要把网关主机加入 WellKnown 的 SSRF 白名单（数据库 `system_settings` 的 `ssrf.whitelist`，或环境变量 `SSRF_WHITELIST`）。
 
 ## 自建联网服务（/v1/tools）
 
@@ -154,7 +154,7 @@ curl -s -X POST http://127.0.0.1:9150/v1/tools/verify \
 - LLM 代理：非流式 200、流式 SSE 正常，会话与 token 统计入库；带 `x-request-id` 请求可在日志中检索到对应记录；
 - 范围搜索：`/s/<token>/search` 200，严格模式正确过滤站外结果，页面快照与读取正常；
 - 预热：`POST /v1/sessions/<id>/warm` 200；
-- MetaHub 后台接入（2026-12-10）：模型 `local-qwen3-gateway` debug 成功（约 3.3s，`cache_status=hit`）；默认搜索 provider 指向 `mode: open` 的通用范围，连接测试 200；通用查询 10 条结果、约 140ms；
+- WellKnown 后台接入（2026-12-10）：模型 `local-qwen3-gateway` debug 成功（约 3.3s，`cache_status=hit`）；默认搜索 provider 指向 `mode: open` 的通用范围，连接测试 200；通用查询 10 条结果、约 140ms；
 - 生产加固验证：空/超长查询返回 `400`，请求 ID 回写正常，新增指标可见，25 项单元测试通过。
 
 待办：
@@ -171,4 +171,4 @@ curl -s -X POST http://127.0.0.1:9150/v1/tools/verify \
 sudo systemctl disable --now agent-gateway
 ```
 
-把 MetaHub 的模型 `base_url` 与搜索 `base_url` 改回原地址即可；网关不写入 MetaHub 数据库，回滚无数据影响。
+把 WellKnown 的模型 `base_url` 与搜索 `base_url` 改回原地址即可；网关不写入 WellKnown 数据库，回滚无数据影响。

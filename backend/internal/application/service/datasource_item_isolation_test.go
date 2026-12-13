@@ -453,8 +453,8 @@ func TestProcessSync_PermanentValidationRejectionsAdvanceCursor(t *testing.T) {
 		{
 			name: "unsupported file URL extension",
 			item: types.FetchedItem{
-				ExternalID: "blocked", Title: "clip.mp4",
-				FileName: "clip.mp4", URL: "https://example.com/clip.mp4",
+				ExternalID: "blocked", Title: "clip.wmv",
+				FileName: "clip.wmv", URL: "https://example.com/clip.wmv",
 			},
 			wantCode: "unsupported_file_type",
 		},

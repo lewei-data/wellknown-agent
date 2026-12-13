@@ -96,6 +96,8 @@ export default {
       fileTypeText: '纯文本',
       fileTypeJson: 'JSON 文件',
       fileTypeImage: '图片',
+      fileTypeVideo: '视频',
+      videoHint: '按场景切换提取关键帧时间轴；配置视觉模型后，关键帧描述参与检索，音轨不做转写。',
       fileTypeAudiovisual: '音频',
       engines: {
         opendataloader: {
@@ -244,7 +246,7 @@ export default {
     },
     asr: {
       title: '音频语音识别',
-      description: '配置语音识别（ASR），启用后可上传音频文件并整段转写为文本（常见格式：mp3、wav、m4a、flac、ogg 等）。暂不支持视频上传。',
+      description: '配置语音识别（ASR），启用后可上传音频文件并整段转写为文本（常见格式：mp3、wav、m4a、flac、ogg 等）。视频文件按关键帧解析，音轨不在此处转写。',
       label: '启用音频语音识别',
       desc: '启用后可上传音频到知识库，系统自动将语音转写为文本并参与解析与检索',
       modelLabel: 'ASR 模型',
@@ -1491,7 +1493,6 @@ export default {
     tagLabel: '标签',
     tagPlaceholder: '请选择标签',
     noTags: '暂无标签',
-    videosFilteredNoVLM: '已跳过 {count} 个视频文件（暂不支持视频上传）',
     unsupportedTypesHint: '部分文档类型（{types}）暂无可用解析引擎，上传后将无法解析',
     goToParserSettings: '前往配置',
     importURL: '导入网页',

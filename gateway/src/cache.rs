@@ -1,5 +1,5 @@
 //! Prompt-cache helpers: stable prefix fingerprints, outbound cache routing
-//! headers and usage extraction for the three vendor shapes we see in MetaHub.
+//! headers and usage extraction for the three vendor shapes we see in WellKnown.
 
 use crate::config::CacheConfig;
 use axum::http::{HeaderMap, HeaderValue};
@@ -13,7 +13,7 @@ pub struct Usage {
     pub miss: u64,
 }
 
-/// Header precedence matches MetaHub: business session first, then cache key.
+/// Header precedence matches WellKnown: business session first, then cache key.
 pub fn session_id(headers: &HeaderMap, body: &Value) -> Option<String> {
     for name in ["x-conversation-id", "session_id", "x-session-affinity"] {
         if let Some(value) = headers.get(name).and_then(|v| v.to_str().ok()) {

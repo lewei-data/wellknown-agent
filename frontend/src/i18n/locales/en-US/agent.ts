@@ -1300,8 +1300,8 @@ export default {
       wait_agent: 'Wait for agent',
       openPage: 'Open page',
       viewPage: 'View page',
-      searchMetaHubDocs: 'Search product docs',
-      readMetaHubDoc: 'Read product doc',
+      searchWellKnownDocs: 'Search product docs',
+      readWellKnownDoc: 'Read product doc',
       readPage: 'View page',
       selectTab: 'Select tab',
       fillPage: 'Fill page'

@@ -17,6 +17,8 @@ import (
 // upload cap, so FormFile fails on the cap rather than on a missing part.
 func uploadOversizedAttachment(t *testing.T, h *Handler) (*gin.Context, string) {
 	t.Helper()
+	// Keep the test payload small while still crossing the configured cap.
+	t.Setenv("MAX_FILE_SIZE_MB", "1")
 	// One byte past the cap the handler installs (MAX_FILE_SIZE_MB + 1 MiB of
 	// multipart slack), written as a file part so the failure is the cap.
 	payload := strings.Repeat("x", int(secutils.GetMaxFileSizeMB()*1024*1024)+2*1024*1024)

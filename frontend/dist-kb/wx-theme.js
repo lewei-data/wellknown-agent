@@ -118,17 +118,7 @@
   }
 
   function injectBadge() {
-    var headers = document.querySelectorAll(".form-header");
-    for (var i = 0; i < headers.length; i++) {
-      var h = headers[i];
-      if (h.querySelector(".wx-login-badge")) continue;
-      var r = reading(new Date()), w = WX[r.el];
-      var b = document.createElement("div");
-      b.className = "wx-login-badge";
-      b.title = r.ganzhi + "日 · " + r.month + "令 · 今日以" + w.name + "为用（" + w.classic + "）";
-      b.innerHTML = '<i></i>今日·' + w.name + " 当令 · " + w.classic;
-      h.appendChild(b);
-    }
+    // 登录页黄历说明已下线，不再注入。
   }
 
   function boot() {

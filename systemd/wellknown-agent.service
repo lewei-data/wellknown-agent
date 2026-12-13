@@ -1,5 +1,5 @@
 [Unit]
-Description=wellknown-agent - MetaHub agent discovery service (skeleton)
+Description=wellknown-agent - WellKnown agent discovery service (skeleton)
 After=network-online.target
 Wants=network-online.target
 

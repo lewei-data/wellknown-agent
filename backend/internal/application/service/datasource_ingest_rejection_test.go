@@ -17,10 +17,10 @@ func TestProcessSyncPermanentRejectionsAdvanceCursor(t *testing.T) {
 		streaming, onlyRejected bool
 		extension               string
 	}{
-		{false, false, "mp4"},
-		{false, true, "mp4"},
-		{true, false, "mp4"},
-		{true, true, "mp4"},
+		{false, false, "wmv"},
+		{false, true, "wmv"},
+		{true, false, "wmv"},
+		{true, true, "wmv"},
 		{false, false, "unsupported"},
 		{false, true, "unsupported"},
 		{true, false, "unsupported"},
@@ -96,7 +96,7 @@ func TestProcessSyncPermanentRejectionsDoNotHideFetchFailures(t *testing.T) {
 	for _, streaming := range []bool{false, true} {
 		h := newIngestAckHarness(t, streaming)
 		h.connector.items = []types.FetchedItem{
-			{ExternalID: "unsupported", FileName: "video.mp4", Content: []byte("video")},
+			{ExternalID: "unsupported", FileName: "video.wmv", Content: []byte("video")},
 			{ExternalID: "failed", Metadata: map[string]string{"error": "fetch failed"}},
 		}
 		require.ErrorContains(t, h.svc.ProcessSync(context.Background(), h.task), "all fetched items failed")
@@ -110,7 +110,7 @@ func TestProcessSyncPermanentRejectionsBeyondErrorSampleLimit(t *testing.T) {
 		h.connector.items = make([]types.FetchedItem, maxSyncResultErrors+1)
 		for i := range h.connector.items {
 			h.connector.items[i] = types.FetchedItem{
-				ExternalID: fmt.Sprint(i), FileName: "video.mp4", Content: []byte("video"),
+				ExternalID: fmt.Sprint(i), FileName: "video.wmv", Content: []byte("video"),
 			}
 		}
 		require.NoError(t, h.svc.ProcessSync(context.Background(), h.task))

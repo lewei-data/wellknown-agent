@@ -22,6 +22,7 @@ from .markdown_parser import MarkdownParser
 from .parser import Parser
 from .pdf_parser import PDFParser
 from .registry import ParserEngineRegistry, registry
+from .video_parser import VideoParser
 from .web_parser import WebParser
 
 # Export public classes and modules
@@ -31,6 +32,7 @@ __all__ = [
     "PDFParser",
     "MarkdownParser",
     "ImageParser",
+    "VideoParser",
     "WebParser",
     "Parser",
     "ExcelParser",

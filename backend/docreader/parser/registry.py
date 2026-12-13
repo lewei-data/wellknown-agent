@@ -16,6 +16,7 @@ from docreader.parser.opendataloader_parser import (
     opendataloader_available,
 )
 from docreader.parser.pdf_parser import PDFParser
+from docreader.parser.video_parser import VIDEO_FILE_TYPES, VideoParser
 from docreader.parser.xmind_parser import XMindParser
 
 logger = logging.getLogger(__name__)
@@ -156,6 +157,7 @@ def _build_default_registry() -> ParserEngineRegistry:
     _image_types = {
         ext: ImageParser for ext in ("jpg", "jpeg", "png", "gif", "bmp", "tiff", "webp")
     }
+    _video_types = {ext: VideoParser for ext in VIDEO_FILE_TYPES}
 
     reg.register(
         BUILTIN_ENGINE,
@@ -178,6 +180,10 @@ def _build_default_registry() -> ParserEngineRegistry:
             "mhtml": MHTMLParser,
             "xmind": XMindParser,
             **_image_types,
+            **_video_types,
+            # Audio is deliberately absent: the Go service runs ASR on the raw
+            # bytes, and this service has no audio parser. Advertising it here
+            # produced an engine that always failed for the type.
         },
         description="内置解析引擎",
     )

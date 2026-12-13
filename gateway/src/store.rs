@@ -1,6 +1,6 @@
 //! SQLite store for the Phase 1 session archive.
 //!
-//! MetaHub remains the authoritative session store. This archive keeps the
+//! WellKnown remains the authoritative session store. This archive keeps the
 //! inference-side copy: prefix fingerprints, per-turn usage/cache numbers and
 //! enough request context to debug prefix churn after the fact.
 

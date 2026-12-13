@@ -552,7 +552,7 @@ pub fn sitemap_fallback(
 }
 
 /// 解析 `/search?domains=a.com,*.b.com` 的白名单覆盖参数。
-/// 设置页保存的域名白名单由 MetaHub 随请求下发，无需改 scopes.json 或重启网关。
+/// 设置页保存的域名白名单由 WellKnown 随请求下发，无需改 scopes.json 或重启网关。
 pub fn parse_domains_param(raw: &str) -> Result<Vec<String>, String> {
     let parts: Vec<String> = raw
         .split(',')

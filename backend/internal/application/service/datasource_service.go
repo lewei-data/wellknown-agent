@@ -1819,7 +1819,7 @@ func (s *DataSourceService) ingestItem(ctx context.Context, ds *types.DataSource
 	// Reject unsupported source files before replacing an existing document.
 	// Do not classify generic BadRequest errors: missing storage configuration
 	// also uses that type and must remain retryable.
-	if len(item.Content) > 0 && (IsVideoType(getFileType(item.FileName)) || !isValidFileType(item.FileName)) {
+	if len(item.Content) > 0 && !isValidFileType(item.FileName) {
 		return false, ErrInvalidFileType
 	}
 	if len(item.Content) == 0 && item.URL != "" && isFileURL(item.URL, item.FileName, "") {
@@ -1827,7 +1827,7 @@ func (s *DataSourceService) ingestItem(ctx context.Context, ds *types.DataSource
 		if fileName == "" {
 			fileName = extractFileNameFromURL(item.URL)
 		}
-		if IsVideoType(getFileType(fileName)) || !isValidFileType(fileName) {
+		if !isValidFileType(fileName) {
 			return false, ErrInvalidFileType
 		}
 	}

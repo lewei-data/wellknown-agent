@@ -1324,8 +1324,8 @@ export default {
       wait_agent: '等待智慧體',
       openPage: '開啟頁面',
       viewPage: '查看頁面',
-      searchMetaHubDocs: '搜尋產品文件',
-      readMetaHubDoc: '閱讀產品文件',
+      searchWellKnownDocs: '搜尋產品文件',
+      readWellKnownDoc: '閱讀產品文件',
       readPage: '查看目前頁面',
       selectTab: '切換標籤',
       fillPage: '填寫頁面'

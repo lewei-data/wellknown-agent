@@ -96,6 +96,8 @@ export default {
       fileTypeText: '純文字',
       fileTypeJson: 'JSON 檔案',
       fileTypeImage: '圖片',
+      fileTypeVideo: '影片',
+      videoHint: '依場景切換擷取關鍵影格時間軸；設定視覺模型後，關鍵影格描述會參與檢索，音軌不進行轉寫。',
       fileTypeAudiovisual: '音訊',
       engines: {
         opendataloader: {
@@ -244,7 +246,7 @@ export default {
     },
     asr: {
       title: '音訊語音辨識',
-      description: '設定語音辨識（ASR），啟用後可上傳音訊檔案並整段轉寫為文字（常見格式：mp3、wav、m4a、flac、ogg 等）。暫不支援影片上傳。',
+      description: '設定語音辨識（ASR），啟用後可上傳音訊檔案並整段轉寫為文字（常見格式：mp3、wav、m4a、flac、ogg 等）。影片檔案按關鍵幀解析，音軌不在此處轉寫。',
       label: '啟用音訊語音辨識',
       desc: '啟用後可上傳音訊到知識庫，系統自動將語音轉寫為文字並參與解析與檢索',
       modelLabel: 'ASR 模型',
@@ -1491,7 +1493,6 @@ export default {
     tagLabel: '標籤',
     tagPlaceholder: '請選擇標籤',
     noTags: '暫無標籤',
-    videosFilteredNoVLM: '已跳過 {count} 個影片檔案（暫不支援影片上傳）',
     unsupportedTypesHint: '部分文件類型（{types}）暫無可用解析引擎，上傳後將無法解析',
     goToParserSettings: '前往設定',
     importURL: '匯入網頁',

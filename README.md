@@ -6,7 +6,7 @@
 
 - **前端**：从 MetaHub 迁移来的完整 Vue SPA（登录、知识库、对话、Agent、Wiki、设置等），按 `/agent/` 重新构建。
 - **发现文件**：`/.well-known/agent-card.json`、`llms.txt`、`robots.txt`、`sitemap.xml`。
-- **命名**：英文 `well known agent`，中文「同心元智能体」；原 `MetaHub` 的对外说法已替换（`MetaHubCloud` 等少数上游服务名与代码 key 除外）。
+- **命名**：英文 `well known agent`，中文「同心元智能体」；文档统一用 `WellKnown` 指代本项目，`MetaHub` 仅保留在迁移记录、部署路径与容器名中。
 - 旧 `/kb/` 入口保留并行，未做跳转。
 
 ## 目录
@@ -114,9 +114,9 @@ API 路由必须关 `proxy_buffering` 并放宽 `proxy_read_timeout`，否则 SS
 
 ## 待办
 
-1. `public/docs/` 仍是上游 WeKnora 文档，未做品牌替换。
+1. `public/docs/` 已把 `MetaHub` 措辞统一为 `WellKnown`，但正文仍是上游 WeKnora 产品文档，未做整体改写。
 2. 移动端只做了壳层简化，未做逐页深度适配；复杂页面（设置、组织、沙箱）在手机上可能仍需回到桌面版。
-3. 接入 MetaHub 内置 MCP Server 后，在 Agent Card 的 `supportedInterfaces` 声明真实接口。
+3. 接入 WellKnown 内置 MCP Server 后，在 Agent Card 的 `supportedInterfaces` 声明真实接口。
 
 ## 品牌资产
 

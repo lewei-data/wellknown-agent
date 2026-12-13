@@ -112,7 +112,7 @@ sudo docker restart MetaHub-frontend
 rm -rf /home/boray/metahub-dist /home/boray/metahub-nginx.conf
 ```
 
-注意：**不要**直接从 `/opt/sefs/...` 执行 `docker cp`，snap confinement 会报 `lstat /opt/sefs: no such file or directory`；也不要用默认值手动 `envsubst`，那会把容器里的 `MAX_FILE_SIZE_MB=100`、`DEFAULT_LOCALE=zh-CN` 改成默认 50 / 空值。
+注意：**不要**直接从 `/opt/sefs/...` 执行 `docker cp`，snap confinement 会报 `lstat /opt/sefs: no such file or directory`；也不要用默认值手动 `envsubst`，那会把容器里的 `MAX_FILE_SIZE_MB=100`、`DEFAULT_LOCALE=zh-CN` 改成默认 500 / 空值。
 
 ## 内部文档站（2026-12-08）
 

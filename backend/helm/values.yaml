@@ -28,7 +28,7 @@ global:
   # -- Maximum upload size in MB, applied to the frontend (nginx
   # client_max_body_size), the app (upload limit) and docreader (gRPC message
   # limit). Same knob as MAX_FILE_SIZE_MB in docker-compose.yml.
-  maxFileSizeMB: 50
+  maxFileSizeMB: 500
 
   # -- Default security context for all pods
   # Note: Official images (nginx, postgres, redis) run as root by default
@@ -435,7 +435,7 @@ ingress:
   # -- Additional annotations
   # Ref: https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/
   annotations:
-    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+    nginx.ingress.kubernetes.io/proxy-body-size: "501m"
     nginx.ingress.kubernetes.io/proxy-connect-timeout: "60"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"

@@ -6,6 +6,22 @@ DocReader 是 WeKnora 项目中负责文档解析和处理的 gRPC 服务。它�
 
 - ZIP 文件最多 8192 项，中央目录最多 4 MiB，单项解压最多 64 MiB，总计最多 256 MiB。仅支持存储和 Deflate，拒绝分卷和 ZIP64 目录。原生转换结果最多 128 MiB。大文件可拆分后重试。
 
+## 视频解析
+
+`VideoParser`（`parser/video_parser.py`，挂在内置引擎的 `mp4/mov/m4v/mkv/webm/avi` 上）把视频转成一份可检索、可引用的 Markdown：
+
+- 元数据表：时长、分辨率（已按旋转标记还原横竖屏）、帧率、视频/音频编码、码率；
+- 关键帧时间轴：以场景切换（32×32 灰度指纹的突变）+ 时间分桶覆盖选出代表帧，每帧带 `HH:MM:SS` 时间戳与「场景切换 / 间隔采样」标记，并在 Markdown 中内嵌对应 JPEG，供检索命中后跳回原片时刻；
+- 内嵌字幕：文件带字幕轨时（如 mp4 的 `mov_text`）抽取为带时间戳的文本，不依赖 ASR。
+
+实现约定：
+
+- 优先调用镜像内的 `ffmpeg`/`ffprobe`；缺失时自动回退 OpenCV（`opencv-python-headless` 已内置解码器），但回退路径无法抽取字幕。
+- 纯静态画面会按去重阈值只保留少量帧，不会用重复帧占满配额；全黑/淡出帧会被跳过。
+- 视频只做关键帧索引，音轨不在此服务转写（Go 侧的 ASR 仅处理音频文件）。需要语音内容时请另行上传音频或字幕。关键帧的语义检索依赖视觉模型：配置后由 Go 侧生成图片描述并参与向量化，未配置时仅元数据与内嵌字幕可检索。
+- 可调参数见 `backend/.env.example` 的 E3.1 节（帧数、采样间隔、场景阈值、去重阈值、超时等）。
+- 受 `MAX_FILE_SIZE_MB`（默认 500MB）限制，超长视频建议先切片。
+
 ## Docker Compose 环境变量配置
 
 在 `docker-compose.yml` 文件中，docreader 服务配置了以下环境变量：
@@ -181,7 +197,7 @@ docreader:
   environment:
     - MINIO_ENDPOINT=minio:9000
     - MINIO_PUBLIC_ENDPOINT=http://localhost:9000
-    - MAX_FILE_SIZE_MB=50
+    - MAX_FILE_SIZE_MB=500
 ```
 
 ### 高级配置（启用 MinerU）
@@ -206,7 +222,7 @@ docreader:
     - COS_REGION=ap-guangzhou
     - COS_BUCKET_NAME=your-bucket
     - COS_APP_ID=your_app_id
-    - MAX_FILE_SIZE_MB=50
+    - MAX_FILE_SIZE_MB=500
 ```
 
 ### 使用阿里云 OSS
@@ -220,7 +236,7 @@ docreader:
     - OSS_ENDPOINT=oss-cn-hangzhou.aliyuncs.com
     - OSS_BUCKET_NAME=your-bucket
     - OSS_REGION=cn-hangzhou
-    - MAX_FILE_SIZE_MB=50
+    - MAX_FILE_SIZE_MB=500
 ```
 
 ## 原生格式转换

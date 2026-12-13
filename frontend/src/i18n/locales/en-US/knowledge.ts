@@ -183,7 +183,6 @@ export default {
     tagLabel: 'Tag',
     tagPlaceholder: 'Select tags',
     noTags: 'No tags',
-    videosFilteredNoVLM: 'Skipped {count} video file(s) (video upload is not supported)',
     unsupportedTypesHint: 'Some document types ({types}) have no available parser engine and cannot be processed',
     goToParserSettings: 'Configure',
     importURL: 'Import from URL',
@@ -1561,7 +1560,7 @@ export default {
     },
     asr: {
       title: 'Audio Speech Recognition',
-      description: 'Configure ASR (speech-to-text). When enabled, you can upload audio files and transcribe them to text (e.g. mp3, wav, m4a, flac, ogg). Video upload is not supported.',
+      description: 'Configure ASR (speech-to-text). When enabled, you can upload audio files and transcribe them to text (e.g. mp3, wav, m4a, flac, ogg). Video files are indexed by keyframes; their audio track is not transcribed here.',
       label: 'Enable audio speech recognition',
       desc: 'When enabled, audio can be uploaded to the knowledge base; speech is transcribed to text for parsing and retrieval.',
       modelLabel: 'ASR Model',
@@ -1690,6 +1689,9 @@ export default {
       fileTypeText: 'Plain Text',
       fileTypeJson: 'JSON Files',
       fileTypeImage: 'Images',
+      fileTypeVideo: 'Video',
+      videoHint:
+        'Builds a scene-aware keyframe timeline. With a vision model configured, frame captions become searchable; the audio track is not transcribed.',
       fileTypeAudiovisual: 'Audio',
       engines: {
         builtin: {

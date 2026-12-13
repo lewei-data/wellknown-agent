@@ -77,6 +77,49 @@ class DocReaderConfigTest(unittest.TestCase):
                 self.assertEqual(getattr(config.load_config(), f"preprocess_{name.lower()}"), 7)
             self.assertIn(key, config.dump_config())
 
+    def test_video_limits_have_safe_defaults(self):
+        with patch.dict(os.environ, {}, clear=True):
+            cfg = config.load_config()
+
+        self.assertEqual(cfg.video_max_frames, 12)
+        self.assertEqual(cfg.video_sample_interval_seconds, 2.0)
+        self.assertEqual(cfg.video_scene_threshold, 25.0)
+        self.assertEqual(cfg.video_dedupe_threshold, 4.0)
+        self.assertEqual(cfg.video_max_candidates, 240)
+        self.assertEqual(cfg.video_max_edge, 1280)
+        self.assertEqual(cfg.video_jpeg_quality, 85)
+        self.assertEqual(cfg.video_max_duration_seconds, 0)
+        self.assertTrue(cfg.video_extract_subtitles)
+        self.assertEqual(cfg.video_ffmpeg_timeout_seconds, 600)
+
+    def test_video_out_of_range_values_fall_back_to_defaults(self):
+        env = {
+            "DOCREADER_VIDEO_MAX_FRAMES": "999",
+            "DOCREADER_VIDEO_SAMPLE_INTERVAL_SECONDS": "0.1",
+            "DOCREADER_VIDEO_SCENE_THRESHOLD": "0",
+            "DOCREADER_VIDEO_MAX_EDGE": "100",
+            "DOCREADER_VIDEO_MAX_DURATION_SECONDS": "-5",
+        }
+        with patch.dict(os.environ, env, clear=True), self.assertLogs(config.logger, level="WARNING"):
+            cfg = config.load_config()
+
+        self.assertEqual(cfg.video_max_frames, 12)
+        self.assertEqual(cfg.video_sample_interval_seconds, 2.0)
+        self.assertEqual(cfg.video_scene_threshold, 25.0)
+        self.assertEqual(cfg.video_max_edge, 1280)
+        self.assertEqual(cfg.video_max_duration_seconds, 0)
+
+    def test_dump_config_includes_video_limits(self):
+        dumped = config.dump_config()
+        for key in (
+            "DOCREADER_VIDEO_MAX_FRAMES",
+            "DOCREADER_VIDEO_SAMPLE_INTERVAL_SECONDS",
+            "DOCREADER_VIDEO_SCENE_THRESHOLD",
+            "DOCREADER_VIDEO_JPEG_QUALITY",
+            "DOCREADER_VIDEO_FFMPEG_TIMEOUT_SECONDS",
+        ):
+            self.assertIn(key, dumped)
+
 
 class FileSizeConfigTest(unittest.TestCase):
     def _load_file_size(self, env, expected_mb):
@@ -87,9 +130,9 @@ class FileSizeConfigTest(unittest.TestCase):
         return cfg
 
     def test_dump_reports_default_file_size_in_mb(self):
-        cfg = self._load_file_size({}, 50)
+        cfg = self._load_file_size({}, 500)
         with patch.object(config, "CONFIG", cfg):
-            self.assertEqual(config.dump_config()["DOCREADER_GRPC_MAX_FILE_SIZE_MB"], 50)
+            self.assertEqual(config.dump_config()["DOCREADER_GRPC_MAX_FILE_SIZE_MB"], 500)
 
     def test_dump_reports_namespaced_file_size_in_mb(self):
         cfg = self._load_file_size({"DOCREADER_GRPC_MAX_FILE_SIZE_MB": "7"}, 7)

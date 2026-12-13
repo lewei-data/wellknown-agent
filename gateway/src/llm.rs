@@ -401,7 +401,7 @@ fn resolve_model(
 }
 
 /// Join an upstream base URL with the incoming path without duplicating the
-/// version segment. MetaHub sends `/v1/chat/completions`; vendor base URLs
+/// version segment. WellKnown sends `/v1/chat/completions`; vendor base URLs
 /// normally already end in `/v1`, so `.../v1` + `v1/chat/...` would otherwise
 /// become `.../v1/v1/chat/...`.
 fn join_upstream(base: &str, rest: &str) -> String {
