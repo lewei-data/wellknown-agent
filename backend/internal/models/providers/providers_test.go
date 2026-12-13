@@ -21,7 +21,7 @@ var expectedIDs = []string{
 	"aliyun", "zhipu", "volcengine", "hunyuan", "siliconflow", "deepseek",
 	"minimax", "moonshot", "mimo", "modelscope", "qianfan", "qiniu", "longcat", "lkeap",
 	"openai", "azure_openai", "anthropic", "gemini",
-	"openrouter", "litellm", "requesty", "pinecone",
+	"opencode", "opendesign", "openrouter", "litellm", "requesty", "pinecone",
 	"jina", "nvidia", "novita", "gpustack", "cohere", "runcrate",
 }
 
@@ -85,8 +85,8 @@ func TestBuiltinDefaultURLsAcrossModelTypes(t *testing.T) {
 }
 
 func TestAllVendorsRegistered(t *testing.T) {
-	if len(expectedIDs) != 31 {
-		t.Fatalf("expected 31 vendor ids in the spec, got %d", len(expectedIDs))
+	if len(expectedIDs) != 33 {
+		t.Fatalf("expected 33 vendor ids in the spec, got %d", len(expectedIDs))
 	}
 	for _, id := range expectedIDs {
 		v, ok := modelruntime.Get(id)
@@ -753,5 +753,79 @@ func TestOpenRouterClaude55Models(t *testing.T) {
 				t.Errorf("openrouter/%s thinking off sent %v", model, off["reasoning"])
 			}
 		}
+	}
+}
+
+// TestGatewayProviders pins the two OpenAI-compatible gateways: their default
+// addresses, the DeepSeek V4.1 Flash entries that ship in the catalog, and
+// OpenCode Go's endpoint/protocol routing (Claude on Messages, GPT on
+// Responses, DeepSeek on Chat Completions). Without the routing those ids would
+// be sent to an endpoint the gateway does not serve.
+func TestGatewayProviders(t *testing.T) {
+	zh := resolve(t, "opendesign", "deepseek-v4.1-flash")
+	if zh.BaseURL != providers.OpenDesignBaseURL {
+		t.Errorf("opendesign base = %q", zh.BaseURL)
+	}
+	if !zh.Cataloged || zh.Spec.ContextWindow != 1050000 || zh.Spec.MaxOutputTokens != 393216 {
+		t.Errorf("opendesign deepseek-v4.1-flash = cataloged %v, context %d, output %d",
+			zh.Cataloged, zh.Spec.ContextWindow, zh.Spec.MaxOutputTokens)
+	}
+	if zh.API != api.APIOpenAICompletions || zh.OpenAICompletions.MaxTokensField != "max_tokens" {
+		t.Errorf("opendesign protocol = %q, max_tokens field = %q", zh.API, zh.OpenAICompletions.MaxTokensField)
+	}
+	if zh.ThinkingLevels.Supports(api.ReasoningOff) {
+		t.Error("opendesign documents no off switch and must not offer one")
+	}
+	if got := zh.ThinkingLevels.Value(api.ReasoningMax); got != "max" {
+		t.Errorf("opendesign max effort = %q", got)
+	}
+
+	zen := resolve(t, "opencode", "deepseek-v4.1-flash")
+	if zen.BaseURL != providers.OpencodeBaseURL {
+		t.Errorf("opencode base = %q", zen.BaseURL)
+	}
+	if !zen.Cataloged || zen.Spec.ContextWindow != 1000000 || zen.Spec.MaxOutputTokens != 384000 {
+		t.Errorf("opencode deepseek-v4.1-flash = cataloged %v, context %d, output %d",
+			zen.Cataloged, zen.Spec.ContextWindow, zen.Spec.MaxOutputTokens)
+	}
+	if zen.Spec.Cost == nil || zen.Spec.Cost.Input != 0.15 || zen.Spec.Cost.Output != 0.6 {
+		t.Errorf("opencode Go prices = %+v, want 0.15 / 0.6", zen.Spec.Cost)
+	}
+	if zen.API != api.APIOpenAICompletions {
+		t.Errorf("opencode DeepSeek protocol = %q", zen.API)
+	}
+	if got := zen.ThinkingLevels.Value(api.ReasoningMedium); got != "high" {
+		t.Errorf("opencode medium effort = %q, want high", got)
+	}
+	if got := resolve(t, "opencode", "claude-haiku-5-5").API; got != api.APIAnthropicMessages {
+		t.Errorf("opencode Claude protocol = %q, want %q", got, api.APIAnthropicMessages)
+	}
+	if got := resolve(t, "opencode", "gpt-6-luna").API; got != api.APIOpenAIResponses {
+		t.Errorf("opencode GPT protocol = %q, want %q", got, api.APIOpenAIResponses)
+	}
+
+	// The Go base puts each protocol family on its own sub-path, while the
+	// /zen prefixes keep the plain protocol paths.
+	for _, tc := range []struct {
+		base string
+		api  api.API
+		want string
+	}{
+		{providers.OpencodeBaseURL, api.APIOpenAICompletions, providers.OpencodeBaseURL + "/openai/v1/chat/completions"},
+		{providers.OpencodeBaseURL, api.APIOpenAIResponses, providers.OpencodeBaseURL + "/openai/v1/responses"},
+		{providers.OpencodeBaseURL, api.APIAnthropicMessages, providers.OpencodeBaseURL + "/anthropic/v1/messages"},
+		{"https://opencode.ai/inference", api.APIOpenAICompletions, "https://opencode.ai/inference/openai/v1/chat/completions"},
+		{"https://opencode.ai/zen/go/v1", api.APIOpenAICompletions, ""},
+		{"https://llm-proxy.internal/v1", api.APIOpenAICompletions, ""},
+	} {
+		got, _ := providers.OpencodeEndpoint(providers.EndpointRequest{BaseURL: tc.base, API: tc.api})
+		if got != tc.want {
+			t.Errorf("OpencodeEndpoint(%q, %q) = %q, want %q", tc.base, tc.api, got, tc.want)
+		}
+	}
+	if got, _ := providers.OpencodeEndpoint(providers.EndpointRequest{
+		BaseURL: providers.OpencodeBaseURL, ModelType: types.ModelTypeEmbedding,
+	}); got != "" {
+		t.Errorf("OpencodeEndpoint must not rewrite embedding paths, got %q", got)
 	}
 }

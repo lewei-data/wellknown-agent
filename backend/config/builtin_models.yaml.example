@@ -109,3 +109,32 @@ builtin_models: []
 #       #     thinking_format: thinking-type
 #       #   thinking_levels:
 #       #     xhigh: high
+#
+# ----- Example: OpenDesign / OpenCode Go gateways ---------------------------
+# Both are OpenAI-compatible gateways whose catalog ships
+# `deepseek-v4.1-flash`. OpenDesign's Cloud key is created per workspace in the
+# web console; OpenCode Go's key comes from the Console's Personal API keys
+# page. A built-in row is only usable when the deployment holds the key, so keep
+# the env indirection instead of writing one into the file.
+#
+# builtin_models:
+#   - id: builtin-opendesign-deepseek-flash
+#     type: KnowledgeQA
+#     source: remote
+#     is_default: false
+#     name: deepseek-v4.1-flash
+#     parameters:
+#       provider: opendesign
+#       base_url: https://amr-link.open-design.ai/v1
+#       api_key: ${OPENDESIGN_API_KEY}
+#       context_window: 1050000
+#   - id: builtin-opencode-deepseek-flash
+#     type: KnowledgeQA
+#     source: remote
+#     is_default: false
+#     name: deepseek-v4.1-flash
+#     parameters:
+#       provider: opencode
+#       base_url: https://opencode.ai/inference/go
+#       api_key: ${OPENCODE_API_KEY}
+#       context_window: 1000000

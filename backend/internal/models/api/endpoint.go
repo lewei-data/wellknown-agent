@@ -184,6 +184,7 @@ func (e Endpoint) newPost(ctx context.Context, url string, data []byte, contentT
 	if sessionID, ok := types.SessionIDFromContext(ctx); ok {
 		req.Header.Set("X-Conversation-ID", sessionID)
 	}
+	attachOpencodeSession(req)
 	return req, nil
 }
 

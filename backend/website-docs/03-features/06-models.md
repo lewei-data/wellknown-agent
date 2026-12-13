@@ -298,7 +298,7 @@ WeMM 的模板已经包含所需特殊 token，保留 vLLM 的 `add_special_toke
 
 ## 内置厂商
 
-内置 31 个厂商，另可通过 Ollama 接入本地模型。各厂商支持的模型类型如下（✓ 表示支持）：
+内置 33 个厂商，另可通过 Ollama 接入本地模型。各厂商支持的模型类型如下（✓ 表示支持）：
 
 | 厂商 | ID | 对话 | 向量 | 重排 | 视觉 | 语音 |
 | --- | --- | :-: | :-: | :-: | :-: | :-: |
@@ -325,6 +325,8 @@ WeMM 的模板已经包含所需特殊 token，保留 vLLM 的 `add_special_toke
 | OpenRouter | `openrouter` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | LiteLLM | `litellm` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Requesty | `requesty` | ✓ | ✓ | | ✓ | ✓ |
+| OpenCode Go | `opencode` | ✓ | | | ✓ | |
+| OpenDesign | `opendesign` | ✓ | | | ✓ | |
 | Runcrate | `runcrate` | ✓ | ✓ | | ✓ | |
 | Jina | `jina` | | ✓ | ✓ | | |
 | NVIDIA | `nvidia` | ✓ | ✓ | ✓ | ✓ | |
@@ -388,6 +390,19 @@ Runcrate 是提供 OpenAI 兼容推理 API 的 GPU 云，默认地址为 `https:
 
 思考强度通过 `reasoning_effort` 发送，关闭思考时发送 `none`；GLM-5.3、GLM-5.3 Flash、
 Qwen3.8 Flash 和 gpt-oss 120B 的思考无法关闭，目录中不提供「关闭」档位。
+
+### OpenDesign 与 OpenCode Go
+
+两者都是 OpenAI 兼容的模型网关，用 `Authorization: Bearer` 鉴权，默认地址与内置目录如下：
+
+| 厂商 | 默认地址 | 目录中的模型 | 说明 |
+| --- | --- | --- | --- |
+| OpenDesign | `https://amr-link.open-design.ai/v1` | `deepseek-v4.1-flash`（105 万上下文，最大输出 393216） | Cloud API Key 按工作区创建，与客户端共用套餐额度；`reasoning_effort` 支持 low / medium / high / max |
+| OpenCode Go | `https://opencode.ai/inference/go` | `deepseek-v4.1-flash`（100 万上下文，最大输出 384000） | Go 订阅（$10/月起）专用地址；同一网关把 `deepseek` 等模型放在 `/openai/v1/chat/completions`，Claude 走 `/anthropic/v1/messages`，GPT 走 `/openai/v1/responses` |
+
+OpenDesign 的 Key 在[网页控制台](https://open-design.ai/cloud/dashboard)的 API keys 页创建；OpenCode Go 的 Key 在 OpenCode Console 的 Personal API keys 页创建（`oc_sk_...`）。OpenCode Go 强制要求每次推理请求携带稳定的 `x-opencode-session`，系统已自动用会话 ID 填充；换成按量付费地址 `https://opencode.ai/inference` 时路径规则相同，`/zen/go/v1` 旧前缀也可继续使用。Go 目录单价为输入 $0.15、输出 $0.60、缓存读 $0.003（每百万 token），工作日 UTC 01:00–04:00 与 06:00–10:00（北京时间 09:00–12:00、14:00–18:00）按 2 倍计费。
+
+两家都用 `reasoning_effort` 表达思考强度，OpenCode Go 只接受 low / high / max，中等强度会上取到 high。两者都没有文档化的「关闭思考」取值，因此目录中不提供「关闭」档位。OpenCode Go 的 Gemini 模型使用按模型 ID 生成的独立路径，当前不通过本厂商接入。
 
 ## 设置空间默认模型 {#workspace-defaults}
 

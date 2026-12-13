@@ -3265,6 +3265,44 @@
         "source": "https://developers.openai.com/api/docs/models"
       }
     ],
+    "opencode": [
+      {
+        "id": "deepseek-v4.1-flash",
+        "name": "DeepSeek V4.1 Flash",
+        "reasoning": true,
+        "input": [
+          "text",
+          "image"
+        ],
+        "context_window": 1000000,
+        "max_output_tokens": 384000,
+        "cost": {
+          "input": 0.15,
+          "output": 0.6,
+          "cache_read": 0.003
+        },
+        "source": "https://opencode.ai/inference/go/v1/models"
+      }
+    ],
+    "opendesign": [
+      {
+        "id": "deepseek-v4.1-flash",
+        "name": "DeepSeek V4.1 Flash",
+        "reasoning": true,
+        "input": [
+          "text",
+          "image"
+        ],
+        "context_window": 1050000,
+        "max_output_tokens": 393216,
+        "cost": {
+          "input": 0.3,
+          "output": 1.2,
+          "cache_read": 0.006
+        },
+        "source": "https://go.open-design.ai/zh/models/deepseek-v4-1-flash/"
+      }
+    ],
     "openrouter": [
       {
         "name": "Anthropic models (cache_control breakpoints, thinking always on)",
