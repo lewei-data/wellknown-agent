@@ -56,7 +56,7 @@ wkbot --seeds seeds.txt --data-root /mnt/sefs/wkbot --concurrency 8 --limit 1000
 export WKBOT_DSN='mysql://wkbot:***@192.168.31.207:13316/wkbot'
 wkbot --seeds seeds.txt
 
-# 4) 部署前自检：SEFS 可写 + RPDSQL 往返，不抓任何页面
+# 4) 部署前自检：SEFS 可写 + RPDSQL 可读 wkb_meta（不抓任何页面）
 wkbot --check
 ```
 
@@ -91,7 +91,7 @@ sudo systemctl enable --now wkbot@1
 ```
 
 - `bootstrap.sh` 的 `ddl` 优先用本机 `mysql` 客户端，没有就用 `docker run mysql:8.0`（host 网络），密码只从 env 文件读。
-- `--check` 非 0 退出即未就绪；它会在数据根写一个 4 MB 探针文件再删掉，不碰段目录里的正式文件。
+- `--check` 非 0 退出即未就绪；它会在数据根写一个 4 MB 探针文件再删掉，不碰段目录里的正式文件；同时读一次 `wkb_meta`，能发现“连得上但没有表权限”的账号。
 - `bench` 会写 `/mnt/sefs/wkbot/bench`，结果按 `deploy/baseline.md` 记录后即可删除。
 - 抓取进程读 `WKBOT_DATA_ROOT` / `WKBOT_DSN` / `WKBOT_CONCURRENCY`，密码不出现在 `ps` 或 systemd 命令行里。
 
