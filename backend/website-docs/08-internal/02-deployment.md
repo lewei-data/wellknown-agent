@@ -31,7 +31,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://192.168.31.206:18080/
 curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:18081/
 ```
 
-预期：只剩 `MetaHub-*` 容器；`MetaHub-app`、`MetaHub-docreader` 为 healthy；18080 返回 `200`，18081 返回 `401`。`weknora-docreader-auth-init-1` 显示 `Exited` 是一次性初始化容器正常退出。
+预期：只剩 `WellKnown-*` 容器；`WellKnown-app`、`WellKnown-docreader` 为 healthy；18080 返回 `200`，18081 返回 `401`。`weknora-docreader-auth-init-1` 显示 `Exited` 是一次性初始化容器正常退出。
 
 ## 挂载文件同步
 
@@ -66,13 +66,13 @@ cd /opt/sefs/MetaHub/frontend && npm run build
 rm -rf /home/boray/metahub-dist
 cp -a /opt/sefs/MetaHub/frontend/dist /home/boray/metahub-dist
 cp -a /opt/sefs/MetaHub/frontend/nginx.conf /home/boray/metahub-nginx.conf
-sudo docker cp /home/boray/metahub-dist/. MetaHub-frontend:/usr/share/nginx/html/
+sudo docker cp /home/boray/metahub-dist/. WellKnown-frontend:/usr/share/nginx/html/
 sudo docker cp /home/boray/metahub-nginx.conf \
-  MetaHub-frontend:/etc/nginx/templates/default.conf.template
+  WellKnown-frontend:/etc/nginx/templates/default.conf.template
 
 # 重启容器：entrypoint 用容器原有环境变量重建 config.js 与 nginx 配置，
 # 不会把 MAX_FILE_SIZE_MB=100 / DEFAULT_LOCALE=zh-CN 冲成默认值
-sudo docker restart MetaHub-frontend
+sudo docker restart WellKnown-frontend
 rm -rf /home/boray/metahub-dist /home/boray/metahub-nginx.conf
 
 curl -s -o /dev/null -w '%{http_code}\n' \
@@ -102,4 +102,4 @@ sudo /snap/docker/current/usr/libexec/docker/cli-plugins/docker-compose \
 cd /home/boray/WeKnora && sudo docker compose up -d
 ```
 
-原始源码备份仍在 `/home/boray/WeKnora`，未做覆盖修改。
+原始源码备份仍在 `/home/boray/WellKnown`，未做覆盖修改。

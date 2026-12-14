@@ -78,6 +78,6 @@ curl -s -o /dev/null -w '%{http_code}\n' https://ai.boraydata.com/agent/api/v1/a
 
 ## 与旧栈的关系
 
-- 旧栈（`MetaHub-app` / `MetaHub-frontend`）保持不变，`/kb/` 继续使用。
+- 旧栈（`WellKnown-app` / `WellKnown-frontend`）保持不变，`/kb/` 继续使用。
 - 新旧后端共用同一套 Postgres 与 `weknora_data-files`，数据一致。
 - 回滚：把 208 上 `/agent/api/` 的 `proxy_pass` 改回 `18080`，`nginx -s reload` 即可。

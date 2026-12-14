@@ -8,7 +8,7 @@
 
 1. 全量复制 6,705 个文件（`cp -a`，隐藏文件与权限保留）。
 2. Go module 与代码内导入路径：`github.com/Tencent/WeKnora` → `github.com/sefs/metahub`，覆盖根模块、`cli`、`client`、`docs/poc/docker-sandbox` 四个 `go.mod`、2,882 个 `.go` 文件、protobuf `go_package` 及生成的 swagger / `_pb2.py`。
-3. 用户可见标识：前端标题改为 `MetaHub · AI 知识库`、description 说明项目定位、localStorage/sessionStorage 键改为 `metahub_*`、`frontend/package.json` 包名改为 `metahub-frontend`、compose 容器名 `WeKnora-*` → `MetaHub-*`、网络名 → `metahub-network`、`scripts/dev.sh` 的日志提示同步更新。
+3. 用户可见标识：前端标题改为 `MetaHub · AI 知识库`、description 说明项目定位、localStorage/sessionStorage 键改为 `metahub_*`、`frontend/package.json` 包名改为 `metahub-frontend`、compose 容器名 `WeKnora-*` → `WellKnown-*`、网络名 → `metahub-network`、`scripts/dev.sh` 的日志提示同步更新。
 4. README 前置 MetaHub 定位说明；`.env` 增加项目头注释。
 5. 新增 `geo/`：从 `/opt/sefs/opc-workbench/prototype/` 复制 7 个 GEO 资产快照，并提供本地自检服务 `geo/serve.py`。
 
@@ -102,13 +102,13 @@ cd /opt/sefs/MetaHub/frontend && npm ci && npm run build
 rm -rf /home/boray/metahub-dist
 cp -a /opt/sefs/MetaHub/frontend/dist /home/boray/metahub-dist
 cp -a /opt/sefs/MetaHub/frontend/nginx.conf /home/boray/metahub-nginx.conf
-sudo docker cp /home/boray/metahub-dist/. MetaHub-frontend:/usr/share/nginx/html/
+sudo docker cp /home/boray/metahub-dist/. WellKnown-frontend:/usr/share/nginx/html/
 sudo docker cp /home/boray/metahub-nginx.conf \
-  MetaHub-frontend:/etc/nginx/templates/default.conf.template
+  WellKnown-frontend:/etc/nginx/templates/default.conf.template
 
 # 重启容器：entrypoint 会用容器原有 env 重建 config.js 与 nginx 配置，
 # 不会把 MAX_FILE_SIZE_MB=100 / DEFAULT_LOCALE=zh-CN 等运行时配置冲掉
-sudo docker restart MetaHub-frontend
+sudo docker restart WellKnown-frontend
 rm -rf /home/boray/metahub-dist /home/boray/metahub-nginx.conf
 ```
 

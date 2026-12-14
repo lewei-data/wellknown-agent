@@ -881,8 +881,8 @@ services:
   # Langfuse 自建可观测栈 (opt-in via `--profile langfuse`)
   #
   # 为了最小化资源占用，Langfuse 会复用 WeKnora 已有的 postgres 和 redis：
-  #   - postgres：在 MetaHub-postgres 中创建独立的 "langfuse" 数据库
-  #   - redis  ：复用 MetaHub-redis 的 DB 1（WeKnora 自己用 DB 0）
+  #   - postgres：在 WellKnown-postgres 中创建独立的 "langfuse" 数据库
+  #   - redis  ：复用 WellKnown-redis 的 DB 1（WeKnora 自己用 DB 0）
   # 需要新增的只有 Langfuse 应用自身 + ClickHouse（OLAP）+ 专用 MinIO（事件/媒体 S3）。
   #
   # 启用方式：
@@ -895,8 +895,8 @@ services:
   # 相关默认密码已写成占位符，生产部署务必用 openssl rand 重新生成！
   # ---------------------------------------------------------------------------
 
-  # 一次性初始化脚本：在已有的 MetaHub-postgres 里创建 langfuse 数据库（幂等，数据库已存在则跳过）
-  # 复用 MetaHub-postgres 的 ParadeDB 镜像，避免多拉一个 postgres 镜像
+  # 一次性初始化脚本：在已有的 WellKnown-postgres 里创建 langfuse 数据库（幂等，数据库已存在则跳过）
+  # 复用 WellKnown-postgres 的 ParadeDB 镜像，避免多拉一个 postgres 镜像
   langfuse-db-init:
     image: paradedb/paradedb:v0.25.11-pg17
     container_name: WellKnown-langfuse-db-init
@@ -911,7 +911,7 @@ services:
     command:
       - |
         set -e
-        echo "[langfuse-db-init] ensuring database '${LANGFUSE_DB_NAME:-langfuse}' exists in MetaHub-postgres..."
+        echo "[langfuse-db-init] ensuring database '${LANGFUSE_DB_NAME:-langfuse}' exists in WellKnown-postgres..."
         # 先刷新现有库的 collation（镜像 ICU 2.36 与宿主 2.41 不匹配时必须做），否则 CREATE DATABASE 会失败
         psql -h postgres -U ${DB_USER} -d postgres -v ON_ERROR_STOP=0 -c "ALTER DATABASE template1 REFRESH COLLATION VERSION;" >/dev/null 2>&1 || true
         psql -h postgres -U ${DB_USER} -d postgres -v ON_ERROR_STOP=0 -c "ALTER DATABASE postgres REFRESH COLLATION VERSION;" >/dev/null 2>&1 || true
