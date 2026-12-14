@@ -1,0 +1,29 @@
+# WellKnown 文档索引
+
+产品对外名称为 **WellKnown**（中文副标「同心元」）。仓库内上游技术标识（`weknora` 模块、镜像、`WEKNORA_*` 环境变量）保留原名，不作为界面或文档中的产品名。
+
+## 从哪里开始
+
+| 文档 | 内容 |
+| --- | --- |
+| [产品介绍](../backend/website-docs/01-getting-started/01-introduction.md) | 定位、核心能力、系统组件与适用场景 |
+| [总体架构](../backend/website-docs/02-architecture/01-overview.md) | 分层结构、请求链路与技术选型 |
+| [智能体设计思路](../backend/website-docs/08-internal/05-agent-design.md) | 设计目标、五条原则、编排与工具机制、边界与取舍 |
+| [建设规划](../backend/website-docs/08-internal/06-roadmap.md) | 三阶段路线、里程碑、验收指标与风险 |
+| [部署情况](../backend/website-docs/08-internal/07-deployment-status.md) | 线上拓扑、容器清单、入口、数据卷、发布与回退 |
+| [部署与容器运维](../backend/website-docs/08-internal/02-deployment.md) | Compose、构建、挂载与常见运维操作 |
+| [GEO 资产与服务](../backend/website-docs/08-internal/03-geo.md) | `llms.txt`、`agent-card.json`、ontology 等发现资产 |
+| [前端品牌与文档维护](../backend/website-docs/08-internal/04-frontend-maintenance.md) | 品牌资源、文案位置、文档链接与发布 |
+
+## 在线站点
+
+- 内部文档：`https://ai.boraydata.com/docs/`
+- 知识库入口文档：`https://ai.boraydata.com/kb/docs/`
+- 智能体入口文档：`https://ai.boraydata.com/agent/docs/`
+
+## 其他规划文件
+
+- [GEO 与内容建设计划](./crawl-and-geo-plan.md)
+- [RPDSQL / MySQL 兼容问题记录](./rpdsql-mysql-compat-issues.md)
+
+> 文档源在 `backend/website-docs/`，由 VitePress 构建；新增页面放入对应编号目录即可自动进入侧栏。发布时需按 `/docs/`、`/kb/docs/`、`/agent/docs/` 三种基路径分别构建。

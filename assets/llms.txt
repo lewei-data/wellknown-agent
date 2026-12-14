@@ -1,6 +1,6 @@
-# 同心元智能体 · well known agent · Agent 发现文件
+# 同心元智能体 · WellKnown · Agent 发现文件
 
-> 本文件是「同心元智能体」（well known agent）的 agent 可读索引。
+> 本文件是「同心元智能体」（WellKnown）的 agent 可读索引。
 > 服务通过 https://ai.boraydata.com/agent/ 同时托管前端页面与发现文件。
 > 前端需要登录；A2A/MCP 调用接口尚未接入。
 
@@ -12,7 +12,7 @@
   来源：上游 README_CN「项目介绍」，以及本服务 frontend/。
 - 发现文件为「同心元 · AI 知识库」对外站点维护 robots.txt、llms.txt、sitemap.xml、
   ontology.ttl 等机器可读资产。来源：内部 geo 说明文档。
-- 命名口径：英文 well known agent，中文「同心元智能体」；对外站点主名仍为「同心元 · AI 知识库」。
+- 命名口径：英文 WellKnown，中文「同心元智能体」；对外站点主名仍为「同心元 · AI 知识库」。
 
 ## 本服务提供的发现文件
 

@@ -4,23 +4,24 @@
 
 | 资源 | 路径 | 用途 |
 | --- | --- | --- |
-| 深色字标 | `frontend/src/assets/img/metahub.png` | 浅色背景，侧栏与文档站 |
-| 浅色字标 | `frontend/src/assets/img/metahub-light.png` | 登录页深绿背景、文档站深色模式 |
-| 方形标记 | `frontend/src/assets/img/metahub-mark.png` | 设置页等方形场景 |
+| 深色字标 | `frontend/src/assets/img/wellknown-agent.png` | 浅色背景，侧栏与文档站 |
+| 浅色字标 | `frontend/src/assets/img/wellknown-agent-light.png` | 登录页深色背景、文档站深色模式 |
+| 方形标记 | `frontend/src/assets/img/wellknown-agent-mark.png` | 登录页、侧栏与设置页方形场景 |
+| 旧字标 | `frontend/src/assets/img/weknora.png` | 上游遗留，仅作兼容，不再新增引用 |
 | 站点图标 | `frontend/public/favicon.ico` | 浏览器标签页 |
 
-生成脚本：`frontend/scripts/gen_brand_assets.py`。修改品牌文字或配色后运行 `python3 scripts/gen_brand_assets.py` 重新生成，并把两份字标复制到 `website-docs/public/` 供文档站使用。
+生成脚本：`frontend/scripts/gen_brand_assets.py`。修改品牌文字或配色后运行 `python3 scripts/gen_brand_assets.py` 重新生成，并把字标复制到文档站的 `public/` 目录供页头使用。
 
 ## 文案位置
 
 - 页面标题与 meta：`frontend/index.html`
-- 平台定位与能力标签：`frontend/src/i18n/locales/{zh-CN,en-US}/common.ts` 的 `platform`
-- 登录页副标题：`frontend/src/i18n/locales/{zh-CN,en-US}/auth.ts`
+- 平台定位与能力标签：`frontend/src/i18n/locales/{zh-CN,en-US,...}/common.ts` 的 `platform`
+- 登录页副标题：`frontend/src/i18n/locales/{zh-CN,en-US,...}/auth.ts`
 - 侧栏 logo：`frontend/src/components/menu.vue`
 - 登录页 logo 与外链：`frontend/src/views/auth/Login.vue`
 - 帮助与文档链接：`frontend/src/utils/docsUrl.ts`
 
-中文界面使用「同心元」，英文界面使用 `WellKnown`。`WeKnora Cloud` 作为腾讯托管服务名保留，不属于本平台品牌。
+统一口径：产品英文名一律 `WellKnown`（首字母大写，不写成 well known / WeKnora），中文副标「同心元」。`WeKnora Cloud` 是外部托管服务名，保留原名；`WEKNORA_*`、镜像名、容器名和 Go 模块属于技术标识，不在界面文案中改写。
 
 ## 文档链接
 

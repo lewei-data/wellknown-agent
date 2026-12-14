@@ -1,11 +1,14 @@
 # WellKnown 内部说明
 
-**WellKnown** 是内部项目名与代码名，对外品牌口径统一为 **同心元 · AI 知识库**。
+**WellKnown** 是产品英文名，也是内部项目名与代码名；中文副标为「同心元」。界面与文档统一使用 WellKnown，上游技术标识（镜像、模块、环境变量）保留 `weknora`。
 
 ## 定位
 
-- **内部知识库管理**：基于 WeKnora v0.9.1 的知识库底座，RAG 检索问答、Agent 任务执行、Wiki 知识整理共用同一知识库；支持多数据源同步、权限空间与私有化部署。
+- **内部知识库管理**：基于上游 WeKnora v0.9.1 的知识库底座，RAG 检索问答、Agent 任务执行、Wiki 知识整理共用同一知识库；支持多数据源同步、权限空间与私有化部署。
+- **智能体执行面**：以知识库为底座，提供快速问答、ReAct 智能推理、多智能体协作、自动化与内置助手；权限不放大、修改可审批、结果可溯源。设计取舍见 [智能体设计思路](/08-internal/05-agent-design)。
 - **GEO 配套服务**：维护对外站点的机器可读资产（`robots.txt`、`llms.txt`、`sitemap.xml`、`ontology.ttl` 等），供搜索引擎与 AI Agent 发现、理解与引用。详见 [GEO 资产与服务](/08-internal/03-geo)。
+
+对外产品名统一为 **WellKnown**（中文副标「同心元」）。上游仓库、镜像、Go 模块和 `WEKNORA_*` 环境变量保留原名，只作为兼容标识，不再作为界面上的产品名。
 
 ## 入口
 
@@ -27,3 +30,6 @@
 - [部署与容器运维](/08-internal/02-deployment)
 - [GEO 资产与服务](/08-internal/03-geo)
 - [前端品牌与文档维护](/08-internal/04-frontend-maintenance)
+- [智能体设计思路](/08-internal/05-agent-design)
+- [建设规划](/08-internal/06-roadmap)
+- [部署情况](/08-internal/07-deployment-status)

@@ -5,10 +5,10 @@
 ## 准备账号和应用密码 {#account-and-app-password}
 
 1. 使用有权读取目标目录的账号登录 Nextcloud。
-2. 打开个人设置中的 **Security → Devices & sessions**，创建一个名为 WeKnora 的应用密码，并保存界面上显示的用户名和应用密码。密码只显示一次。
-3. 在 WeKnora 填入这一组凭据。使用双因素认证或外部登录的账号同样使用应用密码。需要轮换时，在 Nextcloud 的同一处撤销旧密码、生成新密码，再在 WeKnora 重新录入整组凭据。
+2. 打开个人设置中的 **Security → Devices & sessions**，创建一个名为 WellKnown 的应用密码，并保存界面上显示的用户名和应用密码。密码只显示一次。
+3. 在 WellKnown 填入这一组凭据。使用双因素认证或外部登录的账号同样使用应用密码。需要轮换时，在 Nextcloud 的同一处撤销旧密码、生成新密码，再在 WellKnown 重新录入整组凭据。
 
-连接使用 HTTP Basic 认证，建议填写安装实例的正式 HTTPS 地址。WeKnora 的数据源凭据接口只返回配置状态。[Nextcloud 应用密码](https://docs.nextcloud.com/server/stable/user_manual/en/session_management.html) · [WebDAV 文件操作](https://docs.nextcloud.com/server/stable/developer_manual/client_apis/WebDAV/basic.html)
+连接使用 HTTP Basic 认证，建议填写安装实例的正式 HTTPS 地址。WellKnown 的数据源凭据接口只返回配置状态。[Nextcloud 应用密码](https://docs.nextcloud.com/server/stable/user_manual/en/session_management.html) · [WebDAV 文件操作](https://docs.nextcloud.com/server/stable/developer_manual/client_apis/WebDAV/basic.html)
 
 ## 在知识库选择同步范围 {#configure-in-weknora}
 

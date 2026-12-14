@@ -1,6 +1,6 @@
 {
-  "name": "同心元智能体（well known agent）",
-  "description": "同心元智能体（well known agent）是基于 WeKnora v0.9.1 的内部平台，定位为「内部知识库管理 + GEO 配套服务」。知识库侧提供 RAG 检索问答、Agent 任务执行与 Wiki 知识整理；GEO 侧为「同心元 · AI 知识库」对外站点维护 robots.txt、llms.txt、sitemap.xml、ontology.ttl 等机器可读资产。本卡片只声明身份与规划中的技能，尚未接入可调用的 A2A/MCP 接口。",
+  "name": "同心元智能体（WellKnown）",
+  "description": "同心元智能体（WellKnown）是基于 WeKnora v0.9.1 的内部平台，定位为「内部知识库管理 + GEO 配套服务」。知识库侧提供 RAG 检索问答、Agent 任务执行与 Wiki 知识整理；GEO 侧为「同心元 · AI 知识库」对外站点维护 robots.txt、llms.txt、sitemap.xml、ontology.ttl 等机器可读资产。本卡片只声明身份与规划中的技能，尚未接入可调用的 A2A/MCP 接口。",
   "version": "0.2.0",
   "supportedInterfaces": [],
   "provider": {

@@ -4,7 +4,7 @@ GEO（Generative Engine Optimization）配套服务维护一组公开的机器�
 
 ## 品牌口径
 
-- 对外品牌：**同心元 · AI 知识库**（不要写成 WeKnora）。
+- 对外品牌：**同心元 · AI 知识库**（不要写成 WellKnown）。
 - WellKnown 只是内部项目名与代码名，不出现在对外站点与资产描述中。
 - 中文「元枢」已被其他项目占用，**不要使用**。
 
