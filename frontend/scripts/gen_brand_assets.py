@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""生成 WellKnown / 同心元 品牌资源（logo、favicon）。
+"""生成 WellKnown 品牌资源（logo、favicon）。
 
 用法: python3 scripts/gen_brand_assets.py
 输出: src/assets/img/metahub.png, public/favicon.ico
@@ -93,7 +93,7 @@ def build_logo(w=560, h=126, light: bool = False) -> Image.Image:
     ink_soft = (255, 255, 255, 185) if light else INK_SOFT
 
     tx = 6 + 72 + 16
-    d.text((tx, 26), "同心元", font=f_cn, fill=ink)
+    d.text((tx, 26), "WellKnown", font=f_cn, fill=ink)
     letterspaced(d, (tx + 2, 88), "WellKnown", f_en, ink_soft, 2.2)
 
     # 裁掉多余留白，再按目标高度缩放，保证 120px 宽度下字标清晰

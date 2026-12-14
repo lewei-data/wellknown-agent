@@ -1,4 +1,4 @@
-# wellknown-agent（同心元智能体 / well known agent）
+# wellknown-agent（WellKnown）
 
 > 前端与 agent 发现服务统一入口：`https://ai.boraydata.com/agent/`
 
@@ -6,7 +6,7 @@
 
 - **前端**：从 MetaHub 迁移来的完整 Vue SPA（登录、知识库、对话、Agent、Wiki、设置等），按 `/agent/` 重新构建。
 - **发现文件**：`/.well-known/agent-card.json`、`llms.txt`、`robots.txt`、`sitemap.xml`。
-- **命名**：英文 `well known agent`，中文「同心元智能体」；文档统一用 `WellKnown` 指代本项目，`MetaHub` 仅保留在迁移记录、部署路径与容器名中。
+- **命名**：对外统一 `WellKnown`；中文旧名「同心元」仅保留在文档叙述中。仓库内上游技术标识（`weknora` 模块、镜像、`WEKNORA_*` 环境变量）保留原名；`MetaHub` 仅保留在迁移记录、部署路径与容器名中。
 - 旧 `/kb/` 入口保留并行，未做跳转。
 
 ## 目录

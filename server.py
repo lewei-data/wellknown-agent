@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""wellknown-agent：同心元智能体（well known agent）前端与 agent 发现服务。
+"""wellknown-agent：WellKnown 前端与 agent 发现服务。
 
 只依赖 Python 标准库。生产入口：https://ai.boraydata.com/agent/
 """

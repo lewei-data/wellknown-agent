@@ -1,18 +1,18 @@
-# 同心元智能体 · WellKnown · Agent 发现文件
+# WellKnown · Agent 发现文件
 
-> 本文件是「同心元智能体」（WellKnown）的 agent 可读索引。
+> 本文件是 WellKnown 的 agent 可读索引。
 > 服务通过 https://ai.boraydata.com/agent/ 同时托管前端页面与发现文件。
 > 前端需要登录；A2A/MCP 调用接口尚未接入。
 
 ## 这个服务是什么
 
-- 同心元智能体是基于 WeKnora v0.9.1 构建的内部平台，定位为「内部知识库管理 + GEO 配套服务」。
+- WellKnown 是基于 WeKnora v0.9.1 构建的内部平台，定位为「内部知识库管理 + GEO 配套服务」。
   来源：上游项目 README（WeKnora v0.9.1 基线）。
 - 前端能力：RAG 检索问答、Agent 任务执行、Wiki 知识整理，三者共用同一知识库。
   来源：上游 README_CN「项目介绍」，以及本服务 frontend/。
-- 发现文件为「同心元 · AI 知识库」对外站点维护 robots.txt、llms.txt、sitemap.xml、
+- 发现文件为对外站点（https://ai.boraydata.com/）维护 robots.txt、llms.txt、sitemap.xml、
   ontology.ttl 等机器可读资产。来源：内部 geo 说明文档。
-- 命名口径：英文 WellKnown，中文「同心元智能体」；对外站点主名仍为「同心元 · AI 知识库」。
+- 命名口径：对外统一 WellKnown；中文旧名「同心元」仅保留在文档叙述中。
 
 ## 本服务提供的发现文件
 
@@ -27,7 +27,7 @@
 - 对外站点：https://ai.boraydata.com/
 - 站点级 GEO 资产（robots.txt、llms.txt、sitemap.xml、ontology.ttl、offer.json 等）
   由内部代码库的 geo/ 目录维护。
-- 本服务的 /agent 前缀资产是「同心元智能体」的发现入口，不替代站点级 GEO 资产。
+- 本服务的 /agent 前缀资产是 WellKnown 的发现入口，不替代站点级 GEO 资产。
 
 ## 边界
 

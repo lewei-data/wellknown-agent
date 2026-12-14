@@ -1,4 +1,4 @@
-/* 同心元 · 五行日课：登录页与全局点缀（配合 wx-theme.js 使用） */
+/* WellKnown · 五行日课：登录页与全局点缀（配合 wx-theme.js 使用） */
 html[data-wuxing] .login-layout {
   background: linear-gradient(225deg,
     var(--wx-deep, #022c22) 0%,

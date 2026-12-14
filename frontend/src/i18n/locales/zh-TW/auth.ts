@@ -712,7 +712,7 @@ export default {
     haveAccount: '已有帳戶？',
     backToLogin: '返回登入',
     loginHint: '登入以繼續使用；首次使用請在下方建立帳戶。',
-    firstTime: '首次使用同心元智能体？',
+    firstTime: '首次使用 WellKnown？',
     registerSuccess: '註冊成功，請登入',
     registerFailed: '註冊失敗',
     subtitle: '登入 WellKnown 智能體，統一使用智慧代理平台、知識庫管理、產業資料與分析報告',

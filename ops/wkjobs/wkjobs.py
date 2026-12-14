@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """wkjobs —— 宿主机自动化任务执行器。
 
-为「同心元智能体」Web 界面提供内置数据任务的调度与执行能力：
+为「WellKnown」Web 界面提供内置数据任务的调度与执行能力：
   * wkbot_crawl     抓取站点并写入 RPDSQL + SEFS
   * wkbot_check     抓取环境预检（SEFS 可写 / RPDSQL 可达）
   * wkindex_daily   三层指数（ADO/APO/ATO）每日流水线

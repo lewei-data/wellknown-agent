@@ -1,6 +1,6 @@
 {
   "service": "wellknown-agent",
-  "subject": "同心元智能体",
+  "subject": "WellKnown",
   "public_base": "https://ai.boraydata.com/agent",
   "host": "0.0.0.0",
   "port": 9140,
@@ -10,8 +10,8 @@
   "spa_login_path": "/agent/login",
   "locale_storage_key": "locale",
   "meta": {
-    "purpose": "同心元智能体前端（/agent/）与 agent 发现文件服务",
-    "brand": "英文 well known agent；中文「同心元智能体」",
+    "purpose": "WellKnown 前端（/agent/）与 agent 发现文件服务",
+    "brand": "对外统一 WellKnown（中文旧名「同心元」仅出现在文档中）",
     "owner": "boray",
     "notes": "前端由 frontend/ 构建产物托管；/kb 入口保留并行。"
   }

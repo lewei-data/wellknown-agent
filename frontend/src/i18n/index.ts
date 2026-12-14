@@ -242,10 +242,11 @@ export function seedEmbedLocaleMessages(
 
 let languageSwitchSeq = 0
 
-// 品牌名不随普通文案走翻译文件，统一在这里维护
+// 品牌名不随普通文案走翻译文件，统一在这里维护：对外一律叫 WellKnown
+// 中文旧名「同心元」只保留在文档叙述里，不进界面
 const BRAND_NAMES: Record<string, string> = {
-  'zh-CN': '同心元智能体',
-  'zh-TW': '同心元智能體',
+  'zh-CN': 'WellKnown',
+  'zh-TW': 'WellKnown',
 }
 
 export function brandName(locale?: string): string {
