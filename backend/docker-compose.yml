@@ -49,7 +49,7 @@ services:
         - VERSION_ARG=${VERSION_ARG:-}
         - COMMIT_ID_ARG=${COMMIT_ID_ARG:-}
         - BUILD_TIME_ARG=${BUILD_TIME_ARG:-}
-    container_name: MetaHub-app
+    container_name: WellKnown-app
     ports:
       - "${APP_PORT:-8080}:8080"
     volumes:
@@ -430,7 +430,7 @@ services:
   # WEKNORA_SANDBOX_DOCKER_ENABLED=true 并挂载 docker.sock 后，app 才会按会话创建容器。
   sandbox:
     image: wechatopenai/weknora-sandbox:${WEKNORA_VERSION:-latest}
-    container_name: MetaHub-sandbox
+    container_name: WellKnown-sandbox
     build:
       context: .
       dockerfile: docker/Dockerfile.sandbox
@@ -453,7 +453,7 @@ services:
         - PLAYWRIGHT_WEBKIT_DOWNLOAD_HOST=${PLAYWRIGHT_WEBKIT_DOWNLOAD_HOST:-}
         - VERSION_ARG=${DOCREADER_VERSION:-unknown}
         - COMMIT_ID_ARG=${DOCREADER_COMMIT_ID:-unknown}
-    container_name: MetaHub-docreader
+    container_name: WellKnown-docreader
     depends_on:
       docreader-auth-init:
         condition: service_completed_successfully
@@ -601,7 +601,7 @@ services:
       context: .
       dockerfile: docker/Dockerfile.odl-hybrid
     image: weknora-odl-hybrid:local
-    container_name: MetaHub-odl-hybrid
+    container_name: WellKnown-odl-hybrid
     profiles:
       - odl-hybrid
     expose:
@@ -615,7 +615,7 @@ services:
   # 修改的PostgreSQL配置
   postgres:
     image: paradedb/paradedb:v0.25.11-pg17
-    container_name: MetaHub-postgres
+    container_name: WellKnown-postgres
     environment:
       - POSTGRES_USER=${DB_USER}
       - POSTGRES_PASSWORD=${DB_PASSWORD}
@@ -636,7 +636,7 @@ services:
 
   redis:
     image: redis:7.0-alpine
-    container_name: MetaHub-redis
+    container_name: WellKnown-redis
     command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD}
     restart: always
     networks:
@@ -649,7 +649,7 @@ services:
   # working tree (and prevent re-templating on subsequent restarts).
   searxng-init:
     image: busybox:1.36
-    container_name: MetaHub-searxng-init
+    container_name: WellKnown-searxng-init
     command: ["sh", "-c", "cp /template/settings.yml /etc/searxng/settings.yml && chmod 0644 /etc/searxng/settings.yml"]
     volumes:
       - ./docker/searxng/settings.yml:/template/settings.yml:ro
@@ -663,7 +663,7 @@ services:
 
   searxng:
     image: searxng/searxng:latest
-    container_name: MetaHub-searxng
+    container_name: WellKnown-searxng
     # Bind to loopback by default; override SEARXNG_BIND=0.0.0.0 only after
     # rotating SEARXNG_SECRET and (optionally) re-enabling limiter in settings.yml.
     ports:
@@ -696,7 +696,7 @@ services:
 
   minio:
     image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
-    container_name: MetaHub-minio
+    container_name: WellKnown-minio
     ports:
       - "${MINIO_PORT:-9000}:9000"
       - "${MINIO_CONSOLE_PORT:-9001}:9001"
@@ -719,7 +719,7 @@ services:
 
   neo4j:
     image: neo4j:2025.10.1
-    container_name: MetaHub-neo4j
+    container_name: WellKnown-neo4j
     volumes:
       - neo4j-data:/data
     environment:
@@ -746,7 +746,7 @@ services:
 
   qdrant:
     image: qdrant/qdrant:v1.16.2
-    container_name: MetaHub-qdrant
+    container_name: WellKnown-qdrant
     ports:
       - "${QDRANT_REST_PORT:-6333}:6333"
       - "${QDRANT_PORT:-6334}:6334"
@@ -761,7 +761,7 @@ services:
 
   milvus:
     image: milvusdb/milvus:v2.6.11
-    container_name: MetaHub-milvus
+    container_name: WellKnown-milvus
     security_opt:
       - seccomp:unconfined
     command: ["milvus", "run", "standalone"]
@@ -789,7 +789,7 @@ services:
 
   weaviate:
     image: semitechnologies/weaviate:1.28.4
-    container_name: MetaHub-weaviate
+    container_name: WellKnown-weaviate
     environment:
       - PERSISTENCE_DATA_PATH=/var/lib/weaviate
       - CLUSTER_HOSTNAME=node1
@@ -828,7 +828,7 @@ services:
   # ---------------------------------------------------------------------------
   doris-fe:
     image: apache/doris:fe-4.1.0
-    container_name: MetaHub-doris-fe
+    container_name: WellKnown-doris-fe
     hostname: doris-fe
     environment:
       - FE_SERVERS=fe1:doris-fe:9010
@@ -847,7 +847,7 @@ services:
 
   doris-be:
     image: apache/doris:be-4.1.0
-    container_name: MetaHub-doris-be
+    container_name: WellKnown-doris-be
     hostname: doris-be
     environment:
       - FE_SERVERS=fe1:doris-fe:9010
@@ -899,7 +899,7 @@ services:
   # 复用 MetaHub-postgres 的 ParadeDB 镜像，避免多拉一个 postgres 镜像
   langfuse-db-init:
     image: paradedb/paradedb:v0.25.11-pg17
-    container_name: MetaHub-langfuse-db-init
+    container_name: WellKnown-langfuse-db-init
     depends_on:
       postgres:
         condition: service_healthy
@@ -932,7 +932,7 @@ services:
 
   langfuse-clickhouse:
     image: clickhouse/clickhouse-server:24.8
-    container_name: MetaHub-langfuse-clickhouse
+    container_name: WellKnown-langfuse-clickhouse
     restart: unless-stopped
     user: "101:101"
     environment:
@@ -956,7 +956,7 @@ services:
 
   langfuse-minio:
     image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
-    container_name: MetaHub-langfuse-minio
+    container_name: WellKnown-langfuse-minio
     restart: unless-stopped
     entrypoint: sh
     # 启动前创建 `langfuse` 桶，Langfuse 开箱即用
@@ -984,7 +984,7 @@ services:
 
   langfuse-worker:
     image: langfuse/langfuse-worker:3
-    container_name: MetaHub-langfuse-worker
+    container_name: WellKnown-langfuse-worker
     restart: unless-stopped
     depends_on: &langfuse-depends-on
       # 复用 WeKnora 已有的 postgres/redis，需要先完成 langfuse 数据库的创建
@@ -1056,7 +1056,7 @@ services:
 
   langfuse-web:
     image: langfuse/langfuse:3
-    container_name: MetaHub-langfuse-web
+    container_name: WellKnown-langfuse-web
     restart: unless-stopped
     depends_on: *langfuse-depends-on
     ports:
@@ -1099,7 +1099,7 @@ services:
   mcp:
     build:
       context: ./mcp-server
-    container_name: MetaHub-mcp
+    container_name: WellKnown-mcp
     ports:
       - "${MCP_PORT:-8082}:8000"
     environment:
