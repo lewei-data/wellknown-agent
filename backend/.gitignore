@@ -4,6 +4,8 @@
 !.env.example
 !.gitignore
 !.github/
+# VitePress 文档站脚手架以点目录存放，需要纳入版本管理（其内部 cache/dist 仍由 website-docs/.gitignore 排除）
+!website-docs/.vitepress/
 
 # 敏感文件
 *.pem
