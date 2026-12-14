@@ -250,7 +250,7 @@ const BRAND_NAMES: Record<string, string> = {
 
 export function brandName(locale?: string): string {
   const code = locale || i18n.global.locale.value
-  return BRAND_NAMES[code] || 'well known agent'
+  return BRAND_NAMES[code] || 'WellKnown'
 }
 
 // Logo 下方的本地语言定位词，保证每种语言的品牌区都有对应文案

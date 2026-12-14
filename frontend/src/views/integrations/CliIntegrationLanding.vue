@@ -83,7 +83,7 @@ const { apiBaseUrlDisplay } = useApiBaseUrlDisplay()
 const steps = computed(() => [
   {
     key: 'install',
-    command: 'cd /opt/sefs/well known agent/cli\ngo build -o weknora .\nexport PATH="$PWD:$PATH"',
+    command: 'cd /opt/sefs/wellknown-agent/cli\ngo build -o weknora .\nexport PATH="$PWD:$PATH"',
   },
   { key: 'connect', command: buildCLIConnectCommand(apiBaseUrlDisplay.value, window.location.origin) },
   { key: 'verify', command: 'weknora doctor\nweknora kb list' },

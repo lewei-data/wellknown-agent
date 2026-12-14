@@ -156,7 +156,7 @@ export default {
   },
   platform: {
     subtitle: '智能体底座 · 知识库管理 · 行业数据 · 分析报告',
-    description: 'well known 智能体是一套企业级智能体底座：以知识库管理沉淀组织知识，接入行业数据，自动生成分析报告，并通过统一 API 与多智能体编排支撑业务场景。',
+    description: 'WellKnown 智能体是一套企业级智能体底座：以知识库管理沉淀组织知识，接入行业数据，自动生成分析报告，并通过统一 API 与多智能体编排支撑业务场景。',
     rag: 'RAG 检索问答',
     agent: '智能体执行',
     wiki: 'Wiki 知识整理',

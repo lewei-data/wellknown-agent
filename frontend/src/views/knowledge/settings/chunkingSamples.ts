@@ -60,7 +60,7 @@ WeKnora 是一个基于 LLM 的开源企业知识框架，集 RAG 问答、ReAct
 ### 启动命令
 
 \`\`\`bash
-cd /opt/sefs/well known agent       # 内部项目目录
+cd /opt/sefs/wellknown-agent       # 内部项目目录
 cp .env.example .env       # 修改你的模型与数据库配置
 make dev-start             # 启动 postgres / redis / qdrant
 make dev-app               # 启动后端，热重载

@@ -156,7 +156,7 @@ export default {
   },
   platform: {
     subtitle: '智慧代理平台 · 知識庫管理 · 產業資料 · 分析報告',
-    description: 'well known 智能體是一套企業級智慧代理平台：整合知識庫管理、產業資料與分析報告，並以統一 API 與多代理協作支撐業務場景。',
+    description: 'WellKnown 智能體是一套企業級智慧代理平台：整合知識庫管理、產業資料與分析報告，並以統一 API 與多代理協作支撐業務場景。',
     rag: 'RAG 增強生成',
     agent: 'ReAct 智慧代理',
     wiki: 'Wiki 知識庫',

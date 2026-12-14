@@ -89,16 +89,16 @@ export default {
     reopen: 'プロダクトツアー',
     steps: {
       assistant: {
-        title: 'well known agent アシスタントのご紹介',
-        desc: 'well known agent のバージョン、機能、設定について質問できます。現在のページをもとに、あなたの権限でエージェントの作成、定期タスクの設定、ナレッジの整理も行えます。'
+        title: 'WellKnown アシスタントのご紹介',
+        desc: 'WellKnown のバージョン、機能、設定について質問できます。現在のページをもとに、あなたの権限でエージェントの作成、定期タスクの設定、ナレッジの整理も行えます。'
       },
       welcome: {
-        title: 'well known agentへようこそ',
+        title: 'WellKnownへようこそ',
         desc: '数ステップでナレッジベース、チャット、エージェントの使い方をご紹介します。「次へ」をクリックして開始してください。'
       },
       knowledge: {
         title: 'ナレッジベースを作成',
-        desc: 'すべてはここから始まります。ドキュメント、Webページ、FAQをアップロードすると、well known agentが自動で解析してインデックスを作成します。ここをクリックしてナレッジベースを開いてください。'
+        desc: 'すべてはここから始まります。ドキュメント、Webページ、FAQをアップロードすると、WellKnownが自動で解析してインデックスを作成します。ここをクリックしてナレッジベースを開いてください。'
       },
       chat: {
         title: 'AIチャットを開始',
@@ -533,7 +533,7 @@ export default {
   },
   platform: {
     subtitle: 'エージェント基盤 · ナレッジ管理 · 業界データ · 分析レポート',
-    description: 'well known agent は、エージェント基盤、ナレッジ管理、業界データ、分析レポートを一つにまとめた企業向けプラットフォームです。',
+    description: 'WellKnown は、エージェント基盤、ナレッジ管理、業界データ、分析レポートを一つにまとめた企業向けプラットフォームです。',
     rag: 'RAG拡張生成',
     agent: 'ReActエージェント',
     wiki: 'Wikiナレッジベース',

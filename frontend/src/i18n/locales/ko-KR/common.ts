@@ -156,7 +156,7 @@ export default {
   },
   platform: {
     subtitle: '에이전트 플랫폼 · 지식 관리 · 산업 데이터 · 분석 보고서',
-    description: 'well known agent는 에이전트 플랫폼, 지식베이스 관리, 산업 데이터, 분석 보고서를 하나로 묶은 엔터프라이즈 플랫폼입니다.',
+    description: 'WellKnown는 에이전트 플랫폼, 지식베이스 관리, 산업 데이터, 분석 보고서를 하나로 묶은 엔터프라이즈 플랫폼입니다.',
     rag: 'RAG 강화 생성',
     agent: 'ReAct 에이전트',
     wiki: 'Wiki 지식베이스',
@@ -601,8 +601,8 @@ export default {
     reopen: '사용 가이드',
     steps: {
       assistant: {
-        title: 'well known agent 어시스턴트를 만나보세요',
-        desc: 'well known agent의 버전, 기능, 설정에 대해 질문할 수 있습니다. 현재 페이지를 바탕으로 사용자의 권한 내에서 에이전트를 만들고, 작업을 예약하고, 지식을 정리할 수도 있습니다.'
+        title: 'WellKnown 어시스턴트를 만나보세요',
+        desc: 'WellKnown의 버전, 기능, 설정에 대해 질문할 수 있습니다. 현재 페이지를 바탕으로 사용자의 권한 내에서 에이전트를 만들고, 작업을 예약하고, 지식을 정리할 수도 있습니다.'
       },
       done: {
         title: '준비 완료',
@@ -626,10 +626,10 @@ export default {
       },
       knowledge: {
         title: '지식 베이스 만들기',
-        desc: '모든 것의 시작점입니다. 문서, 웹페이지, FAQ를 업로드하면 well known agent가 자동으로 분석하고 색인합니다. 여기를 클릭해 지식 베이스로 이동하세요.'
+        desc: '모든 것의 시작점입니다. 문서, 웹페이지, FAQ를 업로드하면 WellKnown가 자동으로 분석하고 색인합니다. 여기를 클릭해 지식 베이스로 이동하세요.'
       },
       welcome: {
-        title: 'well known agent에 오신 것을 환영합니다',
+        title: 'WellKnown에 오신 것을 환영합니다',
         desc: '몇 단계만으로 지식 베이스, 대화, 에이전트의 핵심 사용법을 안내합니다. \'다음\'을 눌러 시작하세요.'
       }
     }

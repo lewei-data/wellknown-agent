@@ -89,16 +89,16 @@ export default {
     reopen: 'Product tour',
     steps: {
       assistant: {
-        title: 'Meet the well known agent Assistant',
-        desc: 'Ask about well known agent versions, features and setup. Using the current page as context, the assistant can create agents, schedule tasks and organize knowledge on your behalf, within your permissions.'
+        title: 'Meet the WellKnown Assistant',
+        desc: 'Ask about WellKnown versions, features and setup. Using the current page as context, the assistant can create agents, schedule tasks and organize knowledge on your behalf, within your permissions.'
       },
       welcome: {
-        title: 'Welcome to well known agent',
+        title: 'Welcome to WellKnown',
         desc: 'A few quick steps to get you familiar with knowledge bases, chat and agents. Click "Next" to begin.'
       },
       knowledge: {
         title: 'Create your knowledge base',
-        desc: 'Everything starts here: upload documents, web pages or FAQs and well known agent parses and indexes them automatically. Click here to open knowledge bases.'
+        desc: 'Everything starts here: upload documents, web pages or FAQs and WellKnown parses and indexes them automatically. Click here to open knowledge bases.'
       },
       chat: {
         title: 'Start an AI chat',
@@ -533,7 +533,7 @@ export default {
   },
   platform: {
     subtitle: 'Agent Platform · Knowledge Base · Industry Data · Analysis Reports',
-    description: 'well known agent is an enterprise agent platform: it manages organizational knowledge, connects industry data, generates analysis reports, and exposes everything through a unified API and multi-agent orchestration.',
+    description: 'WellKnown is an enterprise agent platform: it manages organizational knowledge, connects industry data, generates analysis reports, and exposes everything through a unified API and multi-agent orchestration.',
     rag: 'RAG retrieval',
     agent: 'Agent execution',
     wiki: 'Wiki curation',

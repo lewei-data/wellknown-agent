@@ -5,7 +5,7 @@ export const DOCS_BASE_URL = `${APP_BASE}docs/`
 /**
  * Doc pages linked from the UI, as website-docs paths without the `.md`
  * suffix. docsUrl.test.ts checks each one (and its anchor) still exists.
- * `08-internal/*` are well known agent-specific internal operations pages.
+ * `08-internal/*` are WellKnown-specific internal operations pages.
  */
 export const DOC_PAGES = {
   home: '',
