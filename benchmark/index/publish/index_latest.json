@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-13",
+  "date": "2026-12-14",
   "base_date": "2026-12-11",
   "coverage": {
     "sites": 3211,
-    "ok": 18416,
-    "failed": 930,
-    "probes": 19346
+    "ok": 18377,
+    "failed": 983,
+    "probes": 19360
   },
   "index": {
-    "AVI": 102.26,
-    "ACI": 101.9,
-    "ATI": 101.83
+    "AVI": 102.2,
+    "ACI": 102.02,
+    "ATI": 101.82
   },
   "layers": {
     "AVI": "ADO",
@@ -18,14 +18,14 @@
     "ATI": "ATO"
   },
   "breadth": {
-    "llms": 70.63,
-    "card": 17.16,
-    "schema": 68.79,
-    "offer": 8.38,
-    "price_text": 30.18,
-    "robots_blocked": 1.56,
-    "pay": 4.98,
-    "paradox": 0.72
+    "llms": 70.13,
+    "card": 17.04,
+    "schema": 68.92,
+    "offer": 8.41,
+    "price_text": 30.24,
+    "robots_blocked": 1.62,
+    "pay": 4.83,
+    "paradox": 0.81
   },
   "rule_version": "0.1.0"
 }
