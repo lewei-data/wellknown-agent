@@ -26,4 +26,13 @@
 - [GEO 与内容建设计划](./crawl-and-geo-plan.md)
 - [RPDSQL / MySQL 兼容问题记录](./rpdsql-mysql-compat-issues.md)
 
-> 文档源在 `backend/website-docs/`，由 VitePress 构建；新增页面放入对应编号目录即可自动进入侧栏。发布时需按 `/docs/`、`/kb/docs/`、`/agent/docs/` 三种基路径分别构建。
+> 文档源在 `backend/website-docs/`，脚手架（`.vitepress`、`public`、`scripts`）随仓库维护，本地可直接构建：
+>
+> ```bash
+> cd backend/website-docs && npm ci && npm run build:docs
+> rm -rf ../frontend/public/docs ../frontend/dist-kb/docs
+> cp -a .vitepress/dist ../frontend/public/docs
+> cp -a .vitepress/dist ../frontend/dist-kb/docs
+> ```
+>
+> 新增页面放入对应编号目录即可自动进入侧栏；产物需随前端镜像一起重建才会进线上。
