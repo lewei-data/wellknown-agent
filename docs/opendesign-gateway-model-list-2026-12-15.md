@@ -24,7 +24,7 @@ builtin_models:
     type: KnowledgeQA
     source: remote
     is_default: true
-    name: deepseek-v4.1-flash
+    name: deepseek-v4.1-flash-1214   # 固定快照；写 deepseek-v4.1-flash 则跟随网关的 latest
     display_name: DeepSeek V4.1 Flash
     parameters:
       provider: opendesign
@@ -74,4 +74,6 @@ sudo /snap/docker/current/usr/libexec/docker/cli-plugins/docker-compose \
 
 - 验收结果：启动日志 `[builtin-models] applied: 1 upserted`；`models` 表出现 `builtin-opendesign-deepseek-flash`（`is_default=true`、`managed_by=yaml`、api_key 为 `enc:v1:` 密文），原默认 `local-qwen3.8-flash` 自动降为 `false`；用该 key 直连 `https://amr-link.open-design.ai/v1/chat/completions` 返回 200。
 - 展示名：v0.9.1 的 YAML 加载器还不认 `display_name`，本次先用 SQL 把该行补成 `OpenDesign 网关 · DeepSeek V4.1 Flash`；仓库里的加载器已补上 `display_name` 支持，下次构建后端镜像后由 YAML 接管（值保持同一字符串）。
+- 2026-12-15 22:53 按需求把默认模型换成固定快照 `deepseek-v4.1-flash-1214`（带日期后缀的 pin，`deepseek-v4.1-flash` 跟随 latest）：改 YAML 的 `name` 后 `docker restart WellKnown-app` 生效，日志 `upserted ... name=deepseek-v4.1-flash-1214`；`is_default` 与展示名保持不变。两个 model id 都直连验证过 200，`-1214` 返回的 `system_fingerprint` 与 latest 不同，确认是独立快照。
+  - 注意：只改挂载文件不会触发重建，`compose up -d` 会报 Running 而跳过，必须 `docker restart`。
 - 待办：`WellKnown-frontend` 仍是 v0.9.1 镜像，不含本次按网关分组的下拉，需要重新构建前端镜像后才会出现「OpenDesign 网关」分组标题；在那之前模型以「OpenDesign 网关 · DeepSeek V4.1 Flash」一行出现在原列表里。
