@@ -117,12 +117,18 @@ builtin_models: []
 # page. A built-in row is only usable when the deployment holds the key, so keep
 # the env indirection instead of writing one into the file.
 #
+# display_name is what the chat model picker shows; the picker groups rows by
+# `provider`, so these appear under an "OpenDesign gateway" heading next to the
+# workspace's own gateway. is_default: true makes the row the initial pick for
+# users who have not chosen a model yet (one default per type is enforced).
+#
 # builtin_models:
 #   - id: builtin-opendesign-deepseek-flash
 #     type: KnowledgeQA
 #     source: remote
-#     is_default: false
+#     is_default: true
 #     name: deepseek-v4.1-flash
+#     display_name: DeepSeek V4.1 Flash
 #     parameters:
 #       provider: opendesign
 #       base_url: https://amr-link.open-design.ai/v1
@@ -133,6 +139,7 @@ builtin_models: []
 #     source: remote
 #     is_default: false
 #     name: deepseek-v4.1-flash
+#     display_name: DeepSeek V4.1 Flash (OpenCode Go)
 #     parameters:
 #       provider: opencode
 #       base_url: https://opencode.ai/inference/go
