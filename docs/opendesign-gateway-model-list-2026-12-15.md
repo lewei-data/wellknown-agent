@@ -77,3 +77,19 @@ sudo /snap/docker/current/usr/libexec/docker/cli-plugins/docker-compose \
 - 2026-12-15 22:53 按需求把默认模型换成固定快照 `deepseek-v4.1-flash-1214`（带日期后缀的 pin，`deepseek-v4.1-flash` 跟随 latest）：改 YAML 的 `name` 后 `docker restart WellKnown-app` 生效，日志 `upserted ... name=deepseek-v4.1-flash-1214`；`is_default` 与展示名保持不变。两个 model id 都直连验证过 200，`-1214` 返回的 `system_fingerprint` 与 latest 不同，确认是独立快照。
   - 注意：只改挂载文件不会触发重建，`compose up -d` 会报 Running 而跳过，必须 `docker restart`。
 - 待办：`WellKnown-frontend` 仍是 v0.9.1 镜像，不含本次按网关分组的下拉，需要重新构建前端镜像后才会出现「OpenDesign 网关」分组标题；在那之前模型以「OpenDesign 网关 · DeepSeek V4.1 Flash」一行出现在原列表里。
+
+## 前端镜像重建（2026-12-15 已执行）
+
+镜像：`wellknown-ui:v0.9.1-odgrouping`（源码 `ddb5924`），容器 `WellKnown-frontend`；override 里 frontend 的 image 改成该本地 tag，`up -d --no-deps --force-recreate frontend`。
+
+构建路径与坑（本机 snap docker + 国内网络）：
+
+1. 源码包在宿主机上从仓库导出而非下拉：`git archive HEAD frontend` → scp 到 `/home/boray/`。仓库里 `frontend/dist-kb` 是入库的（861 个文件），所以离线也能打包。
+2. 不要在容器里 `npm ci`：`package.json` 的 `xlsx` 依赖指向 `https://cdn.sheetjs.com/...`，构建容器里 DNS 解析该域名会 `EAI_AGAIN`。改为宿主机 `npm ci --registry=https://registry.npmmirror.com && npm run build`（主机 Node 22 + Vite 7 可用，`cdn.sheetjs.com` 从主机可达）。
+3. Dockerfile 的 builder 阶段把 node 基础镜像钉成了 `node:24-bookworm-slim@sha256:ba84...`，本机只有 `sha256:115c...`，会触发拉取。既然 dist 已在宿主机产出，直接用运行时阶段重建即可（`Dockerfile.runtime`：`FROM nginx:1.30.3-alpine@sha256:0d3b8040...`，该摘要本机已有）。
+4. `frontend/.dockerignore` 里有 `dist`，用它当上下文会把刚构建的产物排除掉 → 另建一个只放 `dist`、`dist-kb`、nginx 配置、`docker-entrypoint.sh` 的干净上下文再 build。
+5. **行尾坑**：在 Windows 上 `git archive` 出来的 `docker-entrypoint.sh` 变成 CRLF，镜像启动直接 `exec /docker-entrypoint.sh: no such file or directory` 并无限重启。构建前对脚本与 nginx 配置做 `sed -i "s/\r$//"`；从 Linux 侧 clone 构建没有这个问题。
+
+验收：`/` 与 `/kb/` 均 200，`/api/v1/models` 返回 401（代理正常，未登录），线上 `assets/*.js` 里能搜到 `modelGatewayHeading`。下拉此时分两段——`provider=openai` 的两行（本地 Qwen3 与 well known agent 网关）归到「OpenAI 网关」，OpenDesign 单独一段并默认选中。
+
+回滚：`docker-compose.override.yml.bak-20261215-2` 恢复 frontend 的 image 后 `up -d --no-deps --force-recreate frontend`，旧镜像 `wechatopenai/wellknown-ui:v0.9.1` 仍在本地。
