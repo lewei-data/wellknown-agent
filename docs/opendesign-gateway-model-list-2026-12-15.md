@@ -54,3 +54,24 @@ builtin_models:
 ## 回滚
 
 删掉该 YAML 条目并重启 app 即可（`managed_by: yaml` 的行会被漂移清理标记删除）；前端分组对单网关部署无视觉影响，也可整体 revert。
+
+## 落地记录：192.168.31.206（2026-12-15 已执行）
+
+- 部署目录 `/opt/sefs/MetaHub`，app 容器 `WellKnown-app`，镜像 `weknora-app:v0.9.1`（已含 `opendesign` 厂商，镜像内可查到 `open-design.ai`）。
+- 该机是 snap 版 docker，不能把 `/opt/sefs` 当 bind source，配置文件副本放在 `/home/boray/metahub-binds/`。
+- 实际改动：
+  - `.env` 追加 `OPENDESIGN_API_KEY`（备份 `.env.bak-20261215`，权限 600）；
+  - 新建 `/home/boray/metahub-binds/builtin_models.yaml`（单条 OpenDesign）；
+  - `docker-compose.override.yml` 的 app.volumes 增加 `builtin_models.yaml` 挂载（备份 `docker-compose.override.yml.bak-20261215`）。
+- 重启必须直接调插件二进制：`sudo` 之后 cwd 会被 snap 重置成 `/var/lib/snapd/void`，`docker compose` 找不到文件。
+
+```bash
+sudo /snap/docker/current/usr/libexec/docker/cli-plugins/docker-compose \
+  -f /opt/sefs/MetaHub/docker-compose.yml \
+  -f /opt/sefs/MetaHub/docker-compose.override.yml \
+  up -d --no-deps app
+```
+
+- 验收结果：启动日志 `[builtin-models] applied: 1 upserted`；`models` 表出现 `builtin-opendesign-deepseek-flash`（`is_default=true`、`managed_by=yaml`、api_key 为 `enc:v1:` 密文），原默认 `local-qwen3.8-flash` 自动降为 `false`；用该 key 直连 `https://amr-link.open-design.ai/v1/chat/completions` 返回 200。
+- 展示名：v0.9.1 的 YAML 加载器还不认 `display_name`，本次先用 SQL 把该行补成 `OpenDesign 网关 · DeepSeek V4.1 Flash`；仓库里的加载器已补上 `display_name` 支持，下次构建后端镜像后由 YAML 接管（值保持同一字符串）。
+- 待办：`WellKnown-frontend` 仍是 v0.9.1 镜像，不含本次按网关分组的下拉，需要重新构建前端镜像后才会出现「OpenDesign 网关」分组标题；在那之前模型以「OpenDesign 网关 · DeepSeek V4.1 Flash」一行出现在原列表里。

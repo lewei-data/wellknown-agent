@@ -12,6 +12,9 @@
 # (type, source, is_default, dimension, truncate_prompt_tokens) must stay
 # literal because YAML parses them as their target type.
 #
+# `display_name` is optional: it is what the model lists show, while `name` is
+# the identifier sent upstream. Without it the UI falls back to `name`.
+#
 # How env vars reach the container
 # --------------------------------
 # By default the app service in docker-compose.yml loads .env via
@@ -22,8 +25,9 @@
 # need to list each var separately under `environment:`.
 #
 # Re-applied on every application startup — editing the file and restarting is
-# enough for changes to take effect. Entries removed from the file are NOT
-# auto-deleted from the database; clean them up manually if you need to.
+# enough for changes to take effect. Rows this file created are tagged
+# managed_by=yaml: an entry removed from the file is soft-deleted on the next
+# start, while rows created in the UI are untouched.
 
 builtin_models: []
 
