@@ -392,6 +392,8 @@ export default {
     notConfigured: '구성되지 않음',
     sharedAgentModelLabel: '공유 에이전트에 구성된 모델',
     noModel: '사용 가능한 모델 없음',
+    modelGatewayHeading: '{name} 게이트웨이',
+    modelGatewayLocal: '로컬 연결',
     modelAuto: '기본',
     modelFollowDefault: '기본값 따르기',
     modelAutoHint: '현재 지식 베이스의 대화 모델을 사용하며, 지식 베이스 밖이거나 설정되지 않은 경우 첫 번째로 사용 가능한 대화 모델을 사용합니다',

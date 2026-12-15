@@ -392,6 +392,8 @@ export default {
     notConfigured: '未配置',
     sharedAgentModelLabel: '共享智能体配置的模型',
     noModel: '暂无可用模型',
+    modelGatewayHeading: '{name} 网关',
+    modelGatewayLocal: '本地接入',
     modelAuto: '默认',
     modelFollowDefault: '跟随默认',
     modelAutoHint: '当前知识库配置的对话模型；不在知识库页面或知识库未配置时，使用第一个可用的对话模型',

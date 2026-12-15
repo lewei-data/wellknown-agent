@@ -277,6 +277,8 @@ export default {
     notConfigured: 'Not configured',
     sharedAgentModelLabel: 'Model from shared agent',
     noModel: 'No available models',
+    modelGatewayHeading: '{name} gateway',
+    modelGatewayLocal: 'Local connection',
     modelAuto: 'Default',
     modelFollowDefault: 'Follow default',
     modelAutoHint: 'The current knowledge base\'s chat model, or the first available chat model outside a knowledge base or when it has none',

@@ -27,6 +27,8 @@ import { getCaretCoordinates } from '@/utils/caret';
 import { getRootZoom, rectToCssPx, cssViewportSize } from '@/utils/zoom';
 import { type ModelConfig } from '@/api/model';
 import { selectInitialModelId } from '@/utils/modelDefaults';
+import { groupModelsByGateway } from './modelGatewayGroups';
+import { useModelProvidersStore } from '@/stores/modelProviders';
 import {
   formatContextWindow,
   isDefaultContextWindow,
@@ -1339,6 +1341,16 @@ const modelDisplayName = (model: ModelConfig) => {
   return displayName || model.name;
 };
 
+// 模型下拉按网关分组：同一 provider 的行归到一段，段标题取后端厂商目录的
+// 本地化名称，前端不维护厂商表。只有一段时不显示标题，避免单网关场景多一行噪音。
+const modelProviders = useModelProvidersStore();
+const modelGatewayGroups = computed(() => groupModelsByGateway(availableModels.value));
+const showGatewayHeadings = computed(() => modelGatewayGroups.value.length > 1);
+const gatewayHeadingLabel = (provider: string) => {
+  const label = provider ? modelProviders.labelFor(provider) : '';
+  return label ? t('input.modelGatewayHeading', { name: label }) : t('input.modelGatewayLocal');
+};
+
 const contextWindowTitle = (tokens?: number) => {
   if (isDefaultContextWindow(tokens)) {
     return t('model.editor.contextWindowDefaultHint', { value: formatContextWindow(tokens) });
@@ -2100,6 +2112,8 @@ const toggleModelSelector = () => {
     if (!availableModels.value.length) {
       loadChatModels();
     }
+    // 段标题要显示网关名，厂商目录是按类型懒加载的；失败时标题回落到厂商 id。
+    void modelProviders.ensureLoaded('chat');
     // 多次更新位置确保准确
     nextTick(() => {
       updateModelDropdownPosition();
@@ -3305,24 +3319,29 @@ defineExpose({
                     <t-icon v-if="followsDefaultModel" name="check" size="14px" />
                   </span>
                 </div>
-                <div v-for="model in availableModels" :key="model.id" class="model-option"
-                  :class="{ selected: !followsDefaultModel && model.id === composerModelId }"
-                  @click="handleModelChange(model.id || '')">
-                  <div class="model-option-left">
-                    <div class="model-option-name-wrap">
-                      <span class="model-option-name">{{ modelDisplayName(model) }}</span>
-                      <span v-if="model.display_name" class="model-option-raw-name">{{ model.name }}</span>
-                    </div>
+                <template v-for="group in modelGatewayGroups" :key="group.provider || '__local__'">
+                  <div v-if="showGatewayHeadings" class="model-gateway-header">
+                    {{ gatewayHeadingLabel(group.provider) }}
                   </div>
-                  <span
-                    class="model-option-ctx"
-                    :class="{ 'is-default': isDefaultContextWindow(model.parameters?.context_window) }"
-                    :title="contextWindowTitle(model.parameters?.context_window)"
-                  >{{ formatContextWindow(model.parameters?.context_window) }}</span>
-                  <span class="model-option-check">
-                    <t-icon v-if="model.id === composerModelId" name="check" size="14px" />
-                  </span>
-                </div>
+                  <div v-for="model in group.models" :key="model.id" class="model-option"
+                    :class="{ selected: !followsDefaultModel && model.id === composerModelId }"
+                    @click="handleModelChange(model.id || '')">
+                    <div class="model-option-left">
+                      <div class="model-option-name-wrap">
+                        <span class="model-option-name">{{ modelDisplayName(model) }}</span>
+                        <span v-if="model.display_name" class="model-option-raw-name">{{ model.name }}</span>
+                      </div>
+                    </div>
+                    <span
+                      class="model-option-ctx"
+                      :class="{ 'is-default': isDefaultContextWindow(model.parameters?.context_window) }"
+                      :title="contextWindowTitle(model.parameters?.context_window)"
+                    >{{ formatContextWindow(model.parameters?.context_window) }}</span>
+                    <span class="model-option-check">
+                      <t-icon v-if="model.id === composerModelId" name="check" size="14px" />
+                    </span>
+                  </div>
+                </template>
                 <div v-if="availableModels.length === 0" class="model-option empty">
                   {{ $t('input.noModel') }}
                 </div>
@@ -4465,6 +4484,18 @@ const getImgSrc = (url: string) => {
   gap: 8px;
   min-width: 0;
   flex: 1;
+}
+
+.model-gateway-header {
+  padding: 8px 8px 4px;
+  font-size: var(--app-text-xs);
+  font-weight: 500;
+  color: var(--td-text-color-placeholder);
+  letter-spacing: .02em;
+
+  &:first-child {
+    padding-top: 2px;
+  }
 }
 
 .model-option-check {

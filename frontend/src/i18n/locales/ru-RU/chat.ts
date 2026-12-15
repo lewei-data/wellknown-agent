@@ -392,6 +392,8 @@ export default {
     notConfigured: 'Не настроено',
     sharedAgentModelLabel: 'Модель из общего агента',
     noModel: 'Нет доступных моделей',
+    modelGatewayHeading: 'Шлюз {name}',
+    modelGatewayLocal: 'Локальное подключение',
     modelAuto: 'По умолчанию',
     modelFollowDefault: 'Как по умолчанию',
     modelAutoHint: 'Модель чата текущей базы знаний, а вне базы знаний или если она не задана — первая доступная модель чата',

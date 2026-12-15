@@ -277,6 +277,8 @@ export default {
     notConfigured: '未設定',
     sharedAgentModelLabel: '共有エージェントのモデル',
     noModel: '利用可能なモデルがありません',
+    modelGatewayHeading: '{name} ゲートウェイ',
+    modelGatewayLocal: 'ローカル接続',
     modelAuto: '既定',
     modelFollowDefault: '既定に従う',
     modelAutoHint: '現在のナレッジベースのチャットモデル。ナレッジベース外や未設定の場合は、最初に利用可能なチャットモデルを使用します',
