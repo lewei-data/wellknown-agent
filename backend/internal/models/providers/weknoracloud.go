@@ -40,12 +40,13 @@ package providers
 import (
 	_ "embed"
 	"net/http"
+	"os"
 	"strings"
 
+	"github.com/google/uuid"
 	"github.com/sefs/metahub/internal/models/api"
 	modelutils "github.com/sefs/metahub/internal/models/utils"
 	"github.com/sefs/metahub/internal/types"
-	"github.com/google/uuid"
 )
 
 //go:embed assets/weknoracloud.svg
@@ -54,24 +55,35 @@ var weKnoraCloudIcon []byte
 // WeKnoraCloudID is the provider identifier stored on model rows.
 const WeKnoraCloudID = "weknoracloud"
 
+// WeKnoraCloudDefaultBaseURL is the default WellKnown Cloud entry point.
+const WeKnoraCloudDefaultBaseURL = "https://ai.boraydata.com/cloud"
+
 // WeKnoraCloudBaseURL is the single service entry point; per-capability paths are
-// appended by the Endpoint hook and the embedding / rerank clients.
-const WeKnoraCloudBaseURL = "https://weknora.weixin.qq.com"
+// appended by the Endpoint hook and the embedding / rerank clients. It defaults to
+// the WellKnown Cloud gateway path and can be overridden with WELLKNOWN_CLOUD_BASE_URL.
+var WeKnoraCloudBaseURL = resolveWeKnoraCloudBaseURL()
+
+func resolveWeKnoraCloudBaseURL() string {
+	if v := strings.TrimSpace(os.Getenv("WELLKNOWN_CLOUD_BASE_URL")); v != "" {
+		return strings.TrimRight(v, "/")
+	}
+	return WeKnoraCloudDefaultBaseURL
+}
 
 func newWeKnoraCloudProvider() *Definition {
 	return &Definition{
 		ID:           WeKnoraCloudID,
-		Name:         "WeKnora Cloud",
-		Names:        map[string]string{"zh-CN": "WeKnora 云服务"},
-		Description:  "WeKnora managed models: chat, embedding, rerank, vlm",
-		Descriptions: map[string]string{"zh-CN": "WeKnora云服务，模型：chat, embedding, rerank, vlm"},
+		Name:         "WellKnown Cloud",
+		Names:        map[string]string{"zh-CN": "WellKnown Cloud"},
+		Description:  "WellKnown Cloud managed models: chat, embedding, rerank, vlm",
+		Descriptions: map[string]string{"zh-CN": "WellKnown Cloud 托管模型：chat, embedding, rerank, vlm"},
 		Website:      WeKnoraCloudBaseURL,
 		Icon:         weKnoraCloudIcon,
 		API:          api.APIOpenAICompletions,
 		Order:        1,
 		RequiresAuth: true,
 		Auth:         AuthSigned,
-		URLPatterns:  []string{"weknora.weixin.qq.com"},
+		URLPatterns:  []string{"ai.boraydata.com/cloud", "weknora.weixin.qq.com"},
 		DefaultBaseURLs: map[types.ModelType]string{
 			types.ModelTypeKnowledgeQA: WeKnoraCloudBaseURL,
 			types.ModelTypeEmbedding:   WeKnoraCloudBaseURL,

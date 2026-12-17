@@ -1,7 +1,28 @@
 import type { ModelConfig } from '@/api/model'
 
-export const WEKNORA_CLOUD_BASE_URL = 'https://weknora.weixin.qq.com'
+/** 默认的 WellKnown Cloud 服务入口；生产可经运行时配置或构建变量覆盖。 */
+export const WELLKNOWN_CLOUD_DEFAULT_BASE_URL = 'https://ai.boraydata.com/cloud'
+/** 技术标识沿用上游 provider id，保证已保存的模型行继续可用。 */
 export const WEKNORA_CLOUD_PROVIDER = 'weknoracloud'
+
+type CloudRuntimeConfig = { WELLKNOWN_CLOUD_BASE_URL?: string }
+
+/** 解析顺序：运行时配置 > 构建时环境变量 > 默认入口。 */
+export function resolveWellKnownCloudBaseUrl(): string {
+  const runtime =
+    typeof window !== 'undefined'
+      ? (window as Window & { __RUNTIME_CONFIG__?: CloudRuntimeConfig }).__RUNTIME_CONFIG__
+      : undefined
+  // tsx / node 跑单测时 import.meta.env 可能不存在
+  const env = (import.meta.env as Record<string, string | undefined> | undefined) ?? {}
+  const raw =
+    runtime?.WELLKNOWN_CLOUD_BASE_URL?.trim() ||
+    env.VITE_WELLKNOWN_CLOUD_BASE_URL?.trim() ||
+    WELLKNOWN_CLOUD_DEFAULT_BASE_URL
+  return raw.replace(/\/+$/, '')
+}
+
+export const WELLKNOWN_CLOUD_BASE_URL = resolveWellKnownCloudBaseUrl()
 
 export type WkcModelKind = 'chat' | 'embedding' | 'rerank' | 'vllm'
 
@@ -47,7 +68,7 @@ export function buildWkcModelConfig(
   const name = WKC_MODEL_NAME_BY_KIND[kind]
   const type = BACKEND_TYPE_BY_KIND[kind]
   const parameters: ModelConfig['parameters'] = {
-    base_url: WEKNORA_CLOUD_BASE_URL,
+    base_url: WELLKNOWN_CLOUD_BASE_URL,
     provider: WEKNORA_CLOUD_PROVIDER,
   }
 

@@ -6,7 +6,7 @@
         {{ $t('settings.weknoraCloud.description') }}
         <a
           class="doc-link"
-          href="https://developers.weixin.qq.com/doc/aispeech/knowledge/atomic_capability/atomic_interface.html"
+          :href="cloudDocsUrl"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -210,10 +210,11 @@ import { useI18n } from 'vue-i18n'
 import { saveWeKnoraCloudCredentials, getWeKnoraCloudStatus, createModel, listModels } from '@/api/model'
 import { useChatResourcesStore } from '@/stores/chatResources'
 import { testEmbeddingModel } from '@/api/initialization'
+import { docsUrl } from '@/utils/docsUrl'
 import {
   WKC_MODEL_KINDS,
   WKC_MODEL_NAME_BY_KIND,
-  WEKNORA_CLOUD_BASE_URL,
+  WELLKNOWN_CLOUD_BASE_URL,
   WEKNORA_CLOUD_PROVIDER,
   buildWkcModelConfig,
   existingWkcKinds,
@@ -221,6 +222,7 @@ import {
 } from '@/utils/weknoraCloudModels'
 
 const { t } = useI18n()
+const cloudDocsUrl = docsUrl('wellknownCloud')
 const chatResources = useChatResourcesStore()
 
 const form = ref({ appId: '', appSecret: '' })
@@ -265,7 +267,7 @@ const resolveEmbeddingDimension = async (): Promise<number> => {
   const result = await testEmbeddingModel({
     source: 'remote',
     modelName: WKC_MODEL_NAME_BY_KIND.embedding,
-    baseUrl: WEKNORA_CLOUD_BASE_URL,
+    baseUrl: WELLKNOWN_CLOUD_BASE_URL,
     provider: WEKNORA_CLOUD_PROVIDER,
   })
   if (!result.available || !result.dimension) {
@@ -302,7 +304,7 @@ const addModels = async (kinds: WkcModelKind[]) => {
         existingKinds.value = new Set([...existingKinds.value, kind])
         success += 1
       } catch (err: any) {
-        console.error(`Failed to create WeKnoraCloud ${kind} model:`, err)
+        console.error(`Failed to create WellKnown Cloud ${kind} model:`, err)
         failed += 1
       }
     }

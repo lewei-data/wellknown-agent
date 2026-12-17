@@ -51,7 +51,7 @@ func (s *weKnoraCloudService) SaveCredentials(ctx context.Context, appID, appSec
 	return s.updateTenantCredentials(ctx, tenantID, appID, appSecret)
 }
 
-// verifyCredentials 向 WeKnoraCloud /api/v1/health 发送带签名头的 GET。
+// verifyCredentials 向 WellKnown Cloud /api/v1/health 发送带签名头的 GET。
 //
 // 注意：health 一般为探活接口，远端常不校验 APPID/SECRET 或签名；HTTP 200 通常只表示
 // 「网关/服务可达」，不能严格证明凭证有效。若需强校验，应改为调用必须鉴权的业务接口。
@@ -112,7 +112,7 @@ func (s *weKnoraCloudService) CheckStatus(ctx context.Context) (*types.WeKnoraCl
 		return &types.WeKnoraCloudStatusResult{
 			HasModels:   true,
 			NeedsReinit: true,
-			Reason:      "WeKnoraCloud 凭证解密失败（服务重启后加密密钥已变更），请重新填写 APPID 和 APPSECRET",
+			Reason:      "WellKnown Cloud 凭证解密失败（服务重启后加密密钥已变更），请重新填写 APPID 和 APPSECRET",
 		}, nil
 	}
 

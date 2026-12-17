@@ -8,4 +8,6 @@ window.__RUNTIME_CONFIG__ = {
   MCP_BASE_URL: '',
   // Optional: default UI locale for first-time visitors (zh-CN | zh-TW | en-US | ru-RU | ko-KR | ja-JP)
   DEFAULT_LOCALE: '',
+  // Optional: WellKnown Cloud base URL (default https://ai.boraydata.com/cloud)
+  WELLKNOWN_CLOUD_BASE_URL: '',
 };

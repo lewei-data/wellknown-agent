@@ -638,6 +638,7 @@ export default {
     sessionInProgress: '会话进行中',
     sessionUnread: '有新回复',
     knowledgeBase: '知识库',
+    myFiles: '我的文件',
     agents: '智能体',
     automations: '自动化',
     artifacts: '产物',

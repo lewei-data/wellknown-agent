@@ -1,0 +1,113 @@
+{
+  "server": {
+    "host": "0.0.0.0",
+    "port": 9161,
+    "max_body_bytes": 67108864,
+    "request_timeout_seconds": 120
+  },
+  "admin": {
+    "token": "change-me-admin-token"
+  },
+  "storage": {
+    "driver": "rpdsql",
+    "auto_migrate": true
+  },
+  "rpdsql_cluster": {
+    "aggregator": {
+      "host": "192.168.31.207",
+      "port": 13316
+    },
+    "leaves": [
+      {
+        "name": "leaf-206",
+        "host": "192.168.31.206",
+        "port": 13307
+      },
+      {
+        "name": "leaf-208",
+        "host": "192.168.31.208",
+        "port": 13307
+      }
+    ],
+    "database": "wkcloud",
+    "user": "wkcloud",
+    "password": "",
+    "charset": "utf8mb4",
+    "connect_timeout_seconds": 5,
+    "read_timeout_seconds": 60,
+    "write_timeout_seconds": 60,
+    "pool_size": 4
+  },
+  "signing": {
+    "clock_skew_seconds": 300,
+    "nonce_ttl_seconds": 600
+  },
+  "models": {
+    "chat": {
+      "upstream_url": "",
+      "upstream_model": "",
+      "api_key": "",
+      "timeout_seconds": 300
+    },
+    "vlm": {
+      "upstream_url": "",
+      "upstream_model": "",
+      "api_key": "",
+      "timeout_seconds": 300
+    },
+    "embedding": {
+      "upstream_url": "",
+      "upstream_model": "",
+      "api_key": "",
+      "timeout_seconds": 120
+    },
+    "rerank": {
+      "upstream_url": "",
+      "upstream_model": "",
+      "api_key": "",
+      "timeout_seconds": 120
+    }
+  },
+  "docreader": {
+    "upstream_url": "",
+    "upstream_timeout_seconds": 900,
+    "workers": 2,
+    "max_file_bytes": 209715200,
+    "url_fetch_timeout_seconds": 60,
+    "max_url_bytes": 104857600
+  },
+  "sync": {
+    "enabled": true,
+    "source": {
+      "dsn": "postgresql://wellknown:CHANGE_ME@192.168.31.206:5432/WellKnown?sslmode=disable",
+      "connect_timeout_seconds": 5
+    },
+    "tables": [
+      "tenants",
+      "users",
+      "organizations",
+      "tenant_members",
+      "knowledge_bases",
+      "knowledges",
+      "models",
+      "model_catalog_configs",
+      "vector_stores",
+      "web_search_providers",
+      "mcp_services",
+      "agent_prompts"
+    ],
+    "auto_create_tables": true,
+    "interval_seconds": 30,
+    "full_sync_interval_seconds": 86400,
+    "batch_size": 500,
+    "target_database": "",
+    "watermark_column": "updated_at",
+    "delete_missing": false,
+    "type_overrides": {},
+    "column_renames": {
+      "tenants": {
+        "credentials": "credentials_json"
+      }
+    }
+  }
+}

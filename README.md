@@ -28,6 +28,9 @@ wellknown-agent/
 │   ├── migrations/              # 数据库迁移
 │   ├── docreader/               # 文档解析 gRPC 服务
 │   └── docker/                  # 构建镜像用的 Dockerfile
+├── cloud/                       # WellKnown Cloud：托管模型代理、文档解析、RPDSQL 存储与 PG 自动同步
+│   ├── server.py  sync_cli.py   # 服务入口 / PG→RPDSQL 同步 CLI
+│   └── wkcloud/                 # 签名、存储、模型代理、文档解析、同步引擎
 ├── bin/wellknown-agent          # 启动脚本
 └── systemd/wellknown-agent.service
 ```
@@ -97,6 +100,8 @@ location /agent/ {
     proxy_pass http://192.168.21.206:9140/;   # SPA + 发现文件，走 21 网段万兆
     ...                                        # gzip 已在 location 内开启
 }
+
+location /cloud/ { proxy_pass http://192.168.31.206:9160/; ... }  # WellKnown Cloud（关闭 proxy_buffering，见 cloud/nginx/）
 ```
 
 API 路由必须关 `proxy_buffering` 并放宽 `proxy_read_timeout`，否则 SSE 对话流会被截断。

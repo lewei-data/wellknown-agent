@@ -638,6 +638,7 @@ export default {
     sessionInProgress: '대화 진행 중',
     sessionUnread: '새 답변',
     knowledgeBase: '지식베이스',
+    myFiles: '내 파일',
     agents: '에이전트',
     automations: '자동화',
     artifacts: '산출물',

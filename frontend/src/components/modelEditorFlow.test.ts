@@ -1095,14 +1095,14 @@ test('the vision picker lists the vendor models the backend scoped to it', async
 })
 
 const cloudProvider = {
-  value: 'weknoracloud', label: 'WeKnora Cloud', description: '', order: 1,
+  value: 'weknoracloud', label: 'WellKnown Cloud', description: '', order: 1,
   modelTypes: ['chat', 'embedding', 'rerank', 'vllm'],
   defaultUrls: Object.fromEntries(['chat', 'embedding', 'rerank', 'vllm'].map(type => [type, 'https://weknora.weixin.qq.com'])),
   models: [],
 }
 
 for (const [type, modelName] of [['chat', 'chat'], ['embedding', 'embedding'], ['rerank', 'rerank'], ['vllm', 'vlm']]) {
-  test(`WeKnora Cloud ${type}: an empty catalog still offers the managed model`, async () => {
+  test(`WellKnown Cloud ${type}: an empty catalog still offers the managed model`, async () => {
     const f = await fixture({ type, providers: [cloudProvider] })
     try {
       f.vm.formData.provider = 'weknoracloud'
@@ -1124,7 +1124,7 @@ for (const [type, modelName] of [['chat', 'chat'], ['embedding', 'embedding'], [
   })
 }
 
-test('reselecting WeKnora Cloud after a type reset offers the new managed choices', async () => {
+test('reselecting WellKnown Cloud after a type reset offers the new managed choices', async () => {
   const f = await fixture({ providers: [cloudProvider] })
   try {
     f.vm.formData.provider = 'weknoracloud'

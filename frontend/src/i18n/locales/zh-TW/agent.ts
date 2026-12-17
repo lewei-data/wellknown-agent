@@ -107,8 +107,8 @@ export default {
         q3: 'Ollama 連不上時通常要檢查什麼？'
       },
       weknoracloud: {
-        description: '我可以說明 WeKnora Cloud 能提供哪些模型，以及怎樣開通和選用。',
-        q1: 'WeKnora Cloud 能提供哪些模型？',
+        description: '我可以說明 WellKnown Cloud 能提供哪些模型，以及怎樣開通和選用。',
+        q1: 'WellKnown Cloud 能提供哪些模型？',
         q2: '怎樣開通或繫結 Cloud 帳號？',
         q3: 'Cloud 模型和我自己接入的模型怎麼選？'
       },

@@ -17,7 +17,7 @@ const (
 	SimpleEngineName = "simple"
 	// AnydocEngineName is the in-process anydoc office-document converter.
 	AnydocEngineName = "anydoc"
-	// WeKnoraCloudEngineName is the hosted WeKnora Cloud document reader.
+	// WeKnoraCloudEngineName is the hosted WellKnown Cloud document reader.
 	WeKnoraCloudEngineName = "weknoracloud"
 	// MinerUEngineName is a self-hosted MinerU service.
 	MinerUEngineName = "mineru"
@@ -169,7 +169,7 @@ type weKnoraCloudEngine struct{}
 
 func (e *weKnoraCloudEngine) Name() string { return WeKnoraCloudEngineName }
 
-func (e *weKnoraCloudEngine) Description() string { return "WeKnoraCloud document reader" }
+func (e *weKnoraCloudEngine) Description() string { return "WellKnown Cloud document reader" }
 
 func (e *weKnoraCloudEngine) FileTypes(_ bool) []string {
 	return []string{"docx", "doc", "pdf", "md", "markdown", "xlsx", "xls", "pptx", "ppt"}
@@ -179,7 +179,7 @@ func (e *weKnoraCloudEngine) CheckAvailable(_ bool, overrides map[string]string)
 	if overrides["weknoracloud_app_id"] != "" {
 		return true, ""
 	}
-	return false, "WeKnora Cloud credentials not configured. Go to Settings → WeKnora Cloud to set up."
+	return false, "WellKnown Cloud credentials not configured. Go to Settings → WellKnown Cloud to set up."
 }
 
 func (e *weKnoraCloudEngine) NewReader(

@@ -21,6 +21,12 @@ backend/tmp/
 # Rust 网关构建产物
 gateway/target/
 
+# WellKnown Cloud 运行时配置与虚拟环境（含密钥/密码，不入库）
+cloud/config.json
+cloud/wellknown-cloud.env
+cloud/.venv/
+cloud/var/
+
 # wkjobs 运行时数据（SQLite、日志、种子文件）
 ops/wkjobs/var/
 

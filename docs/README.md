@@ -11,6 +11,7 @@
 | [智能体设计思路](../backend/website-docs/08-internal/05-agent-design.md) | 设计目标、五条原则、编排与工具机制、边界与取舍 |
 | [建设规划](../backend/website-docs/08-internal/06-roadmap.md) | 三阶段路线、里程碑、验收指标与风险 |
 | [部署情况](../backend/website-docs/08-internal/07-deployment-status.md) | 线上拓扑、容器清单、入口、数据卷、发布与回退 |
+| [WellKnown Cloud](../backend/website-docs/08-internal/08-wellknown-cloud.md) | 托管模型与文档解析云服务、RPDSQL 集群与 PG 自动同步（实现见 `cloud/README.md`） |
 | [部署与容器运维](../backend/website-docs/08-internal/02-deployment.md) | Compose、构建、挂载与常见运维操作 |
 | [GEO 资产与服务](../backend/website-docs/08-internal/03-geo.md) | `llms.txt`、`agent-card.json`、ontology 等发现资产 |
 | [前端品牌与文档维护](../backend/website-docs/08-internal/04-frontend-maintenance.md) | 品牌资源、文案位置、文档链接与发布 |

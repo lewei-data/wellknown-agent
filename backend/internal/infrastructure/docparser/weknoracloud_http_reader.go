@@ -7,25 +7,39 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
 	"github.com/sefs/metahub/internal/logger"
 
+	"github.com/google/uuid"
 	"github.com/sefs/metahub/internal/models/utils"
 	"github.com/sefs/metahub/internal/types"
 	secutils "github.com/sefs/metahub/internal/utils"
-	"github.com/google/uuid"
 )
 
 const (
-	weKnoraCloudReaderBaseURL = "https://weknora.weixin.qq.com/api/v1/doc"
+	// weKnoraCloudDefaultBaseURL is the default WellKnown Cloud entry point.
+	weKnoraCloudDefaultBaseURL = "https://ai.boraydata.com/cloud"
 	// defaultWeKnoraCloudPollTimeout bounds how long one async task is polled;
 	// WEKNORA_WEKNORACLOUD_TIMEOUT overrides it. It must stay below
 	// WEKNORA_DOCREADER_CALL_TIMEOUT (default 30m) or the hardcoded value, not
 	// the configured one, is what fails a slow parse.
 	defaultWeKnoraCloudPollTimeout = 20 * time.Minute
 )
+
+// weKnoraCloudReaderBaseURL follows WELLKNOWN_CLOUD_BASE_URL when set, otherwise
+// the default WellKnown Cloud gateway path.
+var weKnoraCloudReaderBaseURL = resolveWeKnoraCloudReaderBaseURL()
+
+func resolveWeKnoraCloudReaderBaseURL() string {
+	base := strings.TrimRight(strings.TrimSpace(os.Getenv("WELLKNOWN_CLOUD_BASE_URL")), "/")
+	if base == "" {
+		base = weKnoraCloudDefaultBaseURL
+	}
+	return base + "/api/v1/doc"
+}
 
 // WeKnoraCloudSignedDocumentReader implements the docreader HTTP protocol with WeKnoraCloud signing.
 type WeKnoraCloudSignedDocumentReader struct {
@@ -65,7 +79,7 @@ func (p *WeKnoraCloudSignedDocumentReader) IsConnected() bool { return true }
 func (p *WeKnoraCloudSignedDocumentReader) ListEngines(ctx context.Context, overrides map[string]string) ([]types.ParserEngineInfo, error) {
 	return []types.ParserEngineInfo{{
 		Name:        WeKnoraCloudEngineName,
-		Description: "WeKnoraCloud signed docreader",
+		Description: "WellKnown Cloud signed docreader",
 		FileTypes:   []string{"docx", "doc", "pdf", "md", "markdown", "xlsx", "xls", "pptx", "ppt"},
 		Available:   true,
 	}}, nil

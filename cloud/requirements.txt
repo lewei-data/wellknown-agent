@@ -1,0 +1,9 @@
+# WellKnown Cloud 运行时依赖（Python 3.10+）
+# HTTP 服务、签名、内置文档解析、同步引擎核心均为标准库实现；
+# RPDSQL 存储 / 同步目标需要 pymysql（text protocol），PG 源库需要 psycopg 或 psycopg2。
+pymysql>=1.1.0
+# PG 源库驱动（二选一）：
+psycopg[binary]>=3.1
+# psycopg2-binary>=2.9
+# 可选：本地解析 PDF
+# pypdf>=4.0

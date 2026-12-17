@@ -12,6 +12,7 @@ export const DOC_PAGES = {
   internalOverview: '08-internal/01-overview',
   internalDeployment: '08-internal/02-deployment',
   internalGeo: '08-internal/03-geo',
+  wellknownCloud: '08-internal/08-wellknown-cloud',
   localBrowser: '05-clients/09-local-browser',
   cli: '05-clients/02-cli',
   tenantAuth: '03-features/01-tenant-auth',

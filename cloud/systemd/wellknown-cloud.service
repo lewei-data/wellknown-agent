@@ -1,0 +1,20 @@
+[Unit]
+Description=WellKnown Cloud (hosted models proxy, doc reader, PG->RPDSQL sync)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=wellknown
+WorkingDirectory=/opt/sefs/wellknown-agent
+Environment=WKCLOUD_CONFIG=/opt/sefs/wellknown-agent/cloud/config.json
+# 敏感字段可用 EnvironmentFile 覆盖（WKCLOUD_ADMIN_TOKEN / WKCLOUD_RPDSQL_PASSWORD / WKCLOUD_SYNC_PG_DSN）
+EnvironmentFile=-/opt/sefs/wellknown-agent/cloud/wellknown-cloud.env
+ExecStart=/opt/sefs/wellknown-agent/cloud/.venv/bin/python /opt/sefs/wellknown-agent/cloud/server.py --config /opt/sefs/wellknown-agent/cloud/config.json
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
